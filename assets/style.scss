@@ -1,0 +1,205 @@
+/* === FILE: assets/style.scss === */
+/* ==-- Styling ringan di atas tema cosmo. Jangan berlebihan. --== */
+
+/*-- scss:defaults --*/
+
+$ink:        #1c2b36;
+$ink-soft:   #5a6b78;
+$accent:     #1F6F8B;
+$accent-warm:#C0392B;
+$rule:       #e3e8ec;
+
+/*-- scss:rules --*/
+
+/*-- Tipografi dasar --*/
+body {
+  color: $ink;
+  line-height: 1.65;
+}
+
+h1, h2, h3 {
+  color: $ink;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  margin-top: 3rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid $rule;
+}
+
+/* Nomor sesi di atas judul halaman, mis. "S-F1 · Foundational" */
+.quarto-title-block .subtitle {
+  color: $ink-soft;
+  font-weight: 500;
+}
+
+/*-- Blok kode --*/
+code {
+  color: $accent-warm;
+  font-size: 0.88em;
+}
+
+pre {
+  font-size: 0.86em;
+  border-left: 3px solid $rule;
+  border-radius: 4px;
+}
+
+pre code {
+  color: inherit;
+}
+
+/*-- Tabel --*/
+.table > :not(caption) > * > * {
+  padding: 0.45rem 0.7rem;
+}
+
+thead th {
+  border-bottom: 2px solid $rule !important;
+  font-weight: 600;
+}
+
+/*-- Callout: dibuat lebih tenang dari default cosmo --*/
+.callout {
+  border-radius: 6px;
+  border-left-width: 4px;
+}
+
+.callout .callout-header {
+  font-weight: 600;
+}
+
+/*-- Kartu metrik untuk hero sesi --*/
+.metrik-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.7rem;
+  margin: 1.5rem 0;
+}
+
+.metrik {
+  border: 1px solid $rule;
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+  background: #fbfcfd;
+}
+
+.metrik .label {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: $ink-soft;
+}
+
+.metrik .nilai {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: $ink;
+  margin-top: 0.15rem;
+}
+
+/*-- Blok "angka → konteks → keputusan" --*/
+.akd {
+  border: 1px solid $rule;
+  border-left: 4px solid $accent;
+  border-radius: 6px;
+  padding: 0.9rem 1.1rem;
+  margin: 1.75rem 0;
+  background: #fbfcfd;
+}
+
+.akd .akd-title {
+  display: block;
+  font-size: 0.74rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: $accent;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.akd p {
+  margin-bottom: 0.35rem;
+}
+
+.akd p:last-child {
+  margin-bottom: 0;
+}
+
+.akd b {
+  color: $ink;
+}
+
+/*-- Memo ke stakeholder --*/
+.memo {
+  border: 1px solid #d8dee3;
+  border-top: 4px solid $accent;
+  border-radius: 4px;
+  padding: 1.1rem 1.3rem;
+  background: #fcfcfd;
+  font-size: 0.96em;
+  box-shadow: 0 1px 2px rgba(28, 43, 54, 0.04);
+}
+
+.memo .memo-label {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: $ink-soft;
+  margin-bottom: 0.5rem;
+}
+
+/*-- Kotak "next session" --*/
+.next-sesi {
+  border: 1px dashed #b9c5cd;
+  border-radius: 6px;
+  padding: 1rem 1.2rem;
+  margin: 2rem 0;
+  background: #f9fbfc;
+}
+
+/*-- Widget plotly & DT: beri bingkai tipis --*/
+.cell-output-display .plotly,
+.cell-output-display .datatables {
+  border: 1px solid $rule;
+  border-radius: 6px;
+  padding: 0.25rem;
+  margin-bottom: 1rem;
+}
+
+/*-- Sidebar --*/
+.sidebar-title {
+  font-weight: 650;
+  color: $ink;
+}
+
+.sidebar-item-text {
+  font-size: 0.9rem;
+}
+
+/*-- Widget: jangan biarkan DT/plotly memaksa lebar halaman --*/
+.cell-output-display .datatables,
+.cell-output-display .dataTables_wrapper {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+/*-- Tabel markdown panjang: scroll horizontal, bukan meluber --*/
+.table-responsive,
+main table:not(.dataTable) {
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+/*-- Responsif: perkecil margin di layar sempit --*/
+@media (max-width: 768px) {
+  h2 { margin-top: 2rem; }
+  .metrik-grid { grid-template-columns: repeat(2, 1fr); }
+  body { font-size: 0.97rem; }
+}

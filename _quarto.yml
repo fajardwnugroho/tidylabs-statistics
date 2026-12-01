@@ -1,0 +1,93 @@
+# === FILE: _quarto.yml ===
+project:
+  type: website
+  output-dir: _site
+  # Semua path relatif di-resolve dari root proyek, bukan dari folder halaman.
+  execute-dir: project
+  render:
+    - "index.qmd"
+    - "sessions/*.qmd"
+
+website:
+  title: "Statistik buat Data Analyst"
+  description: "Seri belajar statistik praktis pakai R — dari deskriptif sampai inferensi."
+  site-url: "https://stats.fajardwnugroho.com"
+  navbar:
+    background: light
+    left:
+      - text: "Home"
+        href: index.qmd
+      - text: "S-F1 · Deskriptif"
+        href: sessions/s-f1-deskriptif.qmd
+      - text: "Cheatsheet"
+        href: sessions/s-f1-cheatsheet.qmd
+    right:
+      - text: "Segera"
+        menu:
+          - text: "S-F2 · Distribusi & Sampling"
+            href: index.qmd#roadmap
+          - text: "S-C1 · Inferensi & Uji Hipotesis"
+            href: index.qmd#roadmap
+          - text: "S-C2 · A/B Testing"
+            href: index.qmd#roadmap
+          - text: "S-I1 · Regresi Linear"
+            href: index.qmd#roadmap
+
+  # Sidebar dipakai HANYA di halaman sesi (lihat `sidebar: seri` di YAML tiap sesi).
+  # Halaman baru tinggal tambahkan entrinya di sini — tidak perlu bikin sidebar baru.
+  sidebar:
+    - id: seri
+      title: "Seri Statistik"
+      style: floating
+      collapse-level: 2
+      contents:
+        - section: "Fondasi (F)"
+          contents:
+            - sessions/s-f1-deskriptif.qmd
+            - sessions/s-f1-cheatsheet.qmd
+        - section: "Segera hadir"
+          contents:
+            - text: "S-F2 · Distribusi & Sampling"
+            - text: "S-C1 · Inferensi & Uji Hipotesis"
+            - text: "S-C2 · A/B Testing"
+            - text: "S-I1 · Regresi Linear"
+
+  page-footer:
+    left: "Dibuat dengan Quarto + R — dataset: Restaurant Tipping Data"
+    right: "Seri Statistik buat Data Analyst"
+
+format:
+  html:
+    theme:
+      - cosmo
+      - assets/style.scss
+    toc: true
+    toc-depth: 3
+    toc-title: "Di halaman ini"
+    code-fold: true
+    code-summary: "Lihat kode"
+    code-tools: true
+    code-copy: true
+    code-overflow: wrap
+    df-print: paged
+    # false wajib: htmlwidgets (plotly/DT) butuh file JS terpisah agar tetap interaktif.
+    embed-resources: false
+    fig-width: 8
+    fig-height: 4.5
+    fig-align: center
+    fig-cap-location: bottom
+    highlight-style: github
+    smooth-scroll: true
+    link-external-newwindow: true
+
+    # Slot komentar (Giscus/Utterances). NONAKTIF secara default.
+    # Untuk mengaktifkan: ikuti langkah di assets/giscus.html, lalu
+    # hapus tanda komentar di bawah ini dan render ulang.
+    # include-after-body: assets/giscus.html
+
+execute:
+  echo: true
+  warning: false
+  message: false
+  # Hasil komputasi R disimpan di _freeze/ (di-commit) agar build CI cepat.
+  freeze: auto

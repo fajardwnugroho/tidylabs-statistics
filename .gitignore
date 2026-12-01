@@ -1,0 +1,27 @@
+# === FILE: .gitignore ===
+
+# Output Quarto
+_site/
+.quarto/
+
+# File R
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+Rplots.pdf
+
+# macOS
+.DS_Store
+
+# Positron
+.posit/
+
+# Draft promosi — sengaja tidak ikut repo publik.
+# Salinan lokal: ~/Documents/Jang/tidylabs-statistics-privat/marketing/
+marketing/
+
+# Posit Connect / rsconnect
+rsconnect/
+/.quarto/
+**/*.quarto_ipynb

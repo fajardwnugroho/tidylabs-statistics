@@ -1,0 +1,29 @@
+<!-- === FILE: assets/giscus.html === -->
+<!--
+  Slot komentar Giscus — NONAKTIF secara default.
+
+  Cara mengaktifkan:
+  1. Buka https://giscus.app, isi repo GitHub publik kamu, pilih kategori
+     diskusi, lalu salin snippet <script> yang dihasilkan.
+  2. Ganti seluruh blok <div id="giscus-slot"> di bawah dengan snippet itu.
+  3. Buka _quarto.yml, cari baris `# include-after-body:` di bagian
+     format.html dan hapus tanda komentar `#` di depannya.
+  4. `quarto render`.
+
+  Utterances (alternatif, berbasis issue GitHub) juga bisa dipakai dengan
+  cara yang sama — ganti script-nya saja.
+
+  Kalau kamu tidak butuh komentar, abaikan file ini sepenuhnya.
+-->
+
+<div id="giscus-slot">
+  <div style="border:1px dashed #b9c5cd;border-radius:6px;padding:1.25rem 1.4rem;margin:2.5rem 0;background:#f9fbfc;">
+    <p style="margin:0 0 0.5rem;font-size:0.75rem;letter-spacing:0.07em;text-transform:uppercase;color:#5a6b78;">
+      Slot komentar — belum aktif
+    </p>
+    <p style="margin:0;color:#5a6b78;font-size:0.95em;">
+      Diskusi untuk halaman ini tersedia setelah pemilik situs mengaktifkan
+      Giscus. Lihat <code>README.md</code> bagian "Komentar (opsional)".
+    </p>
+  </div>
+</div>

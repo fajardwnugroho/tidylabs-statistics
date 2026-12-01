@@ -1,0 +1,101 @@
+---
+title: "Statistik buat Data Analyst"
+subtitle: "Seri belajar statistik praktis pakai R"
+toc: false
+format:
+  html:
+    page-layout: full
+---
+
+```{=html}
+<div style="max-width: 60ch;">
+<h1 style="font-size:2.6rem; line-height:1.15; margin-top:0.5rem;">
+Statistik yang benar-benar kepakai<br>di kerjaan analyst.
+</h1>
+<p style="font-size:1.15rem; color:#5a6b78; margin-top:1rem;">
+Bukan kuliah statistika. Ini rangkaian sesi 90 menit yang mengajarkan
+kapan pakai ukuran yang mana, apa jebakannya, dan bagaimana menulis
+hasilnya supaya bisa dipakai orang lain untuk mengambil keputusan.
+Semua contoh pakai R dan data nyata.
+</p>
+</div>
+```
+
+## Kenapa seri ini ada
+
+Saya sudah cukup sering menerima request analyst dari orang yang bisa
+`dplyr` tapi bingung saat harus menjawab "data ini normal nggak?". Bukan
+karena mereka tidak tahu `mean()`. Tapi karena tidak ada yang pernah
+mengajarkan **kapan** `mean()` menyesatkan, dan bagaimana mengubah angka
+jadi kalimat yang bisa dipakai rapat.
+
+Seri ini menutup celah itu. Tiap sesi punya satu pertanyaan kerja, satu
+dataset, dan satu deliverable. Tidak ada derivasi rumus panjang — kalau
+kamu butuh itu, ambil buku teks. Di sini fokusnya intuisi dan keputusan.
+
+## Roadmap
+
+| Kode | Sesi | Level | Fokus | Status |
+|---|---|---|---|---|
+| **S-F1** | **Deskriptif** | Foundational | mean, median, variance, IQR, tabel frekuensi | [Tersedia](sessions/s-f1-deskriptif.qmd) |
+| S-F2 | Distribusi & Sampling | Foundational | bentuk distribusi, CLT, standard error | Segera |
+| S-C1 | Inferensi & Uji Hipotesis | Core | p-value, confidence interval, uji yang tepat | Segera |
+| S-C2 | A/B Testing | Core | eksperimen, power, multiple comparison | Segera |
+| S-I1 | Regresi Linear | Intermediate | koefisien, adjusted R², interpretasi | Segera |
+
+Cheatsheet pendamping S-F1 bisa dibuka di [halaman cheatsheet](sessions/s-f1-cheatsheet.qmd)
+— satu halaman, semua fungsi R yang dipakai di sesi ini.
+
+## Cara pakai seri ini
+
+Tiap sesi dirancang self-paced 90 menit. Pola yang saya sarankan:
+
+1. **Baca tanpa run dulu** (20 menit). Semua output R sudah saya tulis
+   sebagai komentar di bawah kode, jadi kamu bisa mengikuti alurnya tanpa
+   membuka R.
+2. **Run ulang sambil baca** (40 menit). Buka `R/s-f1-deskriptif.R`,
+   jalankan baris per baris, bandingkan dengan output di materi.
+3. **Kerjakan latihan** (30 menit). Solusi terlipat — coba dulu sebelum
+   dibuka. Kalau mentok, hint ada di atas solusi.
+
+Tidak perlu mengerjakan semua sesi berurutan kalau kamu sudah punya
+fondasi. Tapi S-F1 sengaja jadi pintu masuk: hampir semua sesi berikutnya
+mengasumsikan kamu nyaman membedakan mean, median, SD, dan IQR.
+
+## Prasyarat
+
+- R dasar: bisa baca CSV, tahu `$` dan `[`, bisa `filter()`/`summarise()`.
+- RStudio atau Positron terpasang. Tidak perlu server, tidak perlu database.
+- Paket R: `tidyverse`, `plotly`, `DT`, `scales`.
+
+```r
+install.packages(c("tidyverse", "plotly", "DT", "scales"))
+```
+
+## Dataset
+
+Seri ini memakai satu dataset kecil yang sama di semua sesi supaya kamu
+tidak perlu belajar konteks baru tiap bab: **Restaurant Tipping Data**
+(244 transaksi, 7 kolom). Publik, tidak sensitif, dan alami right-skewed —
+sifat yang justru membuat pelajaran statistik deskriptif terasa nyata.
+Detail kolom dan lisensi ada di [`data/README.md`](data/README.md).
+
+## Mulai
+
+```{=html}
+<div class="next-sesi">
+<p style="margin-bottom:0.4rem;"><b>Sesi pertama:</b> S-F1 · Statistik Deskriptif</p>
+<p style="margin-bottom:0;">Median, IQR, kenapa mean bisa menipu, dan cara
+mengubah ringkasan angka menjadi memo satu paragraf yang dikirim ke
+stakeholder.</p>
+<p style="margin-top:0.8rem;"><a href="sessions/s-f1-deskriptif.html">Buka S-F1 →</a></p>
+</div>
+```
+
+::: {.callout-note}
+## Soal kode di materi ini
+
+Semua sesi memakai R. Kalau kamu bekerja di Python, konsepnya 100% sama —
+`mean`, `median`, `quantile`, `std` ada di `numpy`/`pandas` dengan nama yang
+mirip. Yang berbeda hanya sintaks, bukan cara berpikirnya.
+:::
