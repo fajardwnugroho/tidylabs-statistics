@@ -54,7 +54,7 @@ website:
         - section: "PART 0 — R for Vibes Analytics"
           contents:
             - sessions/part-0/00-1-kenapa-baca-kode.qmd
-            - text: "00.2 · Anatomi Satu Baris R"
+            - sessions/part-0/00-2-anatomi-baris-r.qmd
             - text: "00.3 · Data Frame: Tabel yang Bisa Ditanya"
             - text: "00.4 · Tidyverse: Enam Kata Kerja"
             - text: "00.5 · Membaca Error Tanpa Panik"

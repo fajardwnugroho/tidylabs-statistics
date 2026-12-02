@@ -96,7 +96,7 @@ Enam bab, tanpa asumsi kamu pernah membuka R.
 | Bab | Fokus | Status |
 |---|---|---|
 | [00.1](sessions/part-0/00-1-kenapa-baca-kode.qmd) | Kenapa analyst perlu bisa baca kode | **Tersedia** |
-| 00.2 | Anatomi satu baris R | Segera |
+| [00.2](sessions/part-0/00-2-anatomi-baris-r.qmd) | Anatomi satu baris R | **Tersedia** |
 | 00.3 | Data frame: tabel yang bisa ditanya | Segera |
 | 00.4 | Tidyverse: enam kata kerja | Segera |
 | 00.5 | Membaca error tanpa panik | Segera |

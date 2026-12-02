@@ -605,7 +605,7 @@ Hasilnya: 10, 19, dan 160 baris. Yang ketiga membuang 66% data.
 
 Tidak satu pun dari ketiganya otomatis salah. `size > 2` sah kalau
 pertanyaannya memang tentang meja besar. Yang salah adalah menyebut hasilnya
-"rata-rata restoran" setelah membuang 53% transaksi.
+"rata-rata restoran" setelah membuang 66% transaksi.
 :::
 
 ### Soal 3 — Dua definisi, satu angka
