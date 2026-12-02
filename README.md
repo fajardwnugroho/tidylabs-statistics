@@ -1,25 +1,47 @@
 # === FILE: README.md ===
-# Statistik buat Data Analyst — pakai R
+# Modern Analytics Workflow
 
-Modul pembelajaran statistik praktis untuk data analyst, dalam format Quarto
-website. Sesi pertama (S-F1 · Deskriptif) sudah lengkap dan siap render;
-sesi berikutnya sudah punya slot di navbar dan sidebar.
+Situs edukasi berbasis Quarto untuk analyst yang bekerja bersama AI: cara
+memvalidasi output LLM dengan fundamental statistik, lalu menerjemahkannya
+jadi keputusan bisnis.
+
+Delapan Part, urut dari nol sampai bisa mengirim analisis ke stakeholder.
+Bab 01.1 sudah lengkap dan siap render; bab 01.2 dan seterusnya tampil di
+sidebar sebagai placeholder (tidak ada link mati).
 
 ## Isi
 
 | Path | Keterangan |
 |---|---|
-| `_quarto.yml` | Konfigurasi website: navbar, sidebar seri, format HTML |
-| `index.qmd` | Landing page + roadmap seri |
-| `sessions/s-f1-deskriptif.qmd` | Konten utama S-F1 |
-| `sessions/s-f1-cheatsheet.qmd` | Cheatsheet 1 halaman S-F1 |
-| `R/s-f1-deskriptif.R` | Script R bersih — semua kode statistik sesi ini |
+| `_quarto.yml` | Konfigurasi website: navbar, sidebar 8 Part, format HTML, search |
+| `index.qmd` | Landing page: hero, kerangka 7 tahap, roadmap 8 Part |
+| `sessions/part-1/01-analytical-mindset.qmd` | Bab 01.1 — konten utama, formula 5-bagian |
+| `sessions/cheatsheets/01-cheatsheet-validation.qmd` | Cheatsheet validasi output AI |
+| `R/01-analytical-mindset.R` | Script R pendamping bab 01.1 |
 | `data/tips.csv` | Restaurant Tipping Data (244 baris) |
 | `data/README.md` | Sumber, deskripsi kolom, lisensi |
-| `assets/style.scss` | Styling ringan di atas tema cosmo |
+| `assets/style.scss` | Komponen visual: hero, stage-label, prompt-box, ai-raw, verdict, memo |
+
+Folder `sessions/` dikelompokkan per Part (`part-0/`, `part-1/`, ...) supaya
+dengan ~45 bab nanti tetap terbaca. Link dibuat rekursif lewat
+`render: "sessions/**/*.qmd"`.
 
 Draft promosi (`marketing/`) sengaja tidak ada di repo ini — filenya disimpan
 lokal di luar git.
+
+## Formula tiap bab
+
+Setiap bab mengikuti lima bagian yang sama:
+
+1. **The Business Ask** — pertanyaan stakeholder yang samar.
+2. **The AI Copilot** — output mentah LLM yang terlihat benar.
+3. **The Fundamental Check** — kenapa output itu menyesatkan.
+4. **Manual R Execution** — kode pembuktian, `code-fold: true`.
+5. **The Business Memo** — Angka → Konteks → Keputusan.
+
+Setiap bab juga diberi label **tahap workflow** (Frame, Ingest, Validate,
+Explore, Pilih alat, Validate hasil, Communicate) supaya keterampilan yang
+dilatih jelas.
 
 ## Prasyarat
 
@@ -144,31 +166,52 @@ domain: Netlify atau Cloudflare Pages.
 - [ ] Link internal tidak ada yang 404 (klik navbar + sidebar)
 - [ ] Belum ada sesi berikutnya ditambahkan ke navbar sebelum halamannya ada
 
-## Menambah sesi berikutnya
+## Menambah bab berikutnya
 
-Struktur ini sengaja disiapkan supaya sesi baru tidak butuh refactor:
+Struktur ini sengaja disiapkan supaya bab baru tidak butuh refactor:
 
-1. Buat `sessions/s-f2-distribusi.qmd` dengan front matter:
+1. Buat file di folder Part-nya, misal `sessions/part-1/02-ingest-validate.qmd`,
+   dengan front matter:
 
    ```yaml
    ---
-   title: "S-F2 · Distribusi & Sampling"
-   subtitle: "Foundational · 90 menit"
+   title: "01.2 · Dari Data Mentah ke Data yang Bisa Dipercaya"
+   subtitle: "PART 1 · Ingest & Validation · 90 menit"
    sidebar: seri
+   toc: true
+   toc-depth: 3
+   format:
+     html:
+       code-fold: true
    ---
    ```
 
-2. Tambahkan ke sidebar di `_quarto.yml`, di bawah `section: "Fondasi (F)"`:
+2. Di `_quarto.yml`, ganti entri `text:` yang sesuai di sidebar menjadi path:
 
    ```yaml
-   - sessions/s-f2-distribusi.qmd
+   # sebelum
+   - text: "01.2 · Dari Data Mentah ke Data yang Bisa Dipercaya"
+   # sesudah
+   - sessions/part-1/02-ingest-validate.qmd
    ```
 
-3. Pindahkan entri "Segera" yang sesuai di navbar `right` → jadikan link
-   biasa di `left`.
-4. Update tabel roadmap di `index.qmd`.
+3. Update tabel roadmap di `index.qmd` (status `Segera` → `**Tersedia**`
+   dengan tautan).
+4. Tambahkan script R pendamping di `R/` kalau bab itu punya kode.
 
 Tidak ada yang perlu diubah di format, tema, atau struktur folder.
+
+### Definition of done sebuah bab
+
+- [ ] `quarto render` bersih, tanpa warning
+- [ ] Kelima bagian formula ada dan berurutan
+- [ ] Label tahap workflow tercantum
+- [ ] Widget plotly hidup, dengan `fig-alt` + fallback teks
+- [ ] Semua chunk `code-fold: true` dan tertutup default
+- [ ] Angka di prosa cocok dengan output render terakhir
+- [ ] Latihan punya hint **dan** solusi, keduanya collapsible
+- [ ] Memo memakai format Angka → Konteks → Keputusan
+- [ ] Link internal tidak 404
 
 ## Komentar (opsional)
 

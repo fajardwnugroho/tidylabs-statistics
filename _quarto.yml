@@ -6,55 +6,123 @@ project:
   execute-dir: project
   render:
     - "index.qmd"
-    - "sessions/*.qmd"
+    # Rekursif: sesi dikelompokkan per-Part di subfolder.
+    - "sessions/**/*.qmd"
 
 website:
-  title: "Statistik buat Data Analyst"
-  description: "Seri belajar statistik praktis pakai R — dari deskriptif sampai inferensi."
+  title: "Modern Analytics Workflow"
+  description: "AI bisa menulis kodenya. Kamu yang harus tahu maknanya."
   site-url: "https://stats.fajardwnugroho.com"
+
   navbar:
     background: light
     left:
       - text: "Home"
         href: index.qmd
-      - text: "S-F1 · Deskriptif"
-        href: sessions/s-f1-deskriptif.qmd
-      - text: "Cheatsheet"
-        href: sessions/s-f1-cheatsheet.qmd
-    right:
-      - text: "Segera"
+      - text: "Kurikulum"
         menu:
-          - text: "S-F2 · Distribusi & Sampling"
-            href: index.qmd#roadmap
-          - text: "S-C1 · Inferensi & Uji Hipotesis"
-            href: index.qmd#roadmap
-          - text: "S-C2 · A/B Testing"
-            href: index.qmd#roadmap
-          - text: "S-I1 · Regresi Linear"
-            href: index.qmd#roadmap
+          - text: "Part 0 — R for Vibes Analytics"
+            href: index.qmd#part-0
+          - text: "Part 1 — The Analytical Mindset"
+            href: sessions/part-1/01-analytical-mindset.qmd
+          - text: "Part 2 — Statistik Fundamental"
+            href: index.qmd#part-2
+          - text: "Part 3 — Visualisasi Data"
+            href: index.qmd#part-3
+          - text: "Part 4 — Regresi"
+            href: index.qmd#part-4
+          - text: "Part 5 — Klasifikasi"
+            href: index.qmd#part-5
+          - text: "Part 6 — Clustering"
+            href: index.qmd#part-6
+          - text: "Part 7 — Storytelling & Serving"
+            href: index.qmd#part-7
+      - text: "Cheatsheet"
+        href: sessions/cheatsheets/01-cheatsheet-validation.qmd
+    right:
+      - icon: github
+        href: https://github.com/fajardwnugroho
+        aria-label: GitHub
 
   # Sidebar dipakai HANYA di halaman sesi (lihat `sidebar: seri` di YAML tiap sesi).
-  # Halaman baru tinggal tambahkan entrinya di sini — tidak perlu bikin sidebar baru.
   sidebar:
     - id: seri
-      title: "Seri Statistik"
+      title: "Kurikulum"
       style: floating
       collapse-level: 2
       contents:
-        - section: "Fondasi (F)"
+        - section: "PART 0 — R for Vibes Analytics"
           contents:
-            - sessions/s-f1-deskriptif.qmd
-            - sessions/s-f1-cheatsheet.qmd
-        - section: "Segera hadir"
+            - text: "00.1 · Kenapa Analyst Perlu Baca Kode"
+            - text: "00.2 · Anatomi Satu Baris R"
+            - text: "00.3 · Data Frame: Tabel yang Bisa Ditanya"
+            - text: "00.4 · Tidyverse: Enam Kata Kerja"
+            - text: "00.5 · Membaca Error Tanpa Panik"
+            - text: "00.6 · Setup yang Tidak Menyiksa"
+        - section: "PART 1 — The Analytical Mindset"
           contents:
-            - text: "S-F2 · Distribusi & Sampling"
-            - text: "S-C1 · Inferensi & Uji Hipotesis"
-            - text: "S-C2 · A/B Testing"
-            - text: "S-I1 · Regresi Linear"
+            - sessions/part-1/01-analytical-mindset.qmd
+            - text: "01.2 · Dari Data Mentah ke Data yang Bisa Dipercaya"
+            - text: "01.3 · Selera Riset Sebelum Menganalisis"
+            - text: "01.4 · Membaca Grafik Tanpa Tertipu"
+            - text: "01.5 · Angka yang Tidak Boleh Kamu Laporkan"
+            - text: "01.6 · Kapan Berhenti Menganalisis"
+            - text: "01.7 · Menulis Pertanyaan yang Bisa Dijawab"
+        - section: "PART 2 — Statistik Fundamental"
+          contents:
+            - text: "02.1 · Bentuk Distribusi"
+            - text: "02.2 · Sampling & Ketidakpastian"
+            - text: "02.3 · Confidence Interval"
+            - text: "02.4 · Uji Hipotesis yang Tepat"
+            - text: "02.5 · Ukuran Efek"
+            - text: "02.6 · A/B Testing"
+        - section: "PART 3 — Visualisasi Data"
+          contents:
+            - text: "03.1 · Memilih Grafik yang Jujur"
+            - text: "03.2 · Distribusi & Kepadatan"
+            - text: "03.3 · Hubungan Antar Variabel"
+            - text: "03.4 · Grafik untuk Perbandingan"
+            - text: "03.5 · Plotly: Interaktif Tanpa Server"
+            - text: "03.6 · Audit Grafik Hasil AI"
+        - section: "PART 4 — Regresi"
+          contents:
+            - text: "04.1 · Regresi Linear Sederhana"
+            - text: "04.2 · Membaca Output lm()"
+            - text: "04.3 · Asumsi & Diagnostik"
+            - text: "04.4 · Regresi Berganda & Confounding"
+            - text: "04.5 · Variabel Kategorikal & Interaksi"
+            - text: "04.6 · Regresi Logistik"
+        - section: "PART 5 — Klasifikasi"
+          contents:
+            - text: "05.1 · Membuat Target yang Bermakna"
+            - text: "05.2 · Baseline Dulu, Model Kemudian"
+            - text: "05.3 · Confusion Matrix & Metrik"
+            - text: "05.4 · Train/Test Split & Leakage"
+            - text: "05.5 · Model yang Berbeda"
+            - text: "05.6 · Studi Kasus: Churn"
+        - section: "PART 6 — Clustering"
+          contents:
+            - text: "06.1 · Ketika Tidak Ada Target"
+            - text: "06.2 · Jarak & Scaling"
+            - text: "06.3 · K-Means: Memilih k"
+            - text: "06.4 · Hierarchical & DBSCAN"
+            - text: "06.5 · Menamai Cluster"
+            - text: "06.6 · Menguji Apakah Cluster Nyata"
+        - section: "PART 7 — Storytelling & Serving"
+          contents:
+            - text: "07.1 · Struktur Argumen Analitik"
+            - text: "07.2 · Menulis Memo yang Dibaca"
+            - text: "07.3 · Dashboard: Statis vs Interaktif"
+            - text: "07.4 · Dashboard yang Dipakai"
+            - text: "07.5 · Deploy & Reproducibility"
+            - text: "07.6 · Etika & Batas Analisis"
+        - section: "Referensi"
+          contents:
+            - sessions/cheatsheets/01-cheatsheet-validation.qmd
 
   page-footer:
     left: "Dibuat dengan Quarto + R — dataset: Restaurant Tipping Data"
-    right: "Seri Statistik buat Data Analyst"
+    right: "Modern Analytics Workflow"
 
 format:
   html:
@@ -72,6 +140,8 @@ format:
     df-print: paged
     # false wajib: htmlwidgets (plotly/DT) butuh file JS terpisah agar tetap interaktif.
     embed-resources: false
+    search: true
+    search-location: sidebar
     fig-width: 8
     fig-height: 4.5
     fig-align: center

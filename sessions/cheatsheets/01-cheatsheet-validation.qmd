@@ -1,0 +1,147 @@
+---
+title: "Cheatsheet: Validasi Output AI"
+subtitle: "Satu halaman, untuk dipakai saat kamu menerima jawaban dari LLM"
+sidebar: seri
+toc: true
+toc-depth: 2
+aliases:
+  - /sessions/s-f1-cheatsheet.html
+format:
+  html:
+    code-fold: false
+---
+
+Cheatsheet ini bukan daftar fungsi R. Isinya **pertanyaan yang harus kamu
+ajukan sebelum percaya pada angka apa pun** — terutama angka yang datang dari
+AI dengan format rapi dan nada percaya diri.
+
+## 1. Tujuh tahap, tujuh pertanyaan
+
+Kalau kamu hanya mengingat satu tabel dari seri ini, ini tabelnya.
+
+| # | Tahap | Pertanyaan penentu | Kalau dilewati |
+|---|---|---|---|
+| 1 | **Frame** | Keputusan apa yang bergantung pada jawaban ini? | Analisis benar, tapi menjawab pertanyaan yang salah |
+| 2 | **Ingest** | Satu baris ini mewakili apa? | Grain salah → semua agregasi salah |
+| 3 | **Validate** | Kalau angka ini salah, dari mana asalnya? | Duplikat dan nilai mustahil lolos ke laporan |
+| 4 | **Explore** | Apa yang membantah asumsi saya? | Mean dilaporkan untuk data skewed |
+| 5 | **Pilih alat** | Butuh model, atau cukup deskriptif? | Regresi untuk pertanyaan yang cukup dijawab median |
+| 6 | **Validate hasil** | Kalau 3 baris saya buang, kesimpulan berubah? | Klaim rapuh yang runtuh di pertanyaan pertama |
+| 7 | **Communicate** | Penerima bisa bertindak tanpa buka R? | Analisis benar, tapi tidak ada yang memakainya |
+
+## 2. Kapan output AI patut dicurigai
+
+Tanda bahaya, dari yang paling sering terjadi.
+
+| Yang dikirim AI | Yang sebenarnya terjadi | Yang harus kamu lakukan |
+|---|---|---|
+| Satu angka rata-rata, tanpa median | Data mungkin skewed | Minta median + IQR |
+| "mean = 19.79, std = 8.90" | SD mungkin tercemar outlier | Cek Tukey vs z-score |
+| "data normal karena n > 30" | CLT soal distribusi *mean*, bukan data | Lihat histogram + QQ |
+| "p < 0.05, jadi signifikan" | Signifikan ≠ penting | Minta effect size + CI |
+| "akurasi 78%" | Tanpa baseline, angka itu kosong | Bandingkan ke mayoritas kelas |
+| "sudah saya bersihkan" | Baris dibuang tanpa dokumentasi | Minta log: berapa baris, kriteria apa |
+| "outlier sudah dibuang" | Sering menghapus segmen nyata | Tanya: ini error atau pelanggan? |
+| Tabel rapi tanpa `n` | Perbandingan tanpa ukuran sampel | Minta `n` per grup |
+| Grafik dengan sumbu Y terpotong | Perbedaan kecil terlihat dramatis | Cek `ylim`, mulai dari nol untuk bar |
+
+::: {.callout-warning}
+## Tiga kalimat yang tidak boleh kamu kirim
+
+1. "Rata-rata pelanggan kita belanja $20." → Separuh pelanggan di bawah $17.80.
+2. "Data sudah bersih." → Atas dasar apa? Berapa baris terdampak?
+3. "Hasilnya signifikan." → Seberapa besar, dan apa artinya untuk keputusan?
+:::
+
+## 3. Mean atau median?
+
+| Kondisi data | Ukuran posisi | Ukuran sebaran |
+|---|---|---|
+| Simetris, tanpa outlier | mean | SD |
+| Skewed ringan–sedang | median | IQR |
+| Skewed berat / ekor panjang | median | IQR |
+| Ada outlier yang tidak bisa dibuang | median | IQR + sebutkan outlier |
+| Butuh total / proyeksi revenue | mean × n | tidak relevan |
+| Variabel ordinal / diskret kecil | median atau modus | frekuensi |
+| Kategorikal | modus | frekuensi |
+
+## 4. Cek skew dalam tiga baris
+
+```r
+mean(tips$total_bill) - median(tips$total_bill)                            # 1.99 → arah
+3 * (mean(tips$total_bill) - median(tips$total_bill)) / sd(tips$total_bill) # 0.67 → besaran
+```
+
+| Nilai heuristik | Bacaan |
+|---|---|
+| ≈ 0 | Simetris |
+| 0.2 – 0.5 | Skew ringan |
+| 0.5 – 1.0 | Skew sedang — laporkan median |
+| > 1.0 | Skew berat — median wajib |
+
+Tanda negatif = ekor kiri (mean < median).
+
+## 5. Deteksi outlier: dua aturan, dua jawaban
+
+```r
+# Tukey fences — aman untuk data skewed
+q1  <- quantile(x, 0.25); q3 <- quantile(x, 0.75); iqr <- IQR(x)
+batas_bawah <- q1 - 1.5 * iqr     # -2.82
+batas_atas  <- q3 + 1.5 * iqr     # 40.30
+
+# Z-score — hanya untuk data mendekati simetris
+z <- (x - mean(x)) / sd(x)
+```
+
+| Aturan | Basis | Kekuatan | Kelemahan |
+|---|---|---|---|
+| Tukey fences | Kuartil (posisi) | Robust terhadap masking | Mengabaikan besaran ekor |
+| z-score \|z\|>3 | Mean & SD | Sederhana, familiar | Tercemar outlier (masking effect) |
+| Modified z-score | Median & MAD | Robust + skalabel | Kurang familiar |
+
+Pada `total_bill`: Tukey menemukan **9** outlier, z-score hanya **4**. Selisihnya
+bukan bug — itu *masking effect*.
+
+## 6. Checklist sebelum kirim analisis
+
+- [ ] `glimpse()` sudah dicek — tipe kolom sesuai isi
+- [ ] Baris duplikat diperiksa (`duplicated()`), dan diputuskan sadar
+- [ ] Missing value & nilai mustahil sudah diperiksa
+- [ ] Mean **dan** median dilaporkan bersama
+- [ ] IQR disertakan untuk kolom skewed
+- [ ] Kolom `n` ada di setiap perbandingan grup
+- [ ] Keputusan soal outlier dijelaskan, bukan didiamkan
+- [ ] Ada kalimat keterbatasan data
+- [ ] Angka di teks = angka hasil render terakhir
+- [ ] Penerima bisa bertindak tanpa membuka R
+
+## 7. Format memo: Angka → Konteks → Keputusan
+
+Setiap paragraf memo harus bisa dipecah jadi tiga bagian:
+
+| Bagian | Isi | Contoh |
+|---|---|---|
+| **Angka** | Satu-dua angka yang relevan | "Median transaksi $17.80, IQR $10.78." |
+| **Konteks** | Kenapa angka itu begitu bentuknya | "Rata-rata $19.79 lebih tinggi karena segmen tagihan besar." |
+| **Keputusan** | Apa yang harus dilakukan | "Pakai median untuk target tipikal; tangani segmen >$40 terpisah." |
+
+Kalau salah satu bagian hilang, memo belum selesai.
+
+## 8. Lampiran: fungsi R yang dipakai di Part 1
+
+| Fungsi | Hasil | Kapan pakai | Jangan pakai kalau |
+|---|---|---|---|
+| `mean(x)` | Rata-rata | Data simetris, butuh total | Ada ekor panjang / outlier |
+| `median(x)` | Nilai tengah | Data skewed, laporan ke non-teknis | Butuh total/proyeksi |
+| `quantile(x, p)` | Nilai pada persentil p | Butuh Q1/Q3, P90 | Ingin satu angka ringkas |
+| `IQR(x)` | Q3 − Q1 | Sebaran pada data skewed | Butuh dasar rumus inferensial |
+| `var(x)` | Variance | Hanya bahan baku | Mau dilaporkan (satuannya tak bermakna) |
+| `sd(x)` | Simpangan baku | Data simetris; input z-score | Data skewed |
+| `summary(x)` | 5 angka + mean | Diagnosa awal | Mau dikirim apa adanya |
+| `duplicated(x)` | Vektor logical | Cek baris ganda | Ingin langsung membuang (pakai `distinct()`) |
+| `distinct(df)` | Baris unik | Buang duplikat | Butuh tahu berapa yang hilang |
+| `count(df, var)` | Data frame + `n` | Default untuk laporan | — |
+
+---
+
+[← Kembali ke bab 01.1](../part-1/01-analytical-mindset.qmd) · [Roadmap](../../index.qmd#part-1)
