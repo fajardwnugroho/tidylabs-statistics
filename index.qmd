@@ -1,6 +1,6 @@
 ---
-title: "Statistik buat Data Analyst"
-subtitle: "Seri belajar statistik praktis pakai R"
+title: "Modern Analytics Workflow"
+subtitle: "Panduan analyst untuk memvalidasi output AI"
 toc: false
 format:
   html:
@@ -8,65 +8,201 @@ format:
 ---
 
 ```{=html}
-<div style="max-width: 60ch;">
-<h1 style="font-size:2.6rem; line-height:1.15; margin-top:0.5rem;">
-Statistik yang benar-benar kepakai<br>di kerjaan analyst.
-</h1>
-<p style="font-size:1.15rem; color:#5a6b78; margin-top:1rem;">
-Bukan kuliah statistika. Ini rangkaian sesi 90 menit yang mengajarkan
-kapan pakai ukuran yang mana, apa jebakannya, dan bagaimana menulis
-hasilnya supaya bisa dipakai orang lain untuk mengambil keputusan.
-Semua contoh pakai R dan data nyata.
+<div class="hero">
+<h1 class="hero-title">AI Bisa Menulis Kodenya.<br>Kamu yang Harus Tahu Maknanya.</h1>
+<p class="hero-lede">
+Kuasai fundamental statistik untuk memvalidasi output AI dan mengambil
+keputusan bisnis.
+</p>
+<p class="hero-sub">
+Bukan kursus koding. Ini latihan berpikir seperti analyst: tahu kapan output
+itu menyesatkan, kenapa, dan apa yang harus dikatakan ke bos.
 </p>
 </div>
 ```
 
 ## Kenapa seri ini ada
 
-Saya sudah cukup sering menerima request analyst dari orang yang bisa
-`dplyr` tapi bingung saat harus menjawab "data ini normal nggak?". Bukan
-karena mereka tidak tahu `mean()`. Tapi karena tidak ada yang pernah
-mengajarkan **kapan** `mean()` menyesatkan, dan bagaimana mengubah angka
-jadi kalimat yang bisa dipakai rapat.
+AI sekarang bisa menghasilkan statistik deskriptif, uji hipotesis, dan model
+prediktif dalam hitungan detik. Yang tidak bisa ia lakukan: **tahu bahwa
+jawabannya salah.**
 
-Seri ini menutup celah itu. Tiap sesi punya satu pertanyaan kerja, satu
-dataset, dan satu deliverable. Tidak ada derivasi rumus panjang — kalau
-kamu butuh itu, ambil buku teks. Di sini fokusnya intuisi dan keputusan.
+Saya melihat pola yang sama berulang. Seorang analyst meminta ringkasan data
+ke ChatGPT, menerima angka, menempelkannya ke email, dan mengirimkannya. Angka
+itu benar secara aritmetika. Tapi menyesatkan. Rata-rata $19.79 terlihat wajar
+sampai kamu sadar separuh pelanggan membayar di bawah $17.80, dan rata-rata itu
+hanya tinggi karena segelintir tagihan besar.
+
+Kesalahan itu tidak ketahuan oleh stakeholder. Mereka tidak akan menghitung
+ulang. Mereka akan mengambil keputusan dari angka yang salah, dan kamu tidak
+akan pernah tahu.
+
+::: {.callout-warning}
+## Masalahnya bukan AI-nya salah
+
+AI memberi kamu mean saat kamu butuhnya median. Ia tidak bertanya "data ini
+skewed nggak?". Ia tidak memeriksa duplikat, tidak melihat bentuk distribusi,
+dan tidak pernah bertanya "angka ini akan dipakai untuk keputusan apa?".
+
+Semua pertanyaan itu tugasmu. Seri ini melatihnya.
+:::
+
+## Cara kerja analyst: tujuh tahap
+
+Kebanyakan kursus mengajarkan statistik sebagai daftar rumus. Di kerjaan, yang
+lebih menentukan adalah **tahap mana kamu sedang berada**, karena tiap tahap
+punya pertanyaan penentu sendiri — dan kesalahan paling mahal terjadi di tahap
+yang dilewati.
+
+```{mermaid}
+%%| echo: false
+flowchart LR
+    A["1. Frame<br/>pertanyaan bisnis"] --> B["2. Ingest<br/>tarik data"]
+    B --> C["3. Validate<br/>profil & kepercayaan"]
+    C --> D["4. Explore<br/>EDA"]
+    D --> E{"5. Butuh<br/>model?"}
+    E -->|tidak| G["7. Communicate<br/>memo"]
+    E -->|ya| F["6. Validate hasil"] --> G
+    C -.->|"grain salah"| B
+    D -.->|"ada anomali"| C
+    F -.->|"asumsi gagal"| D
+```
+
+| # | Tahap | Pertanyaan penentu | Artefak |
+|---|---|---|---|
+| 1 | **Frame** | Keputusan apa yang bergantung pada jawaban ini? | Pertanyaan tertulis + definisi metrik |
+| 2 | **Ingest** | Satu baris ini mewakili apa? (grain) | Data frame + catatan provenance |
+| 3 | **Validate** | Kalau angka ini salah, dari mana asalnya? | Daftar masalah data |
+| 4 | **Explore** | Apa yang membantah asumsi saya? | Distribusi, perbandingan grup |
+| 5 | **Pilih alat** | Butuh model, atau cukup deskriptif? | Keputusan sadar |
+| 6 | **Validate hasil** | Kalau 3 baris saya buang, kesimpulan berubah? | Cek sensitivitas |
+| 7 | **Communicate** | Penerima bisa bertindak tanpa buka R? | Memo / dashboard |
+
+Tahap 3 dan 6 paling sering dilewati. Justru di situ kesalahan mahal terjadi.
+
+Setiap bab di seri ini diberi label tahap yang dilatih, supaya kamu tahu
+keterampilan mana yang sedang diasah.
 
 ## Roadmap
 
-| Kode | Sesi | Level | Fokus | Status |
-|---|---|---|---|---|
-| **S-F1** | **Deskriptif** | Foundational | mean, median, variance, IQR, tabel frekuensi | [Tersedia](sessions/s-f1-deskriptif.qmd) |
-| S-F2 | Distribusi & Sampling | Foundational | bentuk distribusi, CLT, standard error | Segera |
-| S-C1 | Inferensi & Uji Hipotesis | Core | p-value, confidence interval, uji yang tepat | Segera |
-| S-C2 | A/B Testing | Core | eksperimen, power, multiple comparison | Segera |
-| S-I1 | Regresi Linear | Intermediate | koefisien, adjusted R², interpretasi | Segera |
+Delapan Part, urut dari nol sampai bisa mengirim analisis ke stakeholder. Bab
+dengan tautan sudah tersedia; sisanya sedang ditulis.
 
-Cheatsheet pendamping S-F1 bisa dibuka di [halaman cheatsheet](sessions/s-f1-cheatsheet.qmd)
-— satu halaman, semua fungsi R yang dipakai di sesi ini.
+### PART 0 — R for Vibes Analytics {#part-0}
+
+R secukupnya untuk **memeriksa** output AI, bukan untuk menjadi programmer.
+Enam bab, tanpa asumsi kamu pernah membuka R.
+
+| Bab | Fokus | Status |
+|---|---|---|
+| 00.1 | Kenapa analyst perlu bisa baca kode | Segera |
+| 00.2 | Anatomi satu baris R | Segera |
+| 00.3 | Data frame: tabel yang bisa ditanya | Segera |
+| 00.4 | Tidyverse: enam kata kerja | Segera |
+| 00.5 | Membaca error tanpa panik | Segera |
+| 00.6 | Setup yang tidak menyiksa | Segera |
+
+### PART 1 — The Analytical Mindset {#part-1}
+
+| Bab | Fokus | Tahap | Status |
+|---|---|---|---|
+| [01.1](sessions/part-1/01-analytical-mindset.qmd) | Membaca angka yang tidak boleh dipercaya | Frame · Validate · Communicate | **Tersedia** |
+| 01.2 | Dari data mentah ke data yang bisa dipercaya | Ingest · Validate | Segera |
+
+### PART 2 — Statistik Fundamental {#part-2}
+
+Deskriptif lanjut ke inferensi, selalu dibingkai sebagai *validasi klaim AI*.
+
+| Bab | Fokus | Status |
+|---|---|---|
+| 02.1 | Bentuk distribusi & kenapa ia menentukan segalanya | Segera |
+| 02.2 | Sampling & ketidakpastian | Segera |
+| 02.3 | Confidence interval | Segera |
+| 02.4 | Uji hipotesis yang tepat | Segera |
+| 02.5 | Ukuran efek: angka yang benar-benar dipakai | Segera |
+| 02.6 | A/B testing dari sisi analyst | Segera |
+
+### PART 3 — Visualisasi Data {#part-3}
+
+Grafik sebagai argumen, bukan hiasan.
+
+| Bab | Fokus | Status |
+|---|---|---|
+| 03.1 | Memilih grafik yang jujur | Segera |
+| 03.2 | Distribusi & kepadatan | Segera |
+| 03.3 | Hubungan antar variabel | Segera |
+| 03.4 | Grafik untuk perbandingan | Segera |
+| 03.5 | Plotly: interaktif tanpa server | Segera |
+| 03.6 | Audit grafik hasil AI | Segera |
+
+### PART 4 — Regresi {#part-4}
+
+| Bab | Fokus | Status |
+|---|---|---|
+| 04.1 | Regresi linear sederhana | Segera |
+| 04.2 | Membaca output `lm()` | Segera |
+| 04.3 | Asumsi & diagnostik | Segera |
+| 04.4 | Regresi berganda & confounding | Segera |
+| 04.5 | Variabel kategorikal & interaksi | Segera |
+| 04.6 | Regresi logistik | Segera |
+
+### PART 5 — Klasifikasi {#part-5}
+
+| Bab | Fokus | Status |
+|---|---|---|
+| 05.1 | Membuat target yang bermakna | Segera |
+| 05.2 | Baseline dulu, model kemudian | Segera |
+| 05.3 | Confusion matrix & metrik yang jujur | Segera |
+| 05.4 | Train/test split & leakage | Segera |
+| 05.5 | Model yang berbeda, cerita yang sama | Segera |
+| 05.6 | Studi kasus: churn pelanggan | Segera |
+
+### PART 6 — Clustering {#part-6}
+
+| Bab | Fokus | Status |
+|---|---|---|
+| 06.1 | Ketika tidak ada target | Segera |
+| 06.2 | Jarak & scaling | Segera |
+| 06.3 | K-means: memilih k | Segera |
+| 06.4 | Hierarchical & DBSCAN | Segera |
+| 06.5 | Menamai cluster | Segera |
+| 06.6 | Menguji apakah cluster itu nyata | Segera |
+
+### PART 7 — Storytelling & Serving {#part-7}
+
+| Bab | Fokus | Status |
+|---|---|---|
+| 07.1 | Struktur argumen analitik | Segera |
+| 07.2 | Menulis memo yang dibaca | Segera |
+| 07.3 | Dashboard: statis vs interaktif | Segera |
+| 07.4 | Dashboard yang benar-benar dipakai | Segera |
+| 07.5 | Deploy & reproducibility | Segera |
+| 07.6 | Etika & batas analisis | Segera |
 
 ## Cara pakai seri ini
 
-Tiap sesi dirancang self-paced 90 menit. Pola yang saya sarankan:
+Tiap bab dirancang 60–90 menit, mengikuti formula yang sama:
 
-1. **Baca tanpa run dulu** (20 menit). Semua output R sudah saya tulis
-   sebagai komentar di bawah kode, jadi kamu bisa mengikuti alurnya tanpa
-   membuka R.
-2. **Run ulang sambil baca** (40 menit). Buka `R/s-f1-deskriptif.R`,
-   jalankan baris per baris, bandingkan dengan output di materi.
-3. **Kerjakan latihan** (30 menit). Solusi terlipat — coba dulu sebelum
-   dibuka. Kalau mentok, hint ada di atas solusi.
+1. **The Business Ask** — pertanyaan stakeholder yang sering samar.
+2. **The AI Copilot** — output mentah yang terlihat benar.
+3. **The Fundamental Check** — kenapa output itu menyesatkan, dan apa yang
+   seharusnya kamu periksa.
+4. **Manual R Execution** — kode yang membuktikannya, disembunyikan default.
+5. **The Business Memo** — apa yang benar-benar kamu kirim ke bos.
 
-Tidak perlu mengerjakan semua sesi berurutan kalau kamu sudah punya
-fondasi. Tapi S-F1 sengaja jadi pintu masuk: hampir semua sesi berikutnya
-mengasumsikan kamu nyaman membedakan mean, median, SD, dan IQR.
+Kamu bisa membaca tanpa membuka R. Semua output sudah tertulis di materi. Kode
+R tersedia dan bisa dibuka kalau kamu ingin mengulang sendiri.
 
 ## Prasyarat
 
-- R dasar: bisa baca CSV, tahu `$` dan `[`, bisa `filter()`/`summarise()`.
-- RStudio atau Positron terpasang. Tidak perlu server, tidak perlu database.
-- Paket R: `tidyverse`, `plotly`, `DT`, `scales`.
+Yang **tidak** perlu: pengalaman menulis kode, latar belakang matematika,
+atau pernah belajar statistik formal.
+
+Yang **perlu**: rasa ingin tahu, dan kesediaan untuk tidak langsung percaya
+pada angka.
+
+- R 4.2+ dan Quarto 1.4+ (kalau mau me-render sendiri)
+- Paket R: `tidyverse`, `plotly`, `DT`, `scales`
 
 ```r
 install.packages(c("tidyverse", "plotly", "DT", "scales"))
@@ -74,28 +210,35 @@ install.packages(c("tidyverse", "plotly", "DT", "scales"))
 
 ## Dataset
 
-Seri ini memakai satu dataset kecil yang sama di semua sesi supaya kamu
-tidak perlu belajar konteks baru tiap bab: **Restaurant Tipping Data**
-(244 transaksi, 7 kolom). Publik, tidak sensitif, dan alami right-skewed —
-sifat yang justru membuat pelajaran statistik deskriptif terasa nyata.
-Detail kolom dan lisensi ada di [`data/README.md`](data/README.md).
+Sepanjang seri, kamu bekerja dengan **Restaurant Tipping Data**: 244 transaksi,
+7 kolom, publik dan tidak sensitif.
 
-## Mulai
+Dataset ini dipilih karena satu sifat: `total_bill`-nya **right-skewed secara
+alami**. Bukan dibuat-buat supaya pelajarannya kelihatan. Selisih mean vs median
+muncul organik, persis seperti di data nyata — dan itu yang membuat pelajarannya
+menempel.
+
+| Berkas | Dipakai di | Isi |
+|---|---|---|
+| `data/tips.csv` | Part 0–4, 6, 7 | Data bersih, 244 baris |
+| `data/tips_messy.csv` | Bab 01.2 | Versi rusak, untuk latihan pembersihan |
+
+Detail kolom dan lisensi ada di [`data/README.md`](data/README.md).
 
 ```{=html}
 <div class="next-sesi">
-<p style="margin-bottom:0.4rem;"><b>Sesi pertama:</b> S-F1 · Statistik Deskriptif</p>
-<p style="margin-bottom:0;">Median, IQR, kenapa mean bisa menipu, dan cara
-mengubah ringkasan angka menjadi memo satu paragraf yang dikirim ke
-stakeholder.</p>
-<p style="margin-top:0.8rem;"><a href="sessions/s-f1-deskriptif.html">Buka S-F1 →</a></p>
+<p class="next-sesi-label">Mulai di sini</p>
+<p class="next-sesi-title">01.1 · Membaca Angka yang Tidak Boleh Dipercaya</p>
+<p class="next-sesi-desc">Mean yang menipu, IQR yang jujur, dan cara menulis memo
+satu paragraf dari keduanya. Bab pertama yang membuktikan pivot ini bekerja.</p>
+<p class="next-sesi-link"><a href="sessions/part-1/01-analytical-mindset.html">Buka bab 01.1 →</a></p>
 </div>
 ```
 
 ::: {.callout-note}
 ## Soal kode di materi ini
 
-Semua sesi memakai R. Kalau kamu bekerja di Python, konsepnya 100% sama —
+Semua contoh memakai R. Kalau kamu bekerja di Python, konsepnya 100% sama —
 `mean`, `median`, `quantile`, `std` ada di `numpy`/`pandas` dengan nama yang
 mirip. Yang berbeda hanya sintaks, bukan cara berpikirnya.
 :::

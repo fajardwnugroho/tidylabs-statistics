@@ -154,6 +154,37 @@ thead th {
   margin-bottom: 0.5rem;
 }
 
+/*-- Hero landing page --*/
+.hero {
+  max-width: 62ch;
+  padding: 1.5rem 0 2rem;
+  border-bottom: 1px solid $rule;
+  margin-bottom: 2.5rem;
+}
+
+.hero-title {
+  font-size: 2.6rem;
+  line-height: 1.15;
+  margin: 0.5rem 0 0;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: $ink;
+}
+
+.hero-lede {
+  font-size: 1.2rem;
+  line-height: 1.5;
+  color: $accent;
+  font-weight: 600;
+  margin: 1rem 0 0;
+}
+
+.hero-sub {
+  font-size: 1.02rem;
+  color: $ink-soft;
+  margin: 0.9rem 0 0;
+}
+
 /*-- Kotak "next session" --*/
 .next-sesi {
   border: 1px dashed #b9c5cd;
@@ -161,6 +192,122 @@ thead th {
   padding: 1rem 1.2rem;
   margin: 2rem 0;
   background: #f9fbfc;
+}
+
+.next-sesi-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: $ink-soft;
+  font-weight: 700;
+  margin: 0 0 0.3rem;
+}
+
+.next-sesi-title {
+  font-size: 1.08rem;
+  font-weight: 650;
+  color: $ink;
+  margin: 0 0 0.35rem;
+}
+
+.next-sesi-desc {
+  margin: 0 0 0.6rem;
+  color: $ink-soft;
+}
+
+.next-sesi-link {
+  margin: 0;
+}
+
+/*-- Label tahap workflow di atas heading --*/
+.stage-label {
+  display: inline-block;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: $accent;
+  background: #eef5f8;
+  border: 1px solid #d3e3ea;
+  border-radius: 3px;
+  padding: 0.2rem 0.55rem;
+  margin: 2.2rem 0 0.2rem;
+}
+
+.stage-label + h2 {
+  margin-top: 0.6rem;
+}
+
+/*-- Blok prompt ke LLM --*/
+.prompt-box {
+  border: 1px solid $rule;
+  border-left: 4px solid #6b7c8a;
+  border-radius: 6px;
+  padding: 0.9rem 1.1rem;
+  margin: 1.5rem 0;
+  background: #f7f8fa;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+  line-height: 1.5;
+  color: $ink;
+}
+
+.prompt-box .prompt-label {
+  display: block;
+  font-family: inherit;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b7c8a;
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+}
+
+/*-- Output mentah AI --*/
+.ai-raw {
+  border: 1px solid #d8dee3;
+  border-radius: 6px;
+  padding: 0.9rem 1.1rem;
+  margin: 1.5rem 0;
+  background: #f4f5f7;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.86em;
+  line-height: 1.6;
+  color: #3d4b56;
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
+.ai-raw .ai-raw-label {
+  display: block;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: $ink-soft;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+/*-- Stempel penilaian --*/
+.verdict {
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  margin: 1.25rem 0;
+  font-weight: 600;
+  font-size: 0.96em;
+  border-left: 4px solid;
+}
+
+.verdict-fail {
+  background: #fdf2f0;
+  border-left-color: $accent-warm;
+  color: #8c2d20;
+}
+
+.verdict-pass {
+  background: #f1f8f4;
+  border-left-color: #2f855a;
+  color: #235c3d;
 }
 
 /*-- Widget plotly & DT: beri bingkai tipis --*/
@@ -202,4 +349,6 @@ main table:not(.dataTable) {
   h2 { margin-top: 2rem; }
   .metrik-grid { grid-template-columns: repeat(2, 1fr); }
   body { font-size: 0.97rem; }
+  .hero-title { font-size: 1.75rem; }
+  .hero-lede { font-size: 1.05rem; }
 }
