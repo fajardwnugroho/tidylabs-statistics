@@ -53,7 +53,7 @@ website:
       contents:
         - section: "PART 0 — R for Vibes Analytics"
           contents:
-            - text: "00.1 · Kenapa Analyst Perlu Baca Kode"
+            - sessions/part-0/00-1-kenapa-baca-kode.qmd
             - text: "00.2 · Anatomi Satu Baris R"
             - text: "00.3 · Data Frame: Tabel yang Bisa Ditanya"
             - text: "00.4 · Tidyverse: Enam Kata Kerja"

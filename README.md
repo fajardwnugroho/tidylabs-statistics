@@ -6,7 +6,7 @@ memvalidasi output LLM dengan fundamental statistik, lalu menerjemahkannya
 jadi keputusan bisnis.
 
 Delapan Part, urut dari nol sampai bisa mengirim analisis ke stakeholder.
-Bab 01.1 sudah lengkap dan siap render; bab 01.2 dan seterusnya tampil di
+Bab 00.1, 01.1, dan 01.2 sudah lengkap dan siap render; sisanya tampil di
 sidebar sebagai placeholder (tidak ada link mati).
 
 ## Isi
@@ -15,9 +15,13 @@ sidebar sebagai placeholder (tidak ada link mati).
 |---|---|
 | `_quarto.yml` | Konfigurasi website: navbar, sidebar 8 Part, format HTML, search |
 | `index.qmd` | Landing page: hero, kerangka 7 tahap, roadmap 8 Part |
+| `sessions/part-0/00-1-kenapa-baca-kode.qmd` | Bab 00.1 — bug diam dalam kode AI |
 | `sessions/part-1/01-analytical-mindset.qmd` | Bab 01.1 — konten utama, formula 5-bagian |
+| `sessions/part-1/02-ingest-validate.qmd` | Bab 01.2 — ingest & validasi data kotor |
 | `sessions/cheatsheets/01-cheatsheet-validation.qmd` | Cheatsheet validasi output AI |
+| `R/00-1-kenapa-baca-kode.R` | Script R pendamping bab 00.1 |
 | `R/01-analytical-mindset.R` | Script R pendamping bab 01.1 |
+| `R/99-generate-messy.R` | Generator deterministik `data/tips_messy.csv` |
 | `data/tips.csv` | Restaurant Tipping Data (244 baris) |
 | `data/README.md` | Sumber, deskripsi kolom, lisensi |
 | `assets/style.scss` | Komponen visual: hero, stage-label, prompt-box, ai-raw, verdict, memo |

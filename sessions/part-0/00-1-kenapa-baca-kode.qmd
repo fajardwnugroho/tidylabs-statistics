@@ -1,0 +1,764 @@
+---
+title: "00.1 · Kenapa Analyst Perlu Bisa Membaca Kode"
+subtitle: "PART 0 · R for Vibes Analytics · Tooling · 45 menit"
+sidebar: seri
+toc: true
+toc-depth: 3
+format:
+  html:
+    code-fold: true
+---
+
+```{=html}
+<div class="metrik-grid">
+  <div class="metrik"><span class="label">Bab</span><span class="nilai">00.1</span></div>
+  <div class="metrik"><span class="label">Tahap</span><span class="nilai">Tooling</span></div>
+  <div class="metrik"><span class="label">Estimasi</span><span class="nilai">45 menit</span></div>
+  <div class="metrik"><span class="label">Dataset</span><span class="nilai">tips.csv (244)</span></div>
+  <div class="metrik"><span class="label">Prasyarat</span><span class="nilai">Tidak ada</span></div>
+</div>
+```
+
+Bab ini bukan tentang menulis kode. Ini tentang satu keterampilan yang jarang
+diajarkan karena dianggap terlalu sepele: **membaca lima baris R dan tahu ada
+yang tidak beres di dalamnya.**
+
+Kalau kamu hanya membaca satu bab dari Part 0, baca yang ini. Alasannya ada di
+akhir bab.
+
+::: {.callout-important}
+## Yang akan kamu bisa setelah bab ini
+
+- Menjelaskan perbedaan antara *menghasilkan* angka dan *memverifikasi* angka.
+- Mengenali tiga jenis bug yang tidak menghasilkan pesan error: bug diam.
+- Membaca kode R tingkat pemula dengan cukup percaya diri untuk menolaknya.
+- Menolak output yang salah tanpa harus bisa memperbaikinya sendiri.
+:::
+
+---
+
+## Bagian 1 — The Business Ask
+
+::: {.stage-label}
+TAHAP 1 · FRAME
+:::
+
+Kamu menerima pesan ini dari kolegamu. Bukan dari bos — dari kolega yang
+punya akses ke ChatGPT.
+
+```{=html}
+<div class="prompt-box" style="border-left-color:#1F6F8B; background:#f4f9fb;">
+<span class="prompt-label" style="color:#1F6F8B;">Slack · kolega analyst</span>
+"Besok aku cuti. Ini kodenya, udah jalan kok.<br>
+Kalau bos nanya angka transaksi, tinggal bilang hasilnya di email lampiran ya."
+</div>
+```
+
+Di lampiran ada file `.R` berisi dua puluh baris. Outputnya sudah ditempel ke
+draft email. Semuanya tampak rapi: tabel, angka dengan dua desimal, footer
+berisi "Sumber: tips.csv (n = 244)".
+
+Pertanyaanmu sebenarnya sangat sederhana. **"Udah jalan kok" — jalan, tapi
+benar?"**
+
+Itu pertanyaan yang tidak akan kamu jawab kalau kamu tidak bisa membaca kode.
+Bukan menulisnya. Membacanya.
+
+| Yang kamu terima | Yang sebenarnya kamu terima |
+|---|---|
+| "Ini kodenya, udah jalan" | "Aku tidak memeriksa outputnya" |
+| "Judulnya Statistik Deskriptif" | "Aku tidak tahu angka mana yang dipakai" |
+| "Sumber: tips.csv (n = 244)" | "Ada 244 baris di file itu" — bukan hal yang sama |
+
+::: {.callout-note}
+## Aturan main seri ini
+
+Kamu tidak akan dinilai dari kode yang kamu tulis. Kamu akan dinilai dari
+keputusan yang kamu ambil, dan dari jumlah [kode]{.underline} yang kamu tolak
+sebelum ia sampai ke stakeholder.
+
+Di seri ini, membaca kode adalah **pekerjaan**, bukan prasyarat. Bab ini
+melatihnya.
+:::
+
+---
+
+## Bagian 2 — The AI Copilot
+
+::: {.stage-label}
+TAHAP 2 · PROMPT AI
+:::
+
+Kolegamu mengirim prompt ini ke ChatGPT, karena dia buru-buru:
+
+```{=html}
+<div class="prompt-box">
+<span class="prompt-label">Prompt · dikirim ke ChatGPT</span>
+Tolong hitungkan statistik deskriptif dan persentase tip untuk restoran.
+Filenya tips.csv. Kayaknya saya perlu rata-rata per hari juga.
+</div>
+```
+
+Jawaban AI datang dalam tiga detik, dengan kode R dan output contoh:
+
+```{=html}
+<div class="ai-raw">
+<span class="ai-raw-label">Output AI · diterima dalam 3 detik</span>
+library(tidyverse)
+
+tips <- read_csv("data/tips.csv")
+
+ringkas <- tips |> summarise(
+  rata_rata = mean(total_bill),
+  persen_tip = mean(tip / total_bill)
+)
+
+per_hari <- tips |> group_by(day) |> summarise(
+  rata_bill = mean(total_bill)
+)
+
+rata_keseluruhan <- mean(per_hari$rata_bill)
+
+tips |> filter(total_bill < 40) |> nrow()
+</div>
+```
+
+Kodenya **jalan**. Tidak ada error. Tidak ada warning. Hasilnya keluar.
+
+Dan kalau kamu menjalankannya, kamu akan mendapat empat angka yang semuanya
+salah, masing-masing dengan cara yang berbeda. Inilah bagian yang membingungkan:
+AI tidak membuat kesalahan sintaks. Setiap baris adalah R yang valid. Yang salah
+adalah **apa yang dihitungnya**, dan itu bukan hal yang bisa ditangkap parser R.
+
+```{=html}
+<div class="verdict verdict-fail">
+Kode yang jalan bukan berarti kode yang benar. Error R menandai kode yang tidak
+bisa dieksekusi. Tidak satu pun alat di ekosistem ini menandai kode yang
+menjawab pertanyaan yang salah.
+</div>
+```
+
+---
+
+## Bagian 3 — The Fundamental Check
+
+::: {.stage-label}
+TAHAP 3 · VALIDATE
+:::
+
+> Kamu tidak perlu bisa memperbaiki bug untuk menolak kode. Kamu perlu bisa
+> menamainya.
+
+Kita bedah empat baris bermasalah satu per satu. Yang kita cari bukan kesalahan
+R, tapi kesalahan penalaran yang dieksekusi dengan benar.
+
+```{r}
+#| label: muat-data
+#| output: false
+
+library(tidyverse)
+
+tips <- read_csv("data/tips.csv", show_col_types = FALSE)
+```
+
+### 3.1 Kasus A — `filter()` yang diam-diam membuang data
+
+Baris terakhir kode kolegamu:
+
+```{r}
+#| label: kasus-a-kode
+tips |> filter(total_bill < 40) |> nrow()
+```
+
+Tampaknya tidak berbahaya. Mungkin kolegamu berpikir ini cuma "cek berapa
+transaksi kecil". Tapi lihat apa yang sebenarnya terjadi kalau baris seperti
+ini masuk ke pipeline ringkasan:
+
+```{r}
+#| label: kasus-a-dampak
+
+tibble(
+  versi = c("semua data", "filter(total_bill < 40)"),
+  n     = c(nrow(tips), nrow(filter(tips, total_bill < 40))),
+  mean  = c(mean(tips$total_bill), mean(tips$total_bill[tips$total_bill < 40])),
+  median = c(median(tips$total_bill), median(tips$total_bill[tips$total_bill < 40]))
+) |>
+  mutate(across(where(is.numeric), \(x) round(x, 2)))
+```
+
+Sepuluh transaksi hilang. Mean turun dari $19.79 ke $18.71, median dari $17.80
+ke $17.39. Tidak ada error, tidak ada warning. Kalau baris ini tersalin ke
+pipeline indeks, seluruh tabel rutinmu akan melaporkan "rata-rata transaksi
+$18.71" selamanya, dan tidak ada yang tahu kenapa beda dengan laporan keuangan.
+
+Kesalahan penalaran: `total_bill < 40` **bukan** filter data kotor. Itu
+membuang 10 transaksi nyata — outlier, seperti yang kamu pelajari di 01.1 —
+dan menyembunyikannya di dalam perhitungan.
+
+::: {.callout-warning}
+## Bug diam adalah bug yang paling mahal
+
+Error R sebenarnya fitur, bukan gangguan. Ia menghentikan pekerjaanmu sebelum
+output yang salah sampai ke stakeholder.
+
+Bug diam tidak memberi petunjuk apa pun. Output-nya rapi, formatnya benar,
+angkanya masuk akal, dan satu-satunya cara menemukannya adalah dengan membaca
+logikanya.
+:::
+
+### 3.2 Kasus B — rata-rata dari rata-rata
+
+Baris kedua kode kolegamu:
+
+```{r}
+#| label: kasus-b-kode
+per_hari <- tips |>
+  group_by(day) |>
+  summarise(rata = mean(total_bill), n = n(), .groups = "drop")
+
+per_hari |>
+  mutate(rata = round(rata, 2))
+
+mean(per_hari$rata)
+```
+
+Hasilnya **$19.17**, bukan $19.79. Selisih $0.61.
+
+Kenapa? `mean()` dari empat rata-rata hari **bukan** rata-rata dari 244
+transaksi. Operasi itu memberi bobot sama ke setiap hari, padahal jumlah
+transaksinya sangat berbeda:
+
+| Hari | n | Rata-rata | Bobot sebenarnya |
+|---|---|---|---|
+| Fri | 19 | $17.21 | 7.8% |
+| Sat | 87 | $20.44 | 35.7% |
+| Sun | 76 | $21.41 | 31.1% |
+| Thur | 62 | $17.68 | 25.4% |
+
+"Rata-rata dari rata-rata" memberikan tiap hari bobot 25%. Artinya Jumat dengan
+19 transaksi dihitung setara dengan Sabtu yang 87 transaksi. Jumat kebetulan
+murah, jadi angkanya tertarik turun.
+
+Ini bukan sekadar detail. Kalau kamu melaporkan "rata-rata transaksi per hari
+adalah $19.17", kamu sedang melaporkan angka yang tidak ada di data mana pun.
+Tidak ada satu transaksi pun yang dihitung seperti itu.
+
+```{r}
+#| label: kasus-b-bukti
+
+tibble(
+  cara = c("mean() atas semua transaksi", "mean() atas rata-rata per hari"),
+  hasil = c(mean(tips$total_bill), mean(per_hari$rata))
+) |>
+  mutate(hasil = round(hasil, 2))
+```
+
+::: {.callout-tip}
+## Aturan yang bisa kamu bawa seumur hidup
+
+`mean()` hanya satu tingkat. Begitu kamu mengagregasi ke grup lalu
+mengagregasi lagi, kamu mengubah definisi rata-rata — dan tanpa `n` sebagai
+bobot, angkanya tidak lagi mewakili populasi.
+
+Kalau kamu harus menghitung rata-rata dari rata-rata grup, gunakan
+`sum(n * rata) / sum(n)`, atau lebih sederhana: jangan pada `summarise()` per
+hari kalau yang kamu butuhkan adalah rata-rata keseluruhan.
+:::
+
+### 3.3 Kasus C — dua definisi "persentase tip" yang berbeda
+
+`mean(tip / total_bill)` dari kode kolegamu menghasilkan **16.1%**.
+
+Kedengarannya wajar. Masalahnya, ini bukan "persentase tip restoran". Ini
+"rata-rata persentase tip per transaksi". Dua hal berbeda:
+
+```{r}
+#| label: kasus-c-dua-definisi
+
+tibble(
+  definisi = c(
+    "rata-rata dari rasio  (mean(tip / total_bill))",
+    "rasio dari total     (sum(tip) / sum(total_bill))"
+  ),
+  hasil_persen = round(c(
+    mean(tips$tip / tips$total_bill) * 100,
+    sum(tips$tip) / sum(tips$total_bill) * 100
+  ), 2)
+)
+```
+
+Selisihnya satu persen penuh: **16.1% vs 15.2%**. Keduanya bisa dibenarkan,
+tapi keduanya menjawab pertanyaan berbeda:
+
+- Definisi pertama menjawab: *"kalau saya mengambil satu transaksi acak, berapa
+  persen tip yang diharapkan?"* — tiap transaksi berbobot sama, termasuk
+  transaksi $7.25 yang tip-nya $5.15 (71%).
+- Definisi kedua menjawab: *"dari semua uang yang masuk, berapa bagian yang
+  berupa tip?"* — transaksi besar berbobot lebih.
+
+Pertanyaan bisnisnya menentukan mana yang benar. **Kode tidak bisa menjawab
+itu untukmu.**
+
+Ini contoh paling bersih dari jenis kesalahan yang tidak akan pernah muncul
+sebagai error: kodenya benar, definisinya yang tidak disepakati. Analyst yang
+tidak bisa membaca kode tidak akan pernah sampai ke pertanyaan ini, karena
+kedua angka sama-sama terlihat masuk akal.
+
+### 3.4 Kasus D — `distinct()` tanpa memeriksa dampaknya
+
+Ini baris yang paling sering dihasilkan AI sebagai "pembersihan data":
+
+```{r}
+#| label: kasus-d-kode
+nrow(tips)
+nrow(distinct(tips))
+```
+
+Satu baris hilang. Di 01.1 kamu sudah tahu angka ini benar (satu duplikat
+persis). Tapi perhatikan apa yang **tidak** diberitahukan oleh baris itu:
+
+- Tidak ada jumlah sebelum dan sesudah.
+- Tidak ada penjelasan apakah 1 baris itu duplikat asli atau rekan yang sah.
+- Tidak ada jejak bahwa sesuatu dibuang.
+
+Kalau baris seperti ini muncul di tengah pipeline, kamu akan menerima output
+yang bersih dan tidak tahu bahwa satu transaksi baru saja dihapus dari
+pembukuan. Ini jenis kesalahan yang akan kamu pelajari cara dokumentasikannya
+di bab 01.2.
+
+### 3.5 Pola di balik empat kasus
+
+Empat kasus, empat jenis kesalahan, satu pola:
+
+| Kasus | Kode terlihat | Yang sebenarnya terjadi | Cara mendeteksi |
+|---|---|---|---|
+| A | `filter(total_bill < 40)` | 10 transaksi nyata dibuang | hitung `n` sebelum vs sesudah |
+| B | `mean(per_hari$rata)` | bobot hari menggantikan bobot transaksi | bandingkan dengan `mean()` langsung |
+| C | `mean(tip / total_bill)` | definisi metrik tidak disepakati | tanyakan "persen dari apa?" |
+| D | `distinct(tips)` | 1 baris hilang tanpa catatan | hitung `n` sebelum vs sesudah |
+
+Perhatikan bahwa **tiga dari empat** bisa dideteksi tanpa memahami statistik
+sama sekali. Yang kamu butuhkan hanya satu kebiasaan: setiap kali data
+diubah, cetak jumlah barisnya.
+
+```{r}
+#| label: kebiasaan-n
+
+# Kebiasaan tunggal ini menangkap kasus A dan D sekaligus
+c(sebelum = nrow(tips),
+  sesudah = nrow(filter(tips, total_bill < 40)))
+```
+
+::: {.callout-note}
+## Kenapa kamu tidak perlu bisa memperbaiki kode
+
+Kamu mungkin berpikir: "kalau aku tidak bisa menulis `summarise()` dengan
+benar, bagaimana aku bisa menilainya?"
+
+Justru sebaliknya. Menilai lebih mudah daripada menulis. Kamu tidak perlu bisa
+membangun jembatan untuk tahu jembatan itu bengkok. Kamu perlu tahu di mana
+memandangnya dari sisi.
+
+Empat pertanyaan ini menangkap sebagian besar bug diam:
+
+1. **Berapa baris sebelum dan sesudah?** (menangkap A dan D)
+2. **Rata-rata ini dari berapa baris?** (menangkap B)
+3. **Persen dari apa, persisnya?** (menangkap C)
+4. **Kalau angka ini salah, apa yang akan berubah di keputusan?**
+:::
+
+---
+
+## Bagian 4 — Manual R Execution
+
+::: {.stage-label}
+TAHAP 4 · EXPLORE
+:::
+
+Sekarang bagian yang membuat semua ini bisa dipraktikkan. Bukan menulis kode
+baru — **menjalankan ulang** kode yang diterima, dengan satu tambahan.
+
+### 4.1 Tiga baris yang mengubah cara kamu bekerja
+
+```{r}
+#| label: tiga-baris
+
+# 1. Muat data
+tips <- read_csv("data/tips.csv", show_col_types = FALSE)
+
+# 2. Setiap transformasi, cetak n
+sebelum <- nrow(tips)
+setelah <- nrow(filter(tips, total_bill < 40))
+
+# 3. Bandingkan sebelum menyimpulkan
+c(sebelum, setelah, dibuang = sebelum - setelah)
+```
+
+Kalau `dibuang` bukan 0, kamu punya pertanyaan untuk diajukan. Itu seluruh
+kebiasaannya. Tidak ada function khusus, tidak ada paket.
+
+### 4.2 Menjalankan ulang kode kolegamu, dengan jejak
+
+```{r}
+#| label: reproduksi-kolega
+
+# Kode asli kolega
+ringkas_kolega <- tips |>
+  summarise(
+    rata_rata  = mean(total_bill),
+    persen_tip = mean(tip / total_bill) * 100
+  )
+
+# Versi yang bisa dipertanggungjawabkan
+ringkas_analyst <- tips |>
+  summarise(
+    n            = n(),
+    rata_rata    = mean(total_bill),
+    persen_tip   = sum(tip) / sum(total_bill) * 100
+  )
+
+bind_rows(
+  mutate(ringkas_kolega, versi = "kolega", .before = 1),
+  mutate(ringkas_analyst, versi = "analyst", .before = 1)
+) |>
+  mutate(across(where(is.numeric), \(x) round(x, 2)))
+```
+
+Dua baris berbeda, satu angka berbeda, dan sekarang kamu punya `n` untuk
+membuktikan bahwa keduanya dihitung dari 244 baris yang sama. Perbedaan
+16.08 vs 15.15 bukan bug — itu pilihan definisi, dan sekarang pilihan itu
+terlihat.
+
+### 4.3 Kenapa ini bukan pekerjaan yang bisa didelegasikan
+
+```{r}
+#| label: delegasi
+
+# AI bisa melakukan ini dalam 3 detik — dan sudah melakukannya
+tibble(
+  tugas = c("menjalankan mean()", "menjalankan group_by()", "menjumlahkan n"),
+  siapa = c("AI", "AI", "AI")
+)
+```
+
+Semua kolom berisi "AI". Itu bukan masalahnya. Masalahnya adalah baris yang
+tidak ada di tabel itu: *"memutuskan apakah `filter(total_bill < 40)` pantas
+ada di pipeline"*. Itu tidak bisa didelegasikan, karena jawabannya bergantung
+pada keputusan bisnis yang tidak ada di file data.
+
+::: {.callout-note}
+## Tiga hal yang hanya bisa kamu lakukan
+
+1. **Memutuskan apakah transformasi itu sah.** `filter()` tidak tahu arti
+   outlier.
+2. **Menyepakati definisi metrik.** 16.1% dan 15.2% sama-sama benar, dan yang
+   memilih adalah manusia.
+3. **Menanggung konsekuensi.** Kalau laporan itu salah, yang ditanya bukan
+   ChatGPT.
+:::
+
+Dari sini, semua bab berikutnya punya bentuk yang sama: kamu menerima kode,
+lalu memutuskan apakah layak dipercaya. Kemampuan teknisnya bertambah, tapi
+pertanyaannya tidak berubah.
+
+---
+
+## Bagian 5 — The Business Memo
+
+::: {.stage-label}
+TAHAP 7 · COMMUNICATE
+:::
+
+Bab ini tidak menghasilkan memo ke stakeholder. Hasilnya adalah **keputusan
+tentang kode**, dan itu kamu komunikasikan ke rekan kerjamu.
+
+```{=html}
+<div class="memo">
+<span class="memo-label">Balasan Slack · ke kolega · 4 baris</span>
+
+<p><b>Angka.</b> Outputmu jalan, tapi tiga angkanya berubah kalau dihitung
+ulang: mean $19.17 → $19.79, persen tip 16.1% → 15.2%, dan 10 transaksi hilang
+di baris terakhir. Yang keempat, `distinct()`, membuang 1 baris — itu benar,
+tapi tidak ada catatannya.</p>
+
+<p><b>Konteks.</b> Tidak ada yang error karena kodenya memang valid. Yang salah
+bukan sintaksnya: `total_bill < 40` membuang 10 transaksi nyata, dan
+`mean(per_hari$rata)` memberi tiap hari bobot 25% padahal Sabtu 4.6× lebih
+banyak dari Jumat.</p>
+
+<p><b>Keputusan.</b> Aku pakai versi $19.79 dan 15.2% untuk email bos. Baris
+`filter(total_bill < 40)` aku hapus. `distinct()` aku pertahankan tapi aku
+tambahkan catatan "244 baris → 243 unik, 1 duplikat".</p>
+</div>
+```
+
+Perhatikan apa yang **tidak** ada di balasan itu: tidak ada kode pengganti,
+tidak ada penjelasan `group_by()` bekerja bagaimana, tidak ada tawaran untuk
+memperbaikinya. Yang ada: angka yang berubah, alasan singkat, dan keputusan
+yang diambil.
+
+Itu cukup. Kolegamu tidak butuh tutorial. Dia butuh tahu bahwa outputnya belum
+bisa dikirim.
+
+```{=html}
+<div class="akd">
+<span class="akd-title">Angka → Konteks → Keputusan</span>
+<p><b>Angka.</b> Empat angka berbeda: mean $19.17 vs $19.79, tip 16.1% vs 15.2%,
+10 baris hilang, 1 duplikat tak terdokumentasi.</p>
+<p><b>Konteks.</b> Kode valid, logika tidak. Tiga bug diam, satu transformasi
+tidak berjejak.</p>
+<p><b>Keputusan.</b> Pakai angka yang bisa dipertanggungjawabkan, hapus satu
+filter, dokumentasikan satu `distinct()`.</p>
+</div>
+```
+
+::: {.callout-warning}
+## Yang tidak boleh kamu lakukan
+
+Mengirim balasan "kodenya salah" tanpa menyebutkan apa yang salah. Itu
+memindahkan pekerjaan verifikasi ke orang lain, dan biasanya berakhir dengan
+kode yang sama dikirim ulang karena tidak ada yang tahu harus memperbaiki apa.
+
+Kamu tidak perlu bisa memperbaiki. Kamu perlu bisa **menunjuk baris dan
+menyebut akibatnya.**
+:::
+
+---
+
+## Latihan
+
+Materi bab ini sudah cukup untuk mengerjakan semuanya. Solusi memakai fungsi
+yang kamu lihat di atas — tidak ada yang baru.
+
+### Soal 1 — Baca dan tolak
+
+Kode ini dikirim dengan judul "Rata-rata tip per hari". Apa yang salah?
+
+```r
+tips |>
+  group_by(day) |>
+  summarise(rata = mean(tip)) |>
+  pull(rata) |>
+  mean()
+```
+
+::: {.callout-tip collapse="true"}
+## Hint
+
+Bandingkan dengan `mean(tips$tip)`. Kalau hasilnya berbeda, tanyakan versi mana
+yang mewakili 244 transaksi.
+:::
+
+::: {.callout-note collapse="true"}
+## Solusi
+
+Ini kasus B dengan kolom berbeda. Hasilnya **2.94**, padahal `mean(tips$tip)`
+adalah **3.00**.
+
+Empat hari tidak punya jumlah transaksi yang sama (Fri 19, Sat 87, Sun 76,
+Thur 62). Menghitung `mean()` dari empat rata-rata hari memberi bobot 25% ke
+Jumat yang hanya 19 transaksi.
+
+Kalimat penolakan yang cukup: *"Ini rata-rata dari rata-rata hari, bukan
+rata-rata 244 transaksi. Kalau yang dimaksud 'rata-rata tip pelanggan',
+angkanya 3.00."*
+:::
+
+### Soal 2 — Berapa baris yang dibuang?
+
+Tanpa menjalankan kode, hitung berapa baris yang hilang dari masing-masing
+filter ini, lalu verifikasi:
+
+1. `filter(total_bill < 40)`
+2. `filter(day != "Fri")`
+3. `filter(size > 2)`
+
+::: {.callout-tip collapse="true"}
+## Hint
+
+Pola `sebelum - sesudah` dari 4.1. Untuk nomor 2 dan 3, perhatikan bahwa
+pertanyaan "berapa hilang" dan "apakah hilangnya wajar" adalah dua pertanyaan
+berbeda.
+:::
+
+::: {.callout-note collapse="true"}
+## Solusi
+
+```{r}
+#| label: solusi-2
+#| code-fold: false
+
+hitung_hilang <- function(kode, label) {
+  setelah <- nrow(kode(tips))
+  tibble(filter = label, sebelum = nrow(tips), sesudah = setelah,
+         hilang = nrow(tips) - setelah)
+}
+
+bind_rows(
+  hitung_hilang(\(d) filter(d, total_bill < 40), "total_bill < 40"),
+  hitung_hilang(\(d) filter(d, day != "Fri"),     "day != Fri"),
+  hitung_hilang(\(d) filter(d, size > 2),         "size > 2")
+)
+```
+
+Hasilnya: 10, 19, dan 160 baris. Yang ketiga membuang 66% data.
+
+Tidak satu pun dari ketiganya otomatis salah. `size > 2` sah kalau
+pertanyaannya memang tentang meja besar. Yang salah adalah menyebut hasilnya
+"rata-rata restoran" setelah membuang 53% transaksi.
+:::
+
+### Soal 3 — Dua definisi, satu angka
+
+Sebuah laporan menulis: *"Pelanggan kami memberi tip 16%."* Angka mana yang
+dipakai, dan bagaimana kamu mengetahuinya tanpa bertanya?
+
+::: {.callout-tip collapse="true"}
+## Hint
+
+Hitung kedua definisi. Yang mana yang kebetulan dibulatkan jadi "16%"?
+:::
+
+::: {.callout-note collapse="true"}
+## Solusi
+
+```{r}
+#| label: solusi-3
+#| code-fold: false
+
+c(rata_dari_rasio = mean(tips$tip / tips$total_bill) * 100,
+  rasio_dari_total = sum(tips$tip) / sum(tips$total_bill) * 100)
+```
+
+16.08% membulat jadi 16%. 15.15% juga bisa dibulatkan jadi 15%. Jadi "16%"
+hampir pasti definisi pertama.
+
+Tapi pembulatan bukan bukti. Yang bisa kamu lakukan: minta angka mentahnya,
+atau hitung ulang keduanya dan tanyakan mana yang dipakai. **Laporan tanpa
+definisi metrik bukan laporan — itu tebakan yang diformat rapi.**
+:::
+
+### Soal 4 — Kebiasaan `n`
+
+Tulis satu potongan kode yang bisa kamu tempel **setelah transformasi apa pun**
+untuk memberi tahu berapa baris yang berubah. Kode itu harus bekerja untuk
+`filter()`, `distinct()`, dan `drop_na()`.
+
+::: {.callout-tip collapse="true"}
+## Hint
+
+Kamu tidak perlu mendeteksi transformasi apa yang baru terjadi. Kamu hanya
+perlu dua angka: `nrow(tips)` dan `nrow(hasil)`. Simpan `n_sebelum` sebelum
+pipeline, cetak sesudahnya.
+:::
+
+::: {.callout-note collapse="true"}
+## Solusi
+
+```{r}
+#| label: solusi-4
+#| code-fold: false
+
+jejak <- function(df_baru, df_lama = tips, label = "transformasi") {
+  anteseden <- nrow(df_lama)
+  sesudah   <- nrow(df_baru)
+  cat(sprintf("%s: %d -> %d baris (hilang %d, %.1f%%)\n",
+              label, anteseden, sesudah, anteseden - sesudah,
+              100 * (anteseden - sesudah) / anteseden))
+  df_baru
+}
+
+setelah_filter <- tips |>
+  filter(total_bill < 40) |>
+  jejak(label = "filter total_bill < 40")
+
+setelah_filter |>
+  distinct() |>
+  jejak(df_lama = setelah_filter, label = "lalu distinct()")
+```
+
+Hasilnya `244 -> 234 (hilang 10, 4.1%)` lalu `234 -> 233 (hilang 1, 0.4%)`.
+Versi ini juga mencetak persentase, karena "hilang 10 baris" dari 244 berbeda
+dampaknya dengan "hilang 10 baris" dari 12.
+
+::: {.callout-warning}
+## Perangkap di function ini
+
+Argumen `df_lama` punya nilai default `tips`. Kalau kamu memanggilnya dua kali
+dalam satu rantai `|>` tanpa mengisi `df_lama`, panggilan kedua tetap
+membandingkan dengan 244 — persentasenya akan salah tanpa ada error.
+
+Ini persis jenis bug yang dibahas di bab ini, dan contoh yang baik bahwa
+function bantuanmu sendiri juga perlu dicurigai. Perhatikan outputnya:
+`234 -> 233` tidak mungkin muncul dari pembanding 244.
+:::
+:::
+
+### Soal 5 — Soal penilaian
+
+Seorang kolega mengirim pesan:
+
+> "Aku sudah cek, kodenya jalan tanpa error. Jadi angkanya aman kan?"
+
+Tulis **tiga kalimat** balasan. Jangan sebut nama function, jangan perbaiki
+kodenya. Sebutkan jenis kesalahan yang bisa lolos dari "jalan tanpa error".
+
+::: {.callout-tip collapse="true"}
+## Hint
+
+Bab ini memberi tiga nama: filter yang membuang data, rata-rata dari
+rata-rata, dan definisi metrik yang tidak disepakati. Pilih yang paling
+relevan untuk dijadikan contoh.
+:::
+
+::: {.callout-note collapse="true"}
+## Solusi
+
+Contoh balasan yang cukup:
+
+> "Jalan tanpa error artinya R bisa mengeksekusi kodenya, bukan bahwa
+> hitungannya benar. Bug yang paling sering lolos itu jenisnya diam:
+> `filter(total_bill < 40)` membuang 10 transaksi dan tetap menghasilkan
+> output rapi, `mean()` dari rata-rata per hari memberi Jumat bobot yang sama
+> dengan Sabtu. Yang bisa kita pastikan cuma satu: setiap transformasi cetak
+> jumlah barisnya, dan setiap metrik punya definisi tertulis — di luar itu,
+> 'jalan' belum berarti apa-apa."
+
+Perhatikan bahwa balasan itu tidak menyebut satu pun nama function R selain
+yang sudah ada di kode dia sendiri. Kamu tidak perlu mengajarinya R. Kamu
+perlu membuatnya sadar bahwa "tidak error" adalah klaim yang terlalu murah.
+:::
+
+---
+
+## Ringkasan
+
+| Jenis bug | Contoh | Cara mendeteksi |
+|---|---|---|
+| Filter yang membuang data | `filter(total_bill < 40)` | `n` sebelum vs sesudah |
+| Rata-rata dari rata-rata | `mean(per_hari$rata)` | bandingkan dengan `mean()` langsung |
+| Definisi metrik tidak disepakati | `mean(tip/total_bill)` = 16.1% vs 15.2% | tanyakan "persen dari apa?" |
+| Transformasi tanpa jejak | `distinct(tips)` | catat 244 → 243 |
+| Error sintaks | `filter(total_bil < 40)` | **tidak perlu kamu cari** — R sudah melakukannya |
+
+Baris terakhir itu penting. Semua yang ada di atasnya adalah pekerjaanmu.
+Yang di baris terakhir itu pekerjaan R.
+
+Yang perlu kamu bawa dari bab ini: **error adalah bantuan, bukan hambatan.**
+Kode yang gagal dieksekusi lebih mudah ditangani daripada kode yang berhasil
+dieksekusi dengan logika salah.
+
+::: {.callout-note}
+## Selanjutnya
+
+Bab 00.2 membedah satu baris R sampai ke tokennya:
+`read_csv("data/tips.csv")`. Kamu akan bisa menjelaskan setiap bagian dari
+baris itu, termasuk kenapa tanda kutipnya harus ada dan kenapa `data/` penting.
+
+Kalau kamu belum pernah membuka R sama sekali, kerjakan **00.6 · Setup yang
+Tidak Menyiksa** lebih dulu, lalu kembali ke sini. Bab itu menyiapkan R,
+Quarto, dan folder proyek yang dipakai seluruh seri.
+
+[Lihat cheatsheet validasi](../cheatsheets/01-cheatsheet-validation.qmd) ·
+[Kembali ke roadmap](../../index.qmd#part-0)
+:::
