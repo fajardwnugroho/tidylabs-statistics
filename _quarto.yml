@@ -62,7 +62,7 @@ website:
         - section: "PART 1 — The Analytical Mindset"
           contents:
             - sessions/part-1/01-analytical-mindset.qmd
-            - text: "01.2 · Dari Data Mentah ke Data yang Bisa Dipercaya"
+            - sessions/part-1/02-ingest-validate.qmd
             - text: "01.3 · Selera Riset Sebelum Menganalisis"
             - text: "01.4 · Membaca Grafik Tanpa Tertipu"
             - text: "01.5 · Angka yang Tidak Boleh Kamu Laporkan"
