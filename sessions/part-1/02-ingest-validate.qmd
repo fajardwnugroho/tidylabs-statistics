@@ -1,0 +1,936 @@
+---
+title: "01.2 · Dari Data Mentah ke Data yang Bisa Dipercaya"
+subtitle: "PART 1 · Ingest & Validation · 90 menit"
+sidebar: seri
+toc: true
+toc-depth: 3
+format:
+  html:
+    code-fold: true
+---
+
+```{=html}
+<div class="metrik-grid">
+  <div class="metrik"><span class="label">Bab</span><span class="nilai">01.2</span></div>
+  <div class="metrik"><span class="label">Tahap</span><span class="nilai">Ingest → Validate</span></div>
+  <div class="metrik"><span class="label">Estimasi</span><span class="nilai">90 menit</span></div>
+  <div class="metrik"><span class="label">Dataset</span><span class="nilai">tips_messy.csv</span></div>
+  <div class="metrik"><span class="label">Prasyarat</span><span class="nilai">Bab 01.1</span></div>
+</div>
+```
+
+Bab 01.1 mengajarkan satu hal yang tidak nyaman: dataset yang *terlihat* bersih
+ternyata punya satu baris duplikat. Tidak ada missing value, tidak ada tipe
+salah — dan tetap ada yang keliru.
+
+Bab ini membawa versi ekstremnya. Kamu akan menerima file persis seperti yang
+dikirim tim operasional lewat WhatsApp pada Jumat sore: ekspor spreadsheet
+"apa adanya", dengan baris total ikut terbawa, tanggal yang ditulis lima cara
+berbeda, dan dua baris yang tip-nya tertukar dengan tagihan.
+
+Ini pekerjaan yang di banyak kursus dilewati, padahal **menghabiskan 60–80%
+waktu analyst sungguhan.**
+
+::: {.callout-important}
+## Yang akan kamu bisa setelah bab ini
+
+- Membaca file yang tidak siap pakai tanpa langsung memperbaikinya.
+- Menjalankan tujuh pemeriksaan validasi yang menangkap kerusakan berbeda.
+- Membersihkan bertahap, dengan jumlah baris sebelum/sesudah di setiap langkah.
+- Membuktikan hasil bersihmu **identik** dengan dataset referensi.
+- Menjelaskan di memo apa yang dibersihkan dan apakah itu mengubah kesimpulan.
+:::
+
+---
+
+## Bagian 1 — The Business Ask
+
+::: {.stage-label}
+TAHAP 1 · FRAME · TAHAP 2 · INGEST
+:::
+
+Pesan masuk dari tim operasional:
+
+```{=html}
+<div class="prompt-box" style="border-left-color:#1F6F8B; background:#f4f9fb;">
+<span class="prompt-label" style="color:#1F6F8B;">WhatsApp · Tim Operasional</span>
+"Fajar, ini data transaksi bulan lalu ya. Aku export apa adanya dari sistem
+kasir. Maaf agak berantakan, soalnya kata temenku harus dirapihin dulu
+sebelum dikirim ke kamu. Nanti aku kirim yang versi bersihnya juga kalau
+sempat 🙏"
+</div>
+```
+
+Perhatikan tiga hal yang **tidak** ada di pesan itu:
+
+- Tidak ada definisi satu baris mewakili apa.
+- Tidak ada keterangan kapan data diekspor, atau periode apa yang dicakup.
+- Tidak ada janji kapan "versi bersihnya" datang.
+
+Dan satu hal yang **ada**: `tips_messy.csv`, 255 baris, tujuh kolom.
+
+Yang harus kamu lakukan pertama bukan membersihkan. Yang pertama adalah
+**menetapkan grain**: satu baris ini mewakili apa?
+
+Kalau kamu salah di sini, semua pembersihan berikutnya salah arah. Dalam kasus
+ini jawabannya sederhana — satu baris = satu meja (satu bon) — tapi kamu harus
+menuliskannya, karena di pekerjaan nyata grain sering bukan hal yang jelas.
+
+::: {.callout-note}
+## Aturan seri ini tentang data masuk
+
+**Jangan pernah membersihkan data yang belum kamu pahami.** Kalau kamu mulai
+dengan `drop_na()` atau `distinct()` sebelum tahu apa yang dibuang, kamu sedang
+menghapus bukti — bukan membersihkan data.
+
+Urutan yang benar: lihat → pahami → putuskan → baru bersihkan.
+:::
+
+---
+
+## Bagian 2 — The AI Copilot
+
+::: {.stage-label}
+TAHAP 2 · PROMPT AI
+:::
+
+Kamu melampirkan file dan menulis:
+
+```{=html}
+<div class="prompt-box">
+<span class="prompt-label">Prompt · dikirim ke ChatGPT</span>
+Ini file tips_messy.csv dari tim operasional. Tolong bersihkan dan berikan
+statistik deskriptif total_bill.
+</div>
+```
+
+AI mengembalikan kode yang jalan tanpa error:
+
+```{=html}
+<div class="ai-raw">
+<span class="ai-raw-label">Output AI · kode yang "jalan"</span>
+library(tidyverse)
+df &lt;- read_csv("tips_messy.csv") %&gt;%
+  drop_na() %&gt;%
+  distinct()
+
+summary(df$total_bill)
+
+# Output:
+#    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
+#   3.07   13.35   17.80   19.79   24.13   50.81
+</div>
+```
+
+Hasilnya **terlihat sempurna**. Mean 19.79, median 17.80 — persis sama dengan
+dataset bersih di bab 01.1.
+
+Dan kamu tidak tahu apa yang baru saja terjadi.
+
+```{=html}
+<div class="verdict verdict-fail">
+Kode ini berjalan. Hasilnya "benar". Dan kamu tidak punya cara menjelaskan
+apa yang dibuang untuk sampai ke sana.
+</div>
+```
+
+Mari kita bedah apa yang sebenarnya dilakukan dua baris itu:
+
+| Baris kode | Yang kamu kira | Yang sebenarnya terjadi |
+|---|---|---|
+| `read_csv("tips_messy.csv")` | "membaca file" | `total_bill` terbaca sebagai **teks**, bukan angka |
+| `drop_na()` | "buang yang kosong" | membuang 2 baris kosong + 2 baris TOTAL/AVERAGE + semua baris yang punya satu sel kosong |
+| `distinct()` | "buang duplikat" | membuang duplikat **sebelum** kategori dinormalisasi — jadi `"Sat"` dan `"sat"` masih dianggap berbeda |
+| `summary(df$total_bill)` | "ringkasan" | ringkasan statistik dari kolom yang mungkin masih teks |
+
+Angka akhirnya kebetulan cocok. Tapi kamu tidak bisa menjelaskan:
+
+- Berapa baris yang hilang, dan baris apa.
+- Kenapa hasilnya cocok meskipun inputnya berantakan.
+- Apakah hasilnya akan tetap cocok kalau datanya berganti bulan.
+
+**Itu bukan analisis. Itu keberuntungan yang terlihat seperti analisis.**
+
+---
+
+## Bagian 3 — The Fundamental Check
+
+::: {.stage-label}
+TAHAP 3 · VALIDATE
+:::
+
+Bagian ini adalah inti bab. Tujuh pemeriksaan, dijalankan **sebelum** satu pun
+baris dibersihkan.
+
+### 3.1 Tujuh pertanyaan validasi
+
+Ini daftar yang saya pakai untuk setiap file baru. Tidak semuanya relevan untuk
+setiap dataset, tapi urutannya penting: kamu bertanya dari yang paling murah ke
+yang paling mahal.
+
+| # | Pertanyaan | Cara mendeteksi | Kalau dilewati |
+|---|---|---|---|
+| 1 | **Grain** | Satu baris = apa? Ada kolom ID? | Semua agregasi salah |
+| 2 | **Provenance** | Kapan diekspor, dari sistem apa, periode apa? | Tidak bisa menjelaskan angka |
+| 3 | **Bentuk file** | `glimpse()`: jumlah baris, tipe kolom | Teks terbaca sebagai angka |
+| 4 | **Baris kosong/sampah** | Baris yang semuanya NA, atau berisi teks di kolom angka | Total dihitung ganda |
+| 5 | **Nilai mustahil** | `size = 0`, `size = 99`, `total_bill = 0` | Mean terdistorsi |
+| 6 | **Kategori kotor** | `n_distinct()` jauh lebih besar dari jumlah level sebenarnya | Grup terpecah tanpa alasan |
+| 7 | **Konsistensi logika** | `tip > total_bill` | Kesimpulan terbalik |
+
+Mari jalankan semuanya.
+
+```{r}
+#| label: muat-kotor
+#| output: false
+
+library(tidyverse)
+library(plotly)
+
+kotor <- read_csv("data/tips_messy.csv", show_col_types = FALSE)
+```
+
+```{r}
+#| label: bentuk-file
+#| code-fold: true
+
+glimpse(kotor)
+```
+
+**Temuan pertama, dan yang paling penting:** `total_bill` dan `tip` terbaca
+sebagai `<chr>` — teks, bukan angka.
+
+Kenapa? Karena nilainya berbentuk `"$16.99"`. R tidak bisa mengubah teks
+bertanda dolar menjadi angka tanpa dibersihkan dulu. Selama ini belum
+diperbaiki, **setiap** statistik yang kamu hitung akan salah atau error.
+
+Ini juga alasan AI di atas mendapat hasil yang "benar": `summary()` pada kolom
+teks akan mengembalikan ringkasan karakter, atau jika kebetulan lolos konversi,
+angkanya datang dari jalur yang tidak kamu kendalikan.
+
+```{r}
+#| label: diagnosa-awal
+#| code-fold: true
+
+tibble(
+  pemeriksaan = c(
+    "total baris",
+    "baris kosong (semua NA)",
+    "total_bill tidak bisa di-parse",
+    "day: jumlah penulisan unik",
+    "size: nilai minimum",
+    "size: nilai maksimum",
+    "baris duplikat penuh"
+  ),
+  nilai = c(
+    nrow(kotor),
+    sum(rowSums(is.na(kotor)) == ncol(kotor)),
+    sum(is.na(suppressWarnings(parse_number(kotor$total_bill)))),
+    n_distinct(kotor$day),
+    min(kotor$size, na.rm = TRUE),
+    max(kotor$size, na.rm = TRUE),
+    sum(duplicated(kotor))
+  )
+)
+```
+
+Bacaan hasilnya:
+
+- **255 baris** — padahal seharusnya ~243. Ada ~12 baris yang tidak seharusnya di sini.
+- **2 baris kosong** — sisa dari ekspor Excel.
+- **4 sel yang tidak bisa di-parse** — 2 baris TOTAL/AVERAGE, plus 2 NA dari baris kosong.
+- **12 penulisan `day`** (plus 4 sel kosong) untuk apa yang sebenarnya cuma **4 hari**.
+- **`size` = 0 dan 99** — tidak mungkin untuk satu meja.
+
+### 3.2 Lihat kerusakannya, jangan cuma tahu angkanya
+
+Angka di tabel tadi memberi tahu *ada* masalah. Kamu juga perlu melihat
+bentuknya.
+
+```{r}
+#| label: lihat-sampah
+#| code-fold: true
+
+kotor |>
+  filter(is.na(suppressWarnings(parse_number(total_bill)))) |>
+  select(total_bill, tip, sex, day, size)
+```
+
+Empat baris itu: dua kosong, satu `TOTAL 4827.77`, satu `AVERAGE 19.79`.
+
+Baris TOTAL dan AVERAGE adalah jenis kerusakan yang paling sering lolos. Mereka
+terlihat seperti data — ada angka di kolom angka — tapi bukan transaksi.
+Kalau kamu menjumlahkan kolom `total_bill` tanpa membuangnya, revenue-mu
+hampir dua kali lipat.
+
+```{r}
+#| label: lihat-kategori
+#| code-fold: true
+
+kotor |>
+  count(day, sort = TRUE)
+```
+
+Tiga belas penulisan untuk empat hari. `"Sat"`, `"sat"`, `"SAT"`, `" Sat "` —
+semuanya hari Sabtu. Kalau kamu melakukan `group_by(day)` sekarang, kamu akan
+mendapat 13 grup dan kesimpulan yang salah.
+
+```{r}
+#| label: lihat-mustahil
+#| code-fold: true
+
+kotor |>
+  mutate(total_bill = suppressWarnings(parse_number(total_bill)),
+         tip        = suppressWarnings(parse_number(tip))) |>
+  filter(size < 1 | size > 6 | tip > total_bill) |>
+  select(total_bill, tip, day, time, size) |>
+  arrange(size)
+```
+
+Empat baris: `size = 0`, `size = 99`, dan dua baris dengan `tip` lebih besar
+dari `total_bill`.
+
+::: {.callout-warning}
+## Tiga kerusakan yang tidak bisa "dibersihkan"
+
+Tidak semua masalah data punya solusi. Ini yang harus kamu bedakan:
+
+| Kerusakan | Bisa dipulihkan? | Yang harus dilakukan |
+|---|---|---|
+| `"$16.99"` → `16.99` | **Ya**, informasi lengkap | `parse_number()` |
+| `"Sat"` / `"sat"` / `"SAT"` | **Ya**, semua menunjuk hari yang sama | normalisasi |
+| Baris TOTAL/AVERAGE | **Ya**, bisa dikenali dari teks | filter |
+| `size = 99` | **Tidak** — nilai aslinya tidak diketahui | putuskan: buang, atau tanyakan |
+| `tip` tertukar `total_bill` | **Tidak** dari data sendiri — butuh domain knowledge | tandai untuk verifikasi |
+| Nilai sel kosong | **Tidak** — informasinya hilang | hanya bisa dicegah di hulu |
+
+Perbedaan ini penting. Dataset latihan ini sengaja dirancang supaya **semua
+kerusakannya bisa dipulihkan**, sehingga kamu bisa membuktikan hasil bersihmu
+identik dengan dataset referensi. Di dunia nyata, sebagian kerusakan tidak
+punya jawaban benar — dan tugasmu adalah mengatakannya, bukan mengarang.
+:::
+
+### 3.3 Kenapa AI tidak menemukan ini
+
+Bukan karena modelnya lemah. Karena **kamu tidak memintanya memeriksa.**
+
+Prompt-nya "bersihkan dan berikan statistik". Model menjawab tepat itu: satu
+pipeline yang menghasilkan angka. Ia tidak akan berhenti dan bertanya *"apakah
+`size = 99` sebaiknya dibuang atau ditanyakan ke tim operasional?"* — karena
+pertanyaan itu bukan bagian dari tugas yang kamu berikan.
+
+Yang bisa dilakukan AI: menuliskan kode pembersihan setelah kamu menentukan
+aturannya. Yang tidak bisa: menentukan aturannya.
+
+```{=html}
+<div class="verdict verdict-pass">
+Pembagian kerja yang benar: kamu menentukan apa yang dianggap valid, AI
+menuliskan kodenya. Bukan sebaliknya.
+</div>
+```
+
+---
+
+## Bagian 4 — Manual R Execution
+
+::: {.stage-label}
+TAHAP 2 · INGEST · TAHAP 3 · VALIDATE
+:::
+
+Sekarang kita bersihkan — bertahap, dengan menghitung baris di setiap langkah.
+Tujuannya bukan file yang bersih, tapi **jejak yang bisa dipertanggungjawabkan.**
+
+::: {.callout-note}
+## Aturan pipeline pembersihan
+
+Setiap langkah harus bisa dijawab: *berapa baris hilang di sini, dan kenapa?*
+
+Kalau kamu tidak bisa menjawabnya untuk satu langkah, langkah itu belum boleh
+masuk ke pipeline.
+:::
+
+### Langkah 1 — Buang baris yang benar-benar kosong
+
+```{r}
+#| label: langkah-1
+#| code-fold: true
+
+bersih_1 <- kotor |>
+  filter(if_any(everything(), ~ !is.na(.x)))
+
+c(sebelum = nrow(kotor), sesudah = nrow(bersih_1))
+```
+
+255 → 253. Dua baris kosong hilang. Tidak ada informasi yang dibuang, karena
+memang tidak ada informasi di sana.
+
+### Langkah 2 — Parse kolom yang salah tipe
+
+```{r}
+#| label: langkah-2
+#| code-fold: true
+
+bersih_2 <- bersih_1 |>
+  mutate(
+    total_bill = suppressWarnings(parse_number(total_bill)),
+    tip        = suppressWarnings(parse_number(tip))
+  )
+
+c(
+  sebelum        = nrow(bersih_1),
+  sesudah        = nrow(bersih_2),
+  total_bill_NA  = sum(is.na(bersih_2$total_bill))
+)
+```
+
+`parse_number()` mengubah `"$16.99"` menjadi `16.99`. Ia juga menangani
+pemisah ribuan (`"1,234.50"`), yang akan kamu temui di file yang lebih besar.
+
+Dua baris menjadi NA: TOTAL dan AVERAGE. Mereka tidak bisa di-parse karena
+memang bukan angka.
+
+`suppressWarnings()` dipakai karena `parse_number()` memberi peringatan untuk
+setiap kegagalan. Peringatan itu benar — tapi sudah kita antisipasi, jadi tidak
+perlu membanjiri output.
+
+### Langkah 3 — Buang baris ringkasan
+
+```{r}
+#| label: langkah-3
+#| code-fold: true
+
+bersih_3 <- bersih_2 |>
+  filter(!is.na(total_bill), !is.na(tip), !is.na(size))
+
+c(sebelum = nrow(bersih_2), sesudah = nrow(bersih_3))
+```
+
+253 → 251. Dua baris TOTAL/AVERAGE hilang, karena `size` mereka kosong.
+
+Perhatikan bahwa di sini kita membuang berdasarkan **tiga kolom sekaligus**,
+bukan hanya `total_bill`. Alasannya: transaksi tanpa ukuran meja dan tanpa tip
+tidak mungkin ada. Kalau hanya satu yang kosong, itu cerita berbeda.
+
+### Langkah 4 — Perbaiki pelanggaran logika
+
+```{r}
+#| label: langkah-4
+#| code-fold: true
+
+bersih_4 <- bersih_3 |>
+  mutate(
+    .tb        = if_else(tip > total_bill, tip, total_bill),
+    tip        = if_else(tip > total_bill, total_bill, tip),
+    total_bill = .tb
+  ) |>
+  select(-.tb)
+
+bersih_4 |>
+  filter(tip < 10, total_bill < 60) |>
+  summarise(n_tip_lebih_besar = sum(tip > total_bill))
+```
+
+Dua baris punya `tip` lebih besar dari `total_bill`. Nilai mereka jelas
+tertukar saat input: `total_bill = 6.73` dengan `tip = 48.33` tidak masuk akal,
+tapi `total_bill = 48.33` dengan `tip = 6.73` sangat wajar.
+
+**Catatan penting:** ini keputusan bisnis, bukan pembersihan teknis. Di dataset
+ini saya bisa menukarnya kembali karena polanya jelas. Di pekerjaan nyata,
+aturan yang lebih aman adalah **menandai** baris itu dan bertanya ke tim
+operasional. Kalau kamu menukar tanpa bertanya, kamu sedang mengarang data.
+
+### Langkah 5 — Buang nilai mustahil
+
+```{r}
+#| label: langkah-5
+#| code-fold: true
+
+bersih_5 <- bersih_4 |>
+  filter(size >= 1, size <= 6, total_bill > 0)
+
+c(sebelum = nrow(bersih_4), sesudah = nrow(bersih_5))
+```
+
+251 → 249. `size = 0` dan `size = 99` dibuang.
+
+Rentang `1–6` bukan angka ajaib — itu batas yang masuk akal untuk satu meja
+restoran. Kalau kamu bekerja dengan data yang rentangnya tidak jelas, ini saat
+yang tepat untuk bertanya, bukan menebak.
+
+### Langkah 6 — Normalisasi kategori, **lalu** buang duplikat
+
+Urutan di sini penting, dan salah urutannya mengubah hasil.
+
+```{r}
+#| label: langkah-6-salah
+#| code-fold: true
+
+# Urutan SALAH: distinct dulu, normalisasi kemudian
+bersih_salah <- bersih_5 |>
+  distinct() |>
+  mutate(day = str_to_title(str_trim(day)))
+
+nrow(bersih_salah)
+```
+
+```{r}
+#| label: langkah-6-benar
+#| code-fold: true
+
+# Urutan BENAR: normalisasi dulu, distinct kemudian
+bersih_6 <- bersih_5 |>
+  mutate(
+    day    = str_to_title(str_trim(day)),
+    sex    = str_trim(sex),
+    smoker = str_trim(smoker)
+  ) |>
+  distinct()
+
+nrow(bersih_6)
+```
+
+**245 vs 243.** Dua baris berbeda.
+
+Kenapa? Karena `" Sat "` dan `"Sat"` adalah dua nilai berbeda bagi `distinct()`,
+tapi satu nilai setelah `str_trim()`. Kalau kamu membuang duplikat sebelum
+menormalisasi, kamu mempertahankan baris yang sebenarnya kembar.
+
+Ini jenis bug yang tidak akan pernah kamu temukan dari pesan error. Ia hanya
+muncul sebagai selisih angka yang sedikit — dan kamu akan menganggapnya wajar.
+
+```{r}
+#| label: cek-normalisasi
+#| code-fold: true
+
+tibble(
+  kolom      = c("day", "sex", "smoker"),
+  level_awal = c(n_distinct(kotor$day), n_distinct(kotor$sex), n_distinct(kotor$smoker)),
+  level_bersih = c(n_distinct(bersih_6$day), n_distinct(bersih_6$sex), n_distinct(bersih_6$smoker))
+)
+```
+
+Grafik ini menunjukkan kenapa normalisasi penting. Batang abu-abu adalah
+hitungan per hari **sebelum** dibersihkan: empat hari terpecah menjadi tiga
+belas batang. Warna oranye adalah hasil setelah normalisasi.
+
+```{r}
+#| label: fig-kategori-kotor
+#| fig-cap: "Frekuensi per penulisan hari sebelum normalisasi. Warna menunjukkan hari sebenarnya setelah str_to_title(str_trim()). Perhatikan bahwa satu hari bisa muncul sebagai tiga atau empat batang terpisah. Arahkan kursor untuk melihat nilai mentahnya."
+#| fig-alt: "Diagram batang mendatar dengan dua belas batang untuk empat hari. Sabtu muncul sebagai Sat, sat, dan SAT, dengan total 89 transaksi terpecah di tiga batang."
+#| warning: false
+#| message: false
+
+hari_mentah <- kotor |>
+  filter(!is.na(day), day != "") |>
+  mutate(hari_bersih = str_to_title(str_trim(day))) |>
+  count(day, hari_bersih)
+
+p_kat <- ggplot(
+  hari_mentah,
+  aes(x = n,
+      y = fct_reorder(paste0('"', day, '"'), n),
+      fill = hari_bersih,
+      text = paste0("Nilai mentah: '", day, "'",
+                    "<br>Hari sebenarnya: ", hari_bersih,
+                    "<br>Jumlah: ", n, " transaksi"))
+) +
+  geom_col(color = "white") +
+  labs(x = "Jumlah transaksi", y = "Nilai mentah kolom day", fill = "Hari") +
+  theme_minimal(base_size = 11)
+
+ggplotly(p_kat, tooltip = "text")
+```
+
+::: {.callout-note}
+## Kalau widget tidak muncul, ini ringkasannya
+
+Dua belas penulisan untuk empat hari. Sabtu muncul sebagai `Sat`, `sat`, dan
+`SAT` — tiga batang terpisah yang seharusnya satu. Total Sabtu adalah 89
+transaksi, tapi tidak ada satu batang pun yang menunjukkan angka itu.
+
+Setelah `str_to_title(str_trim())`, dua belas batang itu menjadi empat.
+
+Widget butuh JavaScript aktif.
+:::
+
+### Langkah 7 — Buktikan hasilnya
+
+Ini langkah yang membedakan pembersihan dari penghapusan sembarangan: kamu
+membandingkan hasilmu dengan referensi.
+
+```{r}
+#| label: bukti-referensi
+#| code-fold: true
+
+referensi <- read_csv("data/tips.csv", show_col_types = FALSE) |>
+  distinct() |>
+  arrange(total_bill, tip, sex, smoker, day, time, size)
+
+hasil <- bersih_6 |>
+  arrange(total_bill, tip, sex, smoker, day, time, size)
+
+tibble(
+  pemeriksaan = c("jumlah baris", "nama kolom", "tipe kolom",
+                  "nilai numerik", "nilai kategorikal"),
+  cocok = c(
+    nrow(hasil) == nrow(referensi),
+    identical(names(hasil), names(referensi)),
+    identical(map_chr(hasil, ~ class(.x)[1]),
+              map_chr(referensi, ~ class(.x)[1])),
+    isTRUE(all.equal(hasil |> select(where(is.numeric)),
+                     referensi |> select(where(is.numeric)),
+                     tolerance = 1e-9, check.attributes = FALSE)),
+    isTRUE(all.equal(hasil |> select(where(is.character)),
+                     referensi |> select(where(is.character)),
+                     check.attributes = FALSE))
+  )
+)
+```
+
+Kelima pemeriksaan lolos. **Hasil bersihmu identik dengan dataset referensi.**
+
+::: {.callout-warning}
+## Kenapa `identical()` bukan jawaban yang benar di sini
+
+Kalau kamu membandingkan `hasil` dengan `referensi` memakai `identical()`,
+hasilnya `FALSE` — padahal datanya benar.
+
+Penyebabnya: CSV menulis `35.26`, lalu membacanya kembali sebagai double yang
+berbeda di bit terakhir (selisih ~7×10⁻¹⁵). Untuk manusia itu sama. Untuk
+`identical()` itu berbeda.
+
+Karena itu perbandingan numerik memakai `all.equal(tolerance = 1e-9)`, dan
+perbandingan kategorikal memakai `all.equal()` tanpa toleransi.
+
+**Pelajaran umumnya:** "sama" adalah pertanyaan yang harus kamu definisikan,
+bukan yang bisa dijawab dengan satu fungsi.
+:::
+
+### Rekap
+
+```{r}
+#| label: rekap-langkah
+#| code-fold: true
+
+rekap <- tibble(
+  langkah    = c("data mentah", "buang baris kosong", "parse numerik",
+                 "buang baris ringkasan", "perbaiki logika",
+                 "buang nilai mustahil", "normalisasi + distinct"),
+  baris      = c(nrow(kotor), nrow(bersih_1), nrow(bersih_2),
+                 nrow(bersih_3), nrow(bersih_4), nrow(bersih_5),
+                 nrow(bersih_6))
+) |>
+  mutate(
+    hilang = lag(baris) - baris,
+    hilang = if_else(is.na(hilang), 0L, hilang)
+  )
+
+rekap
+```
+
+Grafik di bawah menunjukkan hal yang sama, dan lebih mudah dipakai saat
+presentasi: berapa baris hilang di langkah mana.
+
+```{r}
+#| label: fig-waterfall-bersih
+#| fig-cap: "Jumlah baris di setiap langkah pembersihan. Batang abu-abu = baris yang tersisa; angka di atas = baris yang dibuang di langkah itu. Arahkan kursor untuk detail."
+#| fig-alt: "Diagram batang menurun dari 255 baris menjadi 243 baris melalui tujuh langkah pembersihan. Penurunan terbesar terjadi di langkah normalisasi dan distinct, yaitu 6 baris."
+#| warning: false
+#| message: false
+
+# Kolom teks dihitung di luar aes(): if_else() di dalam aes() akan
+# dievaluasi ulang oleh ggplotly dan gagal pada n().
+rekap <- rekap |>
+  mutate(
+    urutan        = row_number(),
+    langkah_f     = fct_reorder(langkah, urutan),
+    langkah_label = paste0(langkah, "<br>Sisa: ", baris, " baris",
+                           if_else(hilang > 0, paste0("<br>Dibuang: ", hilang), "")),
+    anotasi       = if_else(hilang > 0, paste0("−", hilang), "")
+  )
+
+p_rekap <- ggplot(
+  rekap,
+  aes(x = langkah_f,
+      y = baris,
+      text = langkah_label)
+) +
+  geom_col(fill = "grey75", color = "white") +
+  geom_text(aes(label = anotasi),
+            vjust = -0.4, size = 3.2, color = "#C0392B", fontface = "bold") +
+  scale_y_continuous(limits = c(0, 265), expand = expansion(mult = c(0, 0.02))) +
+  labs(x = NULL, y = "Jumlah baris") +
+  theme_minimal(base_size = 11) +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+
+ggplotly(p_rekap, tooltip = "text") |>
+  layout(margin = list(b = 120))
+```
+
+::: {.callout-note}
+## Kalau widget tidak muncul, ini ringkasannya
+
+255 baris → 253 (buang 2 baris kosong) → 251 (buang 2 baris ringkasan Excel)
+→ 249 (buang 2 nilai `size` mustahil) → 243 (buang 6 duplikat).
+
+Langkah `parse numerik` dan `perbaiki logika` tidak mengurangi baris; keduanya
+mengubah isi, bukan jumlah. Itu sebabnya batangnya rata.
+
+Widget butuh JavaScript aktif.
+:::
+
+Dari 255 baris menjadi 243. Dua belas baris hilang, dan setiap satu bisa
+dijelaskan:
+
+| Yang dibuang | Jumlah | Alasan |
+|---|---|---|
+| Baris kosong | 2 | Tidak ada data |
+| Baris TOTAL/AVERAGE | 2 | Ringkasan Excel, bukan transaksi |
+| `size = 0` / `size = 99` | 2 | Nilai mustahil |
+| Duplikat | 6 | 3 buatan + 1 duplikat asli + 2 akibat casing `day` |
+
+---
+
+## Bagian 5 — The Business Memo
+
+::: {.stage-label}
+TAHAP 7 · COMMUNICATE
+:::
+
+Memo untuk data yang dibersihkan punya satu bagian tambahan yang tidak ada di
+bab 01.1: **apa yang dibuang, dan apakah itu mengubah kesimpulan.**
+
+Kalau kamu tidak menyebutkannya, pembaca mengira kamu menerima data yang rapi —
+dan ketika angkamu berbeda dengan laporan keuangan, kamu tidak punya jawaban.
+
+```{=html}
+<div class="memo">
+<span class="memo-label">Memo · ke Head of Operations · draft</span>
+
+<p><b>Ringkasan transaksi.</b> Dari ekspor kasir kami memperoleh
+<b>243 transaksi valid</b>. Nilai transaksi tipikal <b>$17.80</b> (median),
+dengan separuh transaksi di rentang <b>$13.35–$24.13</b> (IQR $10.78).
+Rata-rata $19.79 lebih tinggi karena ada sekelompok kecil tagihan besar,
+bukan karena transaksi biasanya mahal.</p>
+
+<p><b>Pembersihan yang dilakukan.</b> File awal berisi 255 baris. Kami
+membuang 12 baris, semuanya bisa dijelaskan: 2 baris kosong, 2 baris
+ringkasan Excel (TOTAL dan AVERAGE) yang ikut ter-ekspor, 2 baris dengan
+jumlah orang tidak masuk akal (0 dan 99), dan 6 baris duplikat. Selain itu
+kami menormalkan penulisan hari yang muncul dalam 12 variasi untuk 4 hari,
+dan memperbaiki 2 baris yang nilai tagihan dan tip-nya tertukar saat input.</p>
+
+<p><b>Dampak pada kesimpulan.</b> Tidak ada. Median, IQR, dan pola sebaran
+sama dengan perhitungan dari file yang belum dibersihkan — tapi angka
+transaksi berubah (243 vs 255). Untuk laporan keuangan, gunakan 243.</p>
+
+<p><b>Yang perlu diperbaiki di hulu.</b> Dua hal: (1) ekspor kasir
+menyertakan baris ringkasan, sebaiknya dimatikan; (2) 12 variasi penulisan
+hari menunjukkan tidak ada validasi input di sistem. Ini bukan masalah data,
+ini masalah proses.</p>
+
+<p><b>Rekomendasi.</b> Pakai median $17.80 sebagai baseline transaksi
+tipikal. Sebelum analisis tren bulanan, kami butuh konfirmasi periode
+ekspor — file ini tidak mencantumkan rentang tanggal.</p>
+</div>
+```
+
+Perhatikan paragraf terakhir. Menyebutkan **masalah proses**, bukan hanya
+masalah data, adalah hal yang membedakan analyst dari tukang bersih-bersih.
+Kalau penulisan hari punya 12 variasi, masalahnya bukan di file ini — masalahnya
+di sistem yang menghasilkannya. Setiap bulan kamu akan membersihkan hal yang
+sama.
+
+```{=html}
+<div class="akd">
+<span class="akd-title">Angka → Konteks → Keputusan</span>
+<p><b>Angka.</b> 255 baris masuk, 243 valid keluar. Median $17.80,
+IQR $10.78, 12 baris dibuang dan dijelaskan.</p>
+<p><b>Konteks.</b> Kerusakan berasal dari ekspor Excel (baris ringkasan,
+baris kosong) dan tidak adanya validasi input (12 variasi hari, 2 tipe
+tertukar). Kesimpulan statistik tidak berubah.</p>
+<p><b>Keputusan.</b> Pakai 243 untuk laporan keuangan. Minta tim mematikan
+baris ringkasan di ekspor. Butuh konfirmasi periode sebelum analisis tren.</p>
+</div>
+```
+
+---
+
+## Latihan
+
+Empat soal. Yang terakhir sengaja tidak punya jawaban tunggal.
+
+### Soal 1 — Berapa baris yang benar-benar hilang?
+
+Rekap di Bagian 4 menyebut 12 baris hilang. Tapi tabelnya menyebut 6 duplikat,
+yang terdiri dari 3 buatan + 1 duplikat asli + 2 akibat casing. Jelaskan
+kenapa angka 2 itu muncul, dan kapan keduanya akan hilang kalau urutan langkah
+dibalik.
+
+::: {.callout-tip collapse="true"}
+## Hint
+
+Coba jalankan `distinct()` **sebelum** `str_to_title(str_trim(day))` dan
+bandingkan hasilnya. Selisih 245 vs 243 adalah jawabannya.
+:::
+
+::: {.callout-note collapse="true"}
+## Solusi
+
+`" Sat "` dan `"Sat"` adalah dua nilai berbeda bagi `distinct()`. Setelah
+`str_trim()`, keduanya menjadi `"Sat"` — satu nilai.
+
+Kalau `distinct()` dijalankan **setelah** normalisasi, dua baris itu langsung
+dikenali sebagai duplikat. Kalau **sebelum**, keduanya bertahan, dan baru
+terdeteksi sebagai duplikat di langkah berikutnya (atau tidak sama sekali).
+
+Jadi angka 2 itu bukan "duplikat tambahan" — itu **duplikat yang sama, hanya
+terlambat dikenali** karena urutan langkah.
+
+Ini contoh bahwa pipeline pembersihan punya semantik: urutan langkah adalah
+bagian dari definisi, bukan detail implementasi.
+:::
+
+### Soal 2 — Apakah AI benar-benar salah?
+
+Kembali ke output AI di Bagian 2. Secara kebetulan, mean dan median yang
+dihasilkannya **sama** dengan dataset bersih. Jadi apakah AI-nya salah?
+
+::: {.callout-tip collapse="true"}
+## Hint
+
+Pisahkan dua pertanyaan: (a) apakah hasilnya benar, (b) apakah prosesnya bisa
+dipertanggungjawabkan. Keduanya tidak selalu punya jawaban yang sama.
+:::
+
+::: {.callout-note collapse="true"}
+## Solusi
+
+Hasilnya **benar**, prosesnya **tidak bisa dipertanggungjawabkan**.
+
+Tiga alasannya:
+
+1. **Kamu tidak tahu berapa baris yang dibuang.** Kalau besok ada yang
+   bertanya "kok 243, bukan 255?", kamu tidak punya jawaban.
+2. **Kamu tidak bisa menjelaskan kenapa hasilnya cocok.** Kebetulan bukan
+   penjelasan.
+3. **Kamu tidak bisa mengulanginya di bulan depan.** Kalau format ekspor
+   berubah sedikit — misalnya tanggal dalam format berbeda — pipeline yang
+   sama akan menghasilkan angka yang berbeda, dan kamu tidak akan tahu.
+
+Analisis yang benar tapi tidak bisa dijelaskan tetap berbahaya, karena kamu
+tidak punya cara mendeteksi ketika ia menjadi salah.
+:::
+
+### Soal 3 — Tulis ulang pipeline tanpa `suppressWarnings()`
+
+Di Bagian 4, `suppressWarnings()` dipakai untuk memadamkan peringatan
+`parse_number()`. Tulis versi yang **menangkap** peringatan itu dan melaporkan
+baris mana yang gagal.
+
+::: {.callout-tip collapse="true"}
+## Hint
+
+Gunakan `parse_number()` per baris, atau bandingkan hasil parse dengan `NA`
+asli. Cara paling sederhana: hitung berapa yang berubah menjadi NA, lalu
+`filter()` untuk melihatnya. Kamu sudah melakukannya di Bagian 3.2.
+:::
+
+::: {.callout-note collapse="true"}
+## Solusi
+
+```{r}
+#| label: solusi-3
+#| code-fold: false
+
+gagal_parse <- kotor |>
+  mutate(
+    total_bill_num = suppressWarnings(parse_number(total_bill)),
+    gagal          = is.na(total_bill_num) & !is.na(total_bill)
+  ) |>
+  filter(gagal) |>
+  select(total_bill, tip, day, size)
+
+gagal_parse
+```
+
+Hasilnya dua baris: `TOTAL` dan `AVERAGE`.
+
+Pendekatan yang lebih baik lagi: **jangan** pakai `suppressWarnings()` sama
+sekali di pipeline produksi, tapi `withCallingHandlers()` untuk menangkap dan
+mencatat. Untuk latihan ini, versi di atas sudah cukup — intinya kamu
+memperlakukan peringatan sebagai informasi, bukan gangguan.
+:::
+
+### Soal 4 — Soal tanpa jawaban tunggal
+
+Dataset ini sengaja dibuat supaya semua kerusakannya bisa dipulihkan. Di dunia
+nyata, `size = 99` tidak punya nilai asli yang bisa dipulihkan.
+
+Tulis **tiga kalimat** yang akan kamu kirim ke tim operasional untuk kasus itu.
+Bukan kode — kalimat.
+
+::: {.callout-tip collapse="true"}
+## Hint
+
+Jangan mulai dengan "ada error di data Anda". Mulai dengan dampaknya pada
+keputusan, lalu apa yang kamu butuhkan.
+:::
+
+::: {.callout-note collapse="true"}
+## Solusi
+
+Tidak ada jawaban tunggal, tapi ini versi yang saya kirim:
+
+> "Ada 2 transaksi yang jumlah orangnya tercatat 0 dan 99 — kemungkinan salah
+> input. Saya sudah keluarkan dari perhitungan sementara, tapi itu berarti
+> total kita kurang 2 transaksi.
+>
+> Kalau ada catatan manual atau struk fisiknya, saya bisa masukkan kembali.
+> Kalau tidak ada, saya akan laporkan sebagai '2 transaksi tidak terklasifikasi'
+> supaya angkanya tetap bisa direkonsiliasi dengan laporan keuangan.
+>
+> Untuk ke depan, sebaiknya sistem kasir menolak jumlah orang di luar 1–20.
+> Ini akan mencegah masalah yang sama bulan depan."
+
+Perhatikan strukturnya: dampak → pilihan → pencegahan. Tidak ada satu pun
+kalimat yang menyalahkan, dan semuanya memberi jalan keluar.
+:::
+
+---
+
+## Ringkasan
+
+| Tahap | Yang dilakukan | Hasil di bab ini |
+|---|---|---|
+| **Ingest** | Baca file apa adanya, jangan perbaiki dulu | 255 baris, 7 kolom, 2 kolom salah tipe |
+| **Validate** | Tujuh pemeriksaan sebelum menyentuh data | 12 baris bermasalah teridentifikasi |
+| **Clean** | Bertahap, dengan hitungan baris per langkah | 255 → 243, semua bisa dijelaskan |
+| **Verify** | Bandingkan dengan referensi | Identik, dengan toleransi 1e-9 |
+| **Communicate** | Memo dengan bagian "apa yang dibuang" | Pembaca bisa merekonsiliasi angka |
+
+Yang perlu kamu bawa dari bab ini:
+
+1. **Jangan pernah `drop_na()` sebagai langkah pertama.** Kamu akan membuang
+   bukti, bukan membersihkan data.
+2. **Urutan langkah mengubah hasil.** Normalisasi sebelum `distinct()`, bukan
+   sesudahnya.
+3. **Tidak semua kerusakan bisa dipulihkan.** Bedakan yang bisa diperbaiki dari
+   yang harus dilaporkan.
+4. **"Sama" harus didefinisikan.** `identical()` dan `all.equal(tolerance)`
+   menjawab pertanyaan berbeda.
+
+::: {.callout-note}
+## Selanjutnya
+
+Part 1 selesai di sini. Kamu sudah bisa menerima data berantakan, memvalidasinya,
+membersihkannya dengan jejak yang bisa dipertanggungjawabkan, dan menulis memo
+yang menyebutkan apa yang dibuang.
+
+Part 2 melanjutkan ke pertanyaan yang lebih sulit: **apakah angka ini bisa
+dipercaya sebagai perkiraan populasi?** Distribusi, sampling, dan interval
+kepercayaan — semuanya tetap dibingkai sebagai validasi klaim AI.
+
+[Lihat cheatsheet validasi](../cheatsheets/01-cheatsheet-validation.qmd) ·
+[Kembali ke roadmap](../../index.qmd#part-2)
+:::

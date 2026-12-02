@@ -107,7 +107,7 @@ Enam bab, tanpa asumsi kamu pernah membuka R.
 | Bab | Fokus | Tahap | Status |
 |---|---|---|---|
 | [01.1](sessions/part-1/01-analytical-mindset.qmd) | Membaca angka yang tidak boleh dipercaya | Frame · Validate · Communicate | **Tersedia** |
-| 01.2 | Dari data mentah ke data yang bisa dipercaya | Ingest · Validate | Segera |
+| [01.2](sessions/part-1/02-ingest-validate.qmd) | Dari data mentah ke data yang bisa dipercaya | Ingest · Validate | **Tersedia** |
 
 ### PART 2 — Statistik Fundamental {#part-2}
 

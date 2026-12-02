@@ -92,3 +92,79 @@ kamu memang perlu versi asli dari Kaggle:
 3. Render ulang sesi ini — angka di narasi dihitung ulang otomatis saat render,
    tapi komentar output yang di-*hard-code* mungkin bergeser sedikit kalau
    versinya berbeda. Bandingkan dengan `summary(tips)` sebelum mengubah narasi.
+---
+
+# Dataset kedua: `tips_messy.csv`
+
+**Bukan untuk analisis nyata.** File ini sengaja dirusak untuk latihan
+pembersihan di bab 01.2.
+
+## Isinya
+
+Delapan jenis kerusakan, semuanya **reversibel** — artinya file ini bisa
+dibersihkan kembali menjadi `tips.csv`:
+
+| # | Kerusakan | Bentuk konkret |
+|---|---|---|
+| 1 | Baris ringkasan Excel | `TOTAL,4827.77,...` dan `AVERAGE,19.79,...` di akhir file |
+| 2 | Baris kosong | 2 baris kosong di tengah |
+| 3 | Duplikat | 3 baris digandakan (satu duplikat asli dari `tips.csv` tetap ada) |
+| 4 | Tipe salah | `total_bill` dan `tip` bertipe teks: `"$16.99"` |
+| 5 | Kategori kotor | `day` punya 12 penulisan untuk 4 hari (`Sat`, `sat`, `SAT`) |
+| 6 | Spasi liar | `sex` dan `smoker` punya leading/trailing space |
+| 7 | Nilai mustahil | `size = 0` dan `size = 99` |
+| 8 | Pelanggaran logika | 2 baris dengan `tip > total_bill` (nilai tertukar) |
+
+255 baris, 7 kolom. Setelah dibersihkan dengan benar: **243 baris**.
+
+Kenapa 243 dan bukan 244? Karena `tips.csv` sendiri berisi satu duplikat
+persis (ditemukan di bab 01.1). `tips.csv` = 244 baris = 243 transaksi unik.
+
+## Yang TIDAK dirusak
+
+Tidak ada nilai yang dihilangkan atau diganti menjadi `NA`. Ini keputusan
+sadar: missing value **tidak reversibel** — sekali hilang, informasinya tidak
+bisa dipulihkan. Dataset ini hanya memuat kerusakan yang bisa diperbaiki,
+sehingga pembaca bisa membuktikan hasil bersihnya identik dengan referensi.
+
+## Regenerate
+
+```bash
+Rscript R/99-generate-messy.R
+```
+
+Skrip itu membuat ulang file ini secara deterministik (`set.seed`) dan
+**memverifikasi reversibilitasnya sendiri**. Kalau verifikasi gagal, skrip
+berhenti dengan error — jadi file yang di-commit selalu bisa dibersihkan
+kembali.
+
+## Cara membersihkan (jawaban bab 01.2)
+
+```r
+library(tidyverse)
+
+bersih <- read_csv("data/tips_messy.csv", show_col_types = FALSE) |>
+  # 1. buang baris kosong
+  filter(if_any(everything(), ~ !is.na(.x))) |>
+  # 2. parse kolom teks menjadi angka
+  mutate(
+    total_bill = suppressWarnings(parse_number(total_bill)),
+    tip        = suppressWarnings(parse_number(tip))
+  ) |>
+  # 3. buang baris TOTAL/AVERAGE
+  filter(!is.na(total_bill), !is.na(tip), !is.na(size)) |>
+  # 4. tukar kembali tip/total_bill yang tertukar
+  mutate(.tb = if_else(tip > total_bill, tip, total_bill),
+         tip = if_else(tip > total_bill, total_bill, tip),
+         total_bill = .tb) |>
+  select(-.tb) |>
+  # 5. buang nilai mustahil
+  filter(size >= 1, size <= 6, total_bill > 0) |>
+  # 6. normalisasi DULU, baru distinct
+  mutate(day    = str_to_title(str_trim(day)),
+         sex    = str_trim(sex),
+         smoker = str_trim(smoker)) |>
+  distinct()
+
+nrow(bersih)   # 243
+```
