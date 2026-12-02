@@ -55,7 +55,7 @@ website:
           contents:
             - sessions/part-0/00-1-kenapa-baca-kode.qmd
             - sessions/part-0/00-2-anatomi-baris-r.qmd
-            - text: "00.3 · Data Frame: Tabel yang Bisa Ditanya"
+            - sessions/part-0/00-3-data-frame-dan-tipe-kolom.qmd
             - text: "00.4 · Tidyverse: Enam Kata Kerja"
             - text: "00.5 · Membaca Error Tanpa Panik"
             - text: "00.6 · Setup yang Tidak Menyiksa"

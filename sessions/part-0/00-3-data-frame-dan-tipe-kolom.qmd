@@ -1,0 +1,862 @@
+---
+title: "00.3 · Data Frame: Tabel yang Bisa Ditanya"
+subtitle: "PART 0 · R for Vibes Analytics · Tooling · 60 menit"
+sidebar: seri
+toc: true
+toc-depth: 3
+format:
+  html:
+    code-fold: true
+---
+
+```{=html}
+<div class="metrik-grid">
+  <div class="metrik"><span class="label">Bab</span><span class="nilai">00.3</span></div>
+  <div class="metrik"><span class="label">Tahap</span><span class="nilai">Ingest</span></div>
+  <div class="metrik"><span class="label">Estimasi</span><span class="nilai">60 menit</span></div>
+  <div class="metrik"><span class="label">Dataset</span><span class="nilai">tips.csv (244)</span></div>
+  <div class="metrik"><span class="label">Prasyarat</span><span class="nilai">00.2</span></div>
+</div>
+```
+
+Di bab 00.2 kamu membedah satu baris kode. Sekarang kita bedah **objek yang
+dihasilkan baris itu**.
+
+`tips` terlihat seperti tabel biasa di Excel. Ia bukan. Ia tabel yang **setiap
+kolomnya punya tipe yang sudah ditetapkan**, dan tipe itu menentukan pertanyaan
+apa yang boleh kamu ajukan ke kolom tersebut. Salah membaca tipe, dan pertanyaan
+yang tampak wajar akan menghasilkan jawaban yang salah tanpa satu pun error.
+
+::: {.callout-important}
+## Yang akan kamu bisa setelah bab ini
+
+- Menjelaskan satu baris di `tips` mewakili apa — dan apa yang **bukan** satu
+  baris.
+- Membaca tipe kolom dari `glimpse()` dan tahu pertanyaan apa yang mungkin untuk
+  tiap tipe.
+- Membedakan `$`, `[[]]`, dan `[]` — dan kenapa salah pilih memberi hasil
+  yang salah tanpa error.
+- Menulis deskripsi dataset tiga kalimat yang bisa dipakai orang lain.
+:::
+
+---
+
+## Bagian 1 — The Business Ask
+
+::: {.stage-label}
+TAHAP 2 · INGEST
+:::
+
+Tim Finance minta satu hal sebelum mau memakai datamu di laporan bulanan:
+**"kirim deskripsi datasetnya dulu."**
+
+Bukan memo panjang. Satu paragraf. Mereka hanya ingin tahu apakah data ini
+boleh dipakai, dan untuk apa.
+
+```{=html}
+<div class="prompt-box" style="border-left-color:#1F6F8B; background:#f4f9fb;">
+<span class="prompt-label" style="color:#1F6F8B;">Email · dari Finance</span>
+"Sebelum kita masukin ke laporan, kirim deskripsi datasetnya ya.<br>
+Barisnya mewakili apa, kolomnya apa saja, tipikalnya berapa."<br><br>
+P.S. Temanku bilang rata-rata tip-nya \$3. Itu per orang kan?
+</div>
+```
+
+P.S. itu adalah pertanyaan sebenarnya, dan jawabannya **tidak**.
+
+| Yang dikatakan | Yang sebenarnya ditanyakan |
+|---|---|
+| "kirim deskripsi datasetnya" | 244 baris ini masing-masing mewakili apa? |
+| "tipikalnya berapa" | tipikal **apa** — meja, orang, atau transaksi? |
+| "rata-rata tip \$3, itu per orang kan?" | \$3 itu per meja. Per orang \$1.17. Selisihnya 2,6 kali |
+
+Kalau kamu menjawab "iya, per orang", seluruh laporan bulanan itu akan memakai
+angka yang terlalu tinggi 157%. Tidak ada error. Tidak ada yang protes. Semua
+orang setuju angkanya "$3".
+
+::: {.callout-note}
+## Aturan main seri ini
+
+Kamu tidak dinilai dari kode yang kamu tulis. Kamu dinilai dari keputusan yang
+kamu ambil dari angka.
+
+Bab ini melatih satu keputusan: **sebelum menjawab angka apa pun, pastikan kamu
+tahu satu baris itu mewakili apa, dan kolom itu bertipe apa.**
+:::
+
+---
+
+## Bagian 2 — The AI Copilot
+
+::: {.stage-label}
+TAHAP 2 · PROMPT AI
+:::
+
+Promptnya masuk akal. Kamu memang ingin tahu isi datanya:
+
+```{=html}
+<div class="prompt-box">
+<span class="prompt-label">Prompt · dikirim ke ChatGPT</span>
+Ini file tips.csv dari restoran. Jelaskan data ini apa dan isinya kolom apa saja.
+</div>
+```
+
+Jawabannya datang lengkap, rapi, dan berisi satu kesalahan yang akan dipakai
+sepanjang laporan.
+
+```{=html}
+<div class="ai-raw">
+<span class="ai-raw-label">Output AI · diterima dalam 5 detik</span>
+Dataset tips berisi 244 observasi dengan 7 variabel, berisi catatan tip yang
+diberikan pelanggan di sebuah restoran.
+
+  total_bill         tip                sex            smoker
+ Min.   : 3.07   Min.   :1.000   Length  :244      Length  :244
+ 1st Qu.:13.35   1st Qu.:2.000   N.unique:  2      N.unique:  2
+ Median :17.80   Median :2.900   N.blank :  0      N.blank :  0
+ Mean   :19.79   Mean   :2.998   Min.nchar: 4      Min.nchar: 2
+ 3rd Qu.:24.13   3rd Qu.:3.562   Max.nchar: 6      Max.nchar: 3
+ Max.   :50.81   Max.   :10.000
+
+  size
+ Min.   :1.00
+ 1st Qu.:2.00
+ Median :2.00
+ Mean   :2.57
+ Max.   :6.00
+
+Rata-rata tip yang diberikan pelanggan adalah $3.00, dengan rata-rata
+total tagihan $19.79. Ukuran rombongan rata-rata 2.57 orang.
+</div>
+```
+
+Semua angka di situ benar. Dihitung dari data yang benar, dengan fungsi standar.
+Dan seluruh paragraf terakhirnya menyesatkan.
+
+```{=html}
+<div class="verdict verdict-fail">
+"Rata-rata tip yang diberikan pelanggan adalah $3.00" — bukan per pelanggan.
+Per pelanggan $1.17. "Ukuran rombongan rata-rata 2.57 orang" — tidak ada
+rombongan berisi 2.57 orang; 64% meja isinya tepat 2 orang.
+</div>
+```
+
+Tiga masalah dengan jawaban itu:
+
+1. **Ia tidak menyebut satu baris mewakili apa.** "244 observasi" bukan
+   jawaban — observasi tentang siapa? Kalau kamu tidak tahu itu satu **meja**,
+   kamu akan menulis "per pelanggan" dan tidak sadar itu salah.
+2. **Ia menyerahkan `summary()` mentah sebagai pengganti penjelasan.** Perhatikan
+   kolom `sex`: yang dilaporkan `N.unique: 2` dan `Max.nchar: 3`. Itu statistik
+   **panjang teks**, bukan isi kategori. Kamu tidak tahu dua kategorinya apa.
+3. **Ia mencampur tiga jenis kolom dalam satu tabel dan tidak memberi tahu mana
+   yang boleh dirata-rata.** `total_bill` boleh. `sex` tidak. `size` boleh secara
+   aritmetika, tapi hasilnya tidak berarti apa-apa.
+
+---
+
+## Bagian 3 — The Fundamental Check
+
+::: {.stage-label}
+TAHAP 2 · INGEST
+:::
+
+Data frame punya tiga hal yang menentukan segalanya: berapa baris, kolomnya apa,
+dan **tipe tiap kolom**. Kita periksa ketiganya, dalam urutan itu.
+
+```{r}
+#| label: muat-data
+#| output: false
+
+library(tidyverse)
+
+tips <- read_csv("data/tips.csv", show_col_types = FALSE)
+```
+
+### 3.1 Satu baris = satu apa?
+
+Ini pertanyaan yang paling sering dilewati, dan paling mahal kalau salah. Sebelum
+menghitung apa pun, kamu harus bisa menyelesaikan kalimat ini:
+
+> Satu baris di `tips` adalah satu \_\_\_\_\_\_\_\_.
+
+Jawaban yang benar: **satu tagihan untuk satu meja**. Bukan satu pelanggan,
+bukan satu hari, bukan satu menu.
+
+```{r}
+#| label: grain-satu-baris
+
+tibble(
+  jumlah_baris   = nrow(tips),
+  total_orang    = sum(tips$size),
+  orang_per_baris = round(sum(tips$size) / nrow(tips), 2)
+)
+```
+
+Kalau satu baris = satu pelanggan, `sum(size)` harusnya sama dengan 244. Kenyataannya
+**627 orang** duduk di 244 meja. Rasio 2,57 itu bukan angka tambahan — itu bukti
+bahwa barisnya meja, bukan orang.
+
+Konsekuensinya langsung terasa di angka yang tadi dikirim ke Finance:
+
+```{r}
+#| label: per-meja-vs-per-orang
+
+tibble(
+  satuan        = c("per meja (baris)", "per orang"),
+  rata_rata_tip = c(mean(tips$tip), sum(tips$tip) / sum(tips$size))
+) |>
+  mutate(rata_rata_tip = round(rata_rata_tip, 2))
+```
+
+Dua-duanya benar. Yang salah adalah menyebut salah satunya sebagai "rata-rata tip
+per pelanggan". **Pertanyaan "tipikalnya berapa?" tidak punya jawaban tunggal
+sampai kamu tahu satu baris mewakili apa.**
+
+Satu catatan yang akan jadi penting di Part 1:
+
+```{r}
+#| label: cek-duplikat-singkat
+
+c(baris = nrow(tips), baris_unik = nrow(distinct(tips)))
+```
+
+244 baris, tapi 243 yang unik. Ada satu tagihan yang tercatat dua kali. Bukan
+bencana untuk rata-rata, tapi itu artinya "244 transaksi" sudah salah sejak
+kalimat pertama. Bab 01.1 membedahnya; di sini cukup kamu tahu bahwa jumlah baris
+selalu perlu diperiksa, bukan diasumsikan.
+
+### 3.2 Tiga tipe yang akan kamu temui
+
+R memberi tahu tipe kolom dalam kurung sudut: `<dbl>`, `<chr>`, `<int>`. Tiga ini
+menutupi hampir semua data tabular yang akan kamu temui.
+
+| Tipe | Nama | Isinya | Contoh di `tips` | Boleh dirata-rata? |
+|---|---|---|---|---|
+| `<dbl>` | double / numerik | angka desimal | `total_bill`, `tip` | ya |
+| `<int>` | integer | bilangan bulat | (tidak ada di sini) | ya, dengan hati-hati |
+| `<chr>` | character | teks | `sex`, `smoker`, `day`, `time` | **tidak** |
+| `<lgl>` | logical | `TRUE`/`FALSE` | (tidak ada di sini) | ya, jadi proporsi |
+| `<fct>` | factor | teks berurutan | (belum, lihat 3.5) | tidak |
+| `<date>` | date | tanggal | (tidak ada di sini) | tidak, tapi bisa diurutkan |
+
+Kolom `size` menarik: isinya bilangan bulat 1–6, tapi readr membacanya sebagai
+`<dbl>`. Itu bukan kesalahan — R tidak tahu bahwa 2,57 orang mustahil. Yang tahu
+itu kamu.
+
+```{r}
+#| label: tipe-kolom
+
+tibble(
+  kolom       = names(tips),
+  tipe        = sapply(tips, \(k) class(k)[1]),
+  nilai_unik  = sapply(tips, n_distinct),
+  contoh      = sapply(tips, \(k) paste(head(unique(k), 3), collapse = " / "))
+)
+```
+
+Perhatikan kolom `nilai_unik`. `total_bill` punya 229 nilai berbeda dari 244
+baris — hampir setiap tagihan unik. `sex` hanya 2. `size` hanya 6.
+
+Angka itu memberi tahu jenis kolomnya tanpa perlu melihat isinya: **banyak nilai
+unik = kemungkinan besar numerik kontinu; sedikit nilai unik = kemungkinan besar
+kategori.** Kalau `total_bill` cuma punya 3 nilai unik, kamu harus curiga
+kolomnya salah baca.
+
+Tabel yang sama, dalam bentuk yang bisa kamu klik dan urutkan:
+
+```{r}
+#| label: pratinjau-dt
+#| fig-cap: "Pratinjau tips.csv. Tiga kolom pertama bertipe angka (total_bill, tip, size), empat kolom sisanya teks."
+#| fig-alt: "Tabel interaktif 244 baris tips dengan tujuh kolom: total_bill dan tip berupa angka desimal, sex, smoker, day, time berupa teks, dan size berupa bilangan bulat 1 sampai 6."
+
+DT::datatable(
+  tips,
+  rownames = FALSE,
+  options = list(pageLength = 6, scrollX = TRUE, dom = "ftip")
+) |>
+  DT::formatRound(columns = c("total_bill", "tip"), digits = 2)
+```
+
+Tabel di atas adalah pratinjau yang sama dengan `head()` di Bagian 4, hanya lebih
+banyak barisnya. Gunanya satu: memastikan kolom yang kamu kira numerik memang
+berisi angka, bukan teks seperti `"$16.99"`.
+
+### 3.3 Tipe menentukan pertanyaan yang boleh
+
+Ini bagian yang membuat tipe kolom bukan detail teknis. Coba ratakan kolom teks:
+
+```{r}
+#| label: mean-karakter
+#| warning: true
+
+mean(tips$sex)
+```
+
+Bukan error. **`NA` dengan warning.** Perhatikan pesannya: `argument is not numeric
+or logical: returning NA`. R tidak protes keras karena `mean()` memang punya
+`NA` sebagai nilai balik yang sah — dan `NA` akan menyebar diam-diam ke seluruh
+perhitungan berikutnya.
+
+Kalau kolom itu masuk ke `summarise()`, kamu dapat tabel yang rapi dengan `NA` di
+satu sel, lalu kamu menganggap datanya kosong. Itu persis pola kegagalan diam
+dari bab 00.2, dengan bentuk yang berbeda.
+
+Sekarang lihat apa yang `summary()` lakukan pada kolom teks:
+
+```{r}
+#| label: summary-karakter
+summary(tips$day)
+```
+
+`Length`, `N.unique`, `N.blank`, `Min.nchar`, `Max.nchar`. **Tidak satu pun
+memberi tahu isi kategorinya.** Kamu tidak tahu harinya apa saja, dan tidak tahu
+mana yang paling banyak. Kamu tahu panjang teksnya 3–4 karakter. Itu informasi
+tentang ejaan, bukan tentang restoran.
+
+Inilah sebabnya `summary()` yang dikirim AI di Bagian 2 terasa lengkap tapi tidak
+bisa dipakai. Untuk kolom teks, yang kamu butuhkan adalah **hitungan per
+kategori**, bukan ringkasan statistik:
+
+```{r}
+#| label: hitung-kategori
+count(tips, day)
+```
+
+Empat hari, dan langsung terlihat bahwa Jumat hanya 19 transaksi sementara Sabtu
+87. Informasi itu tidak ada di `summary()` mana pun.
+
+Sekarang kasus yang lebih halus: `size` bertipe `<dbl>`, jadi boleh dirata-rata.
+Tapi pantaskah?
+
+```{r}
+#| label: size-diskret
+
+modus_size <- as.numeric(names(sort(table(tips$size), decreasing = TRUE))[1])
+
+tibble(
+  statistik = c("mean", "median", "modus"),
+  nilai     = c(round(mean(tips$size), 2), median(tips$size), modus_size)
+)
+```
+
+Mean 2,57. Median 2. Modus 2. Dari 244 meja, **156 di antaranya (64%) berisi tepat
+2 orang**. "Rombongan rata-rata 2,57 orang" adalah angka yang benar secara
+aritmetika dan tidak berguna secara operasional — tidak ada meja berisi 2,57
+orang, dan kamu tidak bisa menyiapkan meja untuk 0,57 orang.
+
+Aturannya: **tipe kolom memberi tahu apa yang bisa dihitung; pertanyaan bisnis
+memberi tahu apa yang pantas dihitung.** Untuk `size`, jawaban yang benar adalah
+tabel frekuensi, bukan mean.
+
+### 3.4 Tiga cara mengambil satu kolom
+
+Sampai sini kita selalu menulis `tips$tip`. Itu bukan satu-satunya cara, dan tiga
+cara yang ada **mengembalikan tiga hal berbeda**.
+
+```{r}
+#| label: tiga-cara-kolom
+
+tibble(
+  cara      = c("tips$tip", "tips[[\"tip\"]]", "tips[\"tip\"]"),
+  kelas     = c(class(tips$tip)[1],
+                class(tips[["tip"]])[1],
+                class(tips["tip"])[1]),
+  panjang   = c(length(tips$tip),
+                length(tips[["tip"]]),
+                length(tips["tip"]))
+)
+```
+
+- `tips$tip` dan `tips[["tip"]]` → **vektor angka**, panjang 244. Ini yang kamu
+  mau untuk `mean()`, `median()`, `sum()`.
+- `tips["tip"]` → **data frame satu kolom**. Tetap tabel, bukan angka.
+
+Bedanya terlihat saat kamu salah pakai:
+
+```{r}
+#| label: kurung-salah
+#| warning: true
+
+mean(tips["total_bill"])
+```
+
+`NA`. Semua orang pernah kena ini, dan penyebabnya tidak kelihatan sama sekali:
+kamu menulis nama kolom dengan benar, datanya ada, tapi kamu mengambil **tabelnya**
+bukan **isinya**.
+
+::: {.callout-warning}
+## Data frame itu daftar kolom, bukan daftar baris
+
+Ini yang membuat orang bingung berhari-hari. `tips` secara internal adalah
+**list yang setiap elemennya satu kolom**. Jadi:
+
+| Kamu tulis | Yang kamu dapat | Kenapa |
+|---|---|---|
+| `length(tips)` | **7** | jumlah kolom, bukan jumlah baris |
+| `length(tips$tip)` | 244 | panjang satu kolom |
+| `tips[-1]` | 7 kolom → **6 kolom** | tanda `-1` membuang **kolom** |
+| `tips[-1, ]` | 244 baris → **243 baris** | ada koma → buang **baris** |
+
+```{r}
+#| label: length-adalah-kolom
+
+c(length_dataframe = length(tips),
+  jumlah_baris    = nrow(tips),
+  kolom_tanpa_pertama = ncol(tips[-1]),
+  baris_tanpa_pertama = nrow(tips[-1, ]))
+```
+
+`length(tips)` = 7 adalah salah satu jebakan paling awet di R. Kalau kamu butuh
+jumlah baris, **selalu `nrow()`**. `length()` pada data frame menjawab pertanyaan
+yang berbeda.
+:::
+
+Satu jebakan lagi, dan ini yang paling berbahaya karena **tidak selalu memberi
+peringatan**:
+
+```{r}
+#| label: partial-match
+#| warning: true
+
+tips$tot
+```
+
+`NULL` dengan warning: kolom `tot` tidak ada. Tibble menolak menebak. Tapi kalau
+objeknya `data.frame` biasa, R akan **menebak** dan mengambil kolom pertama yang
+namanya diawali `tot` — yaitu `total_bill`:
+
+```{r}
+#| label: partial-match-lama
+#| warning: true
+
+head(as.data.frame(tips)$tot, 3)
+```
+
+Tiga angka tagihan asli. Tidak ada `NULL`, tidak ada error, tidak ada peringatan.
+Kalau kode itu ada di dalam `summarise()`, kamu akan melaporkan rata-rata
+`total_bill` sambil mengira itu `total_tip`. Karena kamu memakai tibble di seri
+ini, kesalahan itu tertangkap. Itu salah satu alasan kita memakai tidyverse.
+
+### 3.5 Urutan yang hilang: `character` vs `factor`
+
+Satu hal lagi yang tidak terlihat sampai kamu membuat grafik. Coba urutkan hari:
+
+```{r}
+#| label: urutan-hari
+
+sort(unique(tips$day))
+```
+
+`Fri, Sat, Sun, Thur` — **urut abjad**, bukan urut hari. Itu yang terjadi kalau
+hari disimpan sebagai `<chr>`: R melihat teks, dan teks diurutkan seperti di kamus.
+
+```{r}
+#| label: urutan-factor
+
+hari <- factor(tips$day, levels = c("Thur", "Fri", "Sat", "Sun"))
+levels(hari)
+```
+
+`factor` adalah tipe kelima: teks **dengan urutan yang kamu tentukan sendiri**.
+Kamu mendeklarasikan `levels`, dan R mengingatnya.
+
+Kapan kamu butuh ini? Tiga situasi, dan semuanya muncul di seri ini:
+
+| Situasi | `<chr>` cukup? | Butuh `<fct>`? |
+|---|---|---|
+| `count(tips, day)` | ya, hasilnya sama | tidak |
+| `filter(tips, day == "Sat")` | ya | tidak |
+| Grafik dengan sumbu berurutan hari | **tidak** — muncul urut abjad | ya |
+| Model regresi dengan baseline tertentu | **tidak** — baseline = urut abjad | ya |
+
+Untuk Part 0, aturannya sederhana: **kategori tanpa urutan alami (`sex`,
+`smoker`, `time`) biarkan `<chr>`. Kategori yang punya urutan (`day`, dan nanti
+tingkat pendidikan, bulan, ukuran S/M/L) jadikan `<fct>` saat kamu akan
+menampilkan atau memodelkannya.**
+
+---
+
+## Bagian 4 — Manual R Execution
+
+::: {.stage-label}
+TAHAP 2 · INGEST
+:::
+
+Lima panggilan, urutan tetap. Ini urutan yang akan kamu pakai di setiap dataset
+baru sepanjang karier.
+
+### 4.1 `glimpse()` — jawaban untuk "data ini apa"
+
+```{r}
+#| label: manual-glimpse
+glimpse(tips)
+```
+
+Satu panggilan, lima informasi: jumlah baris, jumlah kolom, nama kolom, **tipe tiap
+kolom**, dan contoh nilainya. Kalau kamu hanya punya 10 detik untuk memahami
+dataset baru, ini yang kamu jalankan.
+
+### 4.2 `str()` — versi yang lebih jujur
+
+```{r}
+#| label: manual-str
+str(tips, give.attr = FALSE)
+```
+
+`str()` memberi hal yang `glimpse()` sembunyikan: **objeknya sebenarnya apa**.
+Baris pertama, `spc_tbl_ [244 × 7]`, plus daftar kelasnya di belakang:
+`spec_tbl_df`, `tbl_df`, `tbl`, `data.frame`.
+
+Empat nama untuk satu objek. Kamu tidak perlu menghafalnya — tapi kamu perlu tahu
+`data.frame` ada di daftar itu, karena semua fungsi R dasar (`nrow()`, `$`,
+`[`, `summary()`) bekerja lewat situ. Tibble adalah `data.frame` dengan aturan
+yang lebih ketat, bukan tipe yang sama sekali berbeda.
+
+### 4.3 `head()` — untuk mata, bukan untuk pemeriksaan
+
+```{r}
+#| label: manual-head
+head(tips, 3)
+```
+
+Berguna untuk melihat bentuknya. **Tidak berguna untuk memeriksa.** Tiga baris
+pertama semuanya `Sun`/`Dinner`, jadi kalau kamu hanya melihat ini kamu akan
+mengira seluruh dataset adalah makan malam hari Minggu. Ingat aturan dari bab
+00.2: `head()` memberi tahu awal data, bukan seluruh data.
+
+### 4.4 `$` — cara mengambil satu kolom
+
+```{r}
+#| label: manual-dollar
+
+tibble(
+  cara   = c("tips$total_bill", "tips$tip", "tips[[\"tip\"]]"),
+  hasil  = round(c(mean(tips$total_bill), mean(tips$tip), mean(tips[["tip"]])), 2)
+)
+```
+
+Ketiganya menghasilkan angka yang sama — `tips$tip` dan `tips[["tip"]]` memang
+setara. Pakai `$` kalau namanya kamu tulis sendiri
+dan sudah tahu persis; pakai `[[ ]]` kalau namanya datang dari variabel:
+
+```{r}
+#| label: manual-double-bracket
+
+kolom_penting <- c("total_bill", "tip", "size")
+
+sapply(kolom_penting, \(k) round(mean(tips[[k]]), 2))
+```
+
+`tips[[k]]` mengevaluasi `k` dulu, baru mengambil kolomnya. `tips$k` akan mencari
+kolom yang **benar-benar bernama `k`** — dan gagal.
+
+### 4.5 `filter()` — pertanyaan pertama ke tabel
+
+Sekarang kamu bisa bertanya, bukan hanya melihat. Pertanyaan Finance tadi:
+"$3 itu per orang kan?" Jawaban lengkapnya butuh satu langkah lagi — memisahkan
+per meja dan per orang, dan memeriksa apakah hubungannya konsisten.
+
+```{r}
+#| label: manual-filter
+
+tips |>
+  group_by(day) |>
+  summarise(
+    meja       = n(),
+    orang      = sum(size),
+    tip_per_meja   = round(mean(tip), 2),
+    tip_per_orang  = round(sum(tip) / sum(size), 2)
+  )
+```
+
+Kolom `meja` dan `orang` berbeda di setiap baris, dan `tip_per_orang` selalu lebih
+kecil dari `tip_per_meja`. Itu bukan kebetulan: rata-rata meja berisi lebih dari
+satu orang. Perbedaan tip per meja vs per orang bukan artefak hari Minggu — ia
+sistematis, dan akan muncul di setiap potongan data.
+
+::: {.callout-tip}
+## Urutan yang perlu kamu hafal
+
+```r
+glimpse(df)   # berapa baris, kolom apa, tipe apa
+str(df)       # objeknya sebenarnya apa
+head(df)      # bentuknya seperti apa
+df$kolom      # ambil satu kolom sebagai angka/teks
+filter(df, …) # ajukan pertanyaan
+```
+
+Lima langkah. Yang tidak perlu dihafal: nama kelas `spec_tbl_df`, apa itu S3, dan
+kenapa tibble lebih ketat dari `data.frame`. Yang pertama mengubah keputusanmu;
+yang kedua hanya membuatmu terdengar pintar di rapat.
+:::
+
+---
+
+## Bagian 5 — The Business Memo
+
+::: {.stage-label}
+TAHAP 7 · COMMUNICATE
+:::
+
+Yang diminta Finance adalah **satu paragraf**. Bukan output `glimpse()`, bukan
+tabel 7 baris, bukan `summary()`. Tiga kalimat yang menjawab: barisnya apa,
+tipikalnya berapa, dan apa batasnya.
+
+```{=html}
+<div class="memo">
+<span class="memo-label">Email balasan · ke Finance · 3 kalimat</span>
+
+<p><b>Angka.</b> <code>tips.csv</code> berisi 244 tagihan dari 244 meja (7 kolom), mencakup
+627 orang, dengan tip rata-rata $3.00 per meja dan $1.17 per orang — dua angka
+berbeda untuk pertanyaan yang terdengar sama.</p>
+
+<p><b>Konteks.</b> Satu baris adalah satu tagihan untuk satu meja, bukan satu
+pelanggan, jadi semua rata-rata harus disebut satuannya. Rata-rata tagihan $19.79
+dengan median $17.80, dan ukuran rombongan paling sering 2 orang (64% meja).</p>
+
+<p><b>Keputusan.</b> Untuk laporan bulanan, pakai $1.17 per orang kalau yang
+dibandingkan pengeluaran per tamu, dan $3.00 per meja kalau yang dibandingkan
+nilai per transaksi. Jangan campur keduanya dalam satu tabel.</p>
+</div>
+```
+
+```{=html}
+<div class="akd">
+<span class="akd-title">Angka → Konteks → Keputusan</span>
+<p><b>Angka.</b> 244 tagihan, 627 orang, tip $3.00/meja atau $1.17/orang.</p>
+<p><b>Konteks.</b> Satu baris = satu meja; 64% meja berisi 2 orang.</p>
+<p><b>Keputusan.</b> Sebut satuannya, pilih sesuai pembandingnya.</p>
+</div>
+```
+
+Perhatikan yang **tidak** ada di memo itu: `N.unique`, `Max.nchar`, nama kelas
+`spec_tbl_df`, dan tujuh baris `summary()`. Semuanya benar, tidak satu pun
+membantu Finance memutuskan.
+
+::: {.callout-warning}
+## Yang tidak boleh kamu lakukan
+
+Menempelkan output `summary()` ke email dan menulis "ini deskripsi datanya".
+Itu bukan deskripsi — itu keluaran fungsi. Penerima tidak bisa membedakan kolom
+teks dari kolom angka, tidak tahu satu baris mewakili apa, dan akan menyimpulkan
+sendiri. Kesimpulan pertama yang akan dia ambil: "$3 per orang".
+
+Deskripsi dataset yang berguna selalu punya tiga hal: **grain** (satu baris =
+satu apa), **satuan** (per apa angkanya), dan **batas** (apa yang tidak boleh
+disimpulkan).
+:::
+
+---
+
+## Latihan
+
+### Soal 1 — Mana yang tidak bisa dirata-rata
+
+Tanpa menjalankan kode, tentukan kolom mana di `tips` yang `mean()`-nya
+menghasilkan angka, dan mana yang `NA`. Lalu jelaskan kenapa `size` masuk
+kelompok pertama tapi tetap tidak pantas dirata-ratakan.
+
+::: {.callout-tip collapse="true"}
+## Hint
+
+Lihat tipe kolomnya di `glimpse()`. Lalu pikirkan: apakah "rata-rata jenis
+kelamin" punya arti?
+:::
+
+::: {.callout-note collapse="true"}
+## Solusi
+
+```{r}
+#| label: solusi-1
+#| code-fold: false
+#| warning: false
+
+tibble(
+  kolom     = names(tips),
+  rata_rata = round(sapply(tips, \(k) suppressWarnings(mean(k))), 2)
+)
+```
+
+Tiga kolom menghasilkan angka: `total_bill` (19.79), `tip` (3.00), `size` (2.57).
+Empat kolom teks menghasilkan `NA`.
+
+`size` lolos karena tipenya `<dbl>` — R hanya melihat "ini angka". Tapi isinya
+adalah **hitungan orang per meja**, nilai diskret 1–6, dengan 64% di nilai 2.
+Mean 2,57 tidak mewakili satu meja pun. Yang benar untuk `size` adalah
+`count(tips, size)` atau median, bukan mean.
+
+Aturan umumnya: **tipe kolom menentukan apa yang bisa dihitung; isi kolom
+menentukan apa yang pantas dilaporkan.**
+:::
+
+### Soal 2 — `length(tips)` adalah 7
+
+Jelaskan kenapa `length(tips)` mengembalikan 7, bukan 244. Lalu tulis tiga cara
+berbeda untuk mendapatkan angka 244.
+
+::: {.callout-tip collapse="true"}
+## Hint
+
+Data frame secara internal adalah list. Elemen list itu apa?
+:::
+
+::: {.callout-note collapse="true"}
+## Solusi
+
+```{r}
+#| label: solusi-2
+#| code-fold: false
+
+c(panjang_list      = length(tips),
+  nrow              = nrow(tips),
+  dari_dimensi      = dim(tips)[1],
+  dari_satu_kolom   = length(tips$tip))
+```
+
+`tips` adalah list dengan 7 elemen, dan setiap elemen adalah satu kolom. Jadi
+`length()` — yang selalu bertanya "berapa elemen?" — menjawab 7.
+
+Ini bukan keanehan R. Ini menjelaskan banyak hal lain sekaligus: kenapa
+`tips[-1]` membuang kolom, kenapa `tips[[1]]` memberi vektor sementara `tips[1]`
+memberi tabel, dan kenapa `for (k in tips)` mengulang **kolom**, bukan baris.
+
+Untuk jumlah baris, `nrow()` adalah satu-satunya jawaban yang benar.
+:::
+
+### Soal 3 — Kenapa `NA`
+
+Rekanmu menulis ini dan melaporkan "rata-rata tip-nya kosong":
+
+```r
+mean(tips["tip"])
+```
+
+Tulis dua kalimat: apa yang sebenarnya terjadi, dan apa yang harus dia tulis.
+
+::: {.callout-tip collapse="true"}
+## Hint
+
+Bandingkan `class(tips["tip"])` dengan `class(tips[["tip"]])`.
+:::
+
+::: {.callout-note collapse="true"}
+## Solusi
+
+`tips["tip"]` mengembalikan **data frame satu kolom**, bukan vektor angka, jadi
+`mean()` menerima tabel dan mengembalikan `NA` dengan warning
+`argument is not numeric or logical`. Datanya tidak kosong sama sekali — 244 nilai
+ada di dalamnya.
+
+Yang benar: `mean(tips$tip)` atau `mean(tips[["tip"]])`, keduanya menghasilkan
+`2.998`. Aturan praktisnya: **satu kurung siku = tabel, dua kurung siku = isi.**
+Kalau kamu butuh angka, kamu butuh `$` atau `[[ ]]`.
+:::
+
+### Soal 4 — Baris atau kolom
+
+Apa yang dihasilkan masing-masing baris ini, dan kenapa berbeda?
+
+```r
+ncol(tips[-1])
+nrow(tips[-1, ])
+nrow(tips[-1])
+```
+
+::: {.callout-tip collapse="true"}
+## Hint
+
+Satu indeks di dalam `[ ]` memilih **kolom**. Dua indeks, dipisah koma, memilih
+**baris** lalu **kolom**.
+:::
+
+::: {.callout-note collapse="true"}
+## Solusi
+
+| Kode | Hasil | Alasan |
+|---|---|---|
+| `ncol(tips[-1])` | 6 | satu indeks = kolom; buang kolom pertama |
+| `nrow(tips[-1, ])` | 243 | ada koma = baris; buang baris pertama |
+| `nrow(tips[-1])` | 244 | `nrow()` **tidak berubah** karena kolom dibuang, hanya kolomnya jadi 6 |
+
+Baris ketiga adalah jebakan sebenarnya: kodenya jalan, hasilnya 244, dan kamu
+mengira sudah membuang satu baris. Yang terjadi: satu kolom hilang dan jumlah
+baris tidak berubah. Tidak ada error, tidak ada warning.
+
+Biasakan menulis koma: `tips[i, ]` untuk baris, `tips[, j]` untuk kolom.
+Tanpa koma, kamu sedang memilih kolom — selalu.
+:::
+
+### Soal 5 — Soal penilaian
+
+Seorang rekan mengirim draf deskripsi dataset ini ke stakeholder:
+
+> "Dataset berisi 244 observasi dengan 7 variabel. Rata-rata tip \$3.00 dan
+> rata-rata total tagihan \$19.79. Kolom `sex` memiliki 2 nilai unik dan kolom
+> `day` memiliki 4 nilai unik. Ukuran rombongan rata-rata 2.57 orang."
+
+Tulis **tiga kalimat** koreksi. Fokus pada apa yang membuat deskripsi itu tidak
+bisa dipakai, bukan pada salah hitung.
+
+::: {.callout-tip collapse="true"}
+## Hint
+
+Ketiga kesalahannya bukan angka yang salah. Semuanya soal **satuan** dan **apa
+yang tidak dijelaskan**.
+:::
+
+::: {.callout-note collapse="true"}
+## Solusi
+
+1. **"244 observasi" tidak menjelaskan apa pun** — satu baris adalah satu
+   **tagihan untuk satu meja**, bukan satu pelanggan. Tanpa itu, pembaca akan
+   mengira 244 adalah jumlah tamu, padahal totalnya 627 orang.
+2. **"\$3.00 rata-rata tip" tanpa satuan adalah angka yang salah separuh waktu.**
+   Per meja \$3.00, per orang \$1.17. Karena 64% meja berisi 2 orang, hampir semua
+   pembaca akan mengasumsikan yang kedua dan mendapat angka 2,6 kali terlalu
+   tinggi.
+3. **"2 nilai unik", "4 nilai unik", dan "rata-rata 2.57 orang" adalah keluaran
+   fungsi, bukan deskripsi.** Pembaca butuh tahu kategorinya apa (`Female`/`Male`;
+   `Thur`/`Fri`/`Sat`/`Sun`) dan bahwa rombongan paling umum berisi 2 orang —
+   bukan bahwa rata-ratanya 2,57, angka yang tidak mungkin ada di data.
+
+Versi balasan yang cukup:
+
+> "Grain-nya belum disebut: satu baris = satu tagihan untuk satu meja, bukan satu
+> tamu — totalnya 627 orang di 244 meja. Rata-rata tip harus disebut satuannya:
+> \$3.00 per meja, \$1.17 per orang, dan yang kedua yang biasanya dimaksud orang.
+> Bagian 'nilai unik' dan 'rata-rata 2.57 orang' sebaiknya diganti isi kategorinya
+> dan tabel frekuensi — 64% meja berisi 2 orang."
+:::
+
+---
+
+## Ringkasan
+
+| Yang kamu lakukan | Fungsi | Jebakan |
+|---|---|---|
+| Lihat bentuk dan tipe | `glimpse(df)` | tidak memberi tahu grain |
+| Lihat objeknya sebenarnya | `str(df)` | terlalu teknis untuk dibaca tiap hari |
+| Intip beberapa baris | `head(df)` | hanya awal data, bukan seluruhnya |
+| Ambil satu kolom | `df$kolom` | nama salah ketik → `NULL` (tibble) atau kolom lain (base) |
+| Ambil satu kolom dari variabel | `df[[nama]]` | `df[nama]` mengembalikan tabel, bukan isi |
+| Hitung baris | `nrow(df)` | `length(df)` = jumlah **kolom** |
+| Pilih baris | `df[i, ]` | tanpa koma, kamu memilih kolom |
+| Urutkan kategori | `factor(x, levels = …)` | `<chr>` selalu urut abjad |
+
+Yang perlu kamu bawa dari bab ini: **data frame bukan spreadsheet.** Di Excel,
+setiap sel bebas berisi apa saja. Di R, setiap **kolom** punya satu tipe untuk
+seluruh isinya — dan tipe itulah yang menentukan pertanyaan mana yang bisa
+dijawab, dan mana yang menghasilkan `NA` tanpa protes.
+
+::: {.callout-note}
+## Selanjutnya
+
+Bab 00.4 memberi kamu enam kata kerja untuk **mengubah** tabel ini: `filter`,
+`select`, `mutate`, `arrange`, `group_by`, `summarise`. Enam fungsi itu menutupi
+hampir semua manipulasi data yang akan kamu lakukan di seri ini — dan semuanya
+bekerja persis karena kamu sudah tahu apa itu baris, kolom, dan tipe.
+
+[Lihat cheatsheet validasi](../cheatsheets/01-cheatsheet-validation.qmd) ·
+[Kembali ke roadmap](../../index.qmd#part-0)
+:::
