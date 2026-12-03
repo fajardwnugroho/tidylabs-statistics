@@ -24,7 +24,11 @@ sidebar sebagai placeholder (tidak ada link mati).
 | `R/99-generate-messy.R` | Generator deterministik `data/tips_messy.csv` |
 | `data/tips.csv` | Restaurant Tipping Data (244 baris) |
 | `data/README.md` | Sumber, deskripsi kolom, lisensi |
-| `assets/style.scss` | Komponen visual: hero, stage-label, prompt-box, ai-raw, verdict, memo |
+| `assets/style.scss` | Token + komponen visual: metrik, prompt, ai-raw, verdict, memo, akd |
+| `assets/fonts.html` | Pemuat font (Source Serif 4, Source Sans 3, JetBrains Mono) |
+| `_filters/komponen.lua` | Filter Pandoc: menambahkan label ke div komponen |
+| `_shortcodes/metrik.lua` | Shortcode `{{< metrik >}}` untuk kartu metrik |
+| `_extensions/r-wasm/live/` | Extension `quarto-live` v0.2.0 (vendored, bukan dari main) |
 
 Folder `sessions/` dikelompokkan per Part (`part-0/`, `part-1/`, ...) supaya
 dengan ~45 bab nanti tetap terbaca. Link dibuat rekursif lewat
@@ -56,6 +60,11 @@ dilatih jelas.
 ```r
 install.packages(c("tidyverse", "plotly", "DT", "scales"))
 ```
+
+Sandbox `{webr}` tidak butuh R di mesin pembaca — R-nya diunduh browser dari
+CDN saat *Run Code* pertama. Yang dibutuhkan hanya koneksi internet, dan
+sabarnya: paket-paket dplyr/readr/ggplot2 baru selesai dimuat setelah 60–150
+detik. Setelah itu hasilnya muncul dalam beberapa detik.
 
 ## Render
 
@@ -205,6 +214,56 @@ Struktur ini sengaja disiapkan supaya bab baru tidak butuh refactor:
 
 Tidak ada yang perlu diubah di format, tema, atau struktur folder.
 
+### Menambah sandbox R yang bisa dijalankan pembaca
+
+Tiap bab punya satu sel `{webr}` di bagian **Coba sendiri**, tepat sebelum
+Bagian 5. Sel ini dijalankan di browser pembaca lewat WebAssembly — tidak ada
+server R, dan angka yang keluar harus sama dengan output statis di atasnya.
+
+Tiga hal yang wajib, ketiganya mudah terlupa:
+
+1. **Front matter** memakai `format: live-html`, bukan blok `format: html:`
+   per-bab. Blok `format.html` lokal akan menimpa format proyek dan mematikan
+   sandbox.
+2. **Satu baris di bawah front matter:**
+
+   ```markdown
+   {{< include ../../_extensions/r-wasm/live/_knitr.qmd >}}
+   ```
+
+3. **Sel `{webr}` dengan `autorun: false`** supaya pembaca yang menekan
+   *Run Code*:
+
+   ````markdown
+   ```{webr}
+   #| autorun: false
+   #| label: sandbox-01-2
+   library(dplyr)
+   library(readr)
+   ```
+   ````
+
+Paket yang dimuat diatur di `_quarto.yml` → `format.live-html.webr.packages`.
+Jangan ganti ke `tidyverse`: meta-paket itu menarik ~90 paket ke browser dan
+membuat *Run Code* pertama menunggu menit-menitan.
+
+Data tersedia di sandbox karena **dua** entri terpisah: `resources: [data]` di
+level proyek (menyalin ke `_site/`) dan `format.live-html.webr.resources`
+(mengunggah ke VFS browser). Tanpa yang kedua, `read_csv("data/tips.csv")`
+gagal 404 di browser walau file ada di `_site/`.
+
+Kalau sel memakai `cat(..., "\n")`, **tulis sebagai escape** `\n` di dalam
+string. Contoh di bawah salah karena newline-nya jadi literal:
+
+```markdown
+cat("baris:", n, "        <- JANGAN
+")
+```
+
+Newline literal memotong argumen dan `cat()` hanya mencetak sampai baris
+pertama. Penyebabnya tidak terlihat di HTML hasil render — yang terlihat hanya
+output pendek.
+
 ### Definition of done sebuah bab
 
 - [ ] `quarto render` bersih, tanpa warning
@@ -213,6 +272,7 @@ Tidak ada yang perlu diubah di format, tema, atau struktur folder.
 - [ ] Widget plotly hidup, dengan `fig-alt` + fallback teks
 - [ ] Semua chunk `code-fold: true` dan tertutup default
 - [ ] Angka di prosa cocok dengan output render terakhir
+- [ ] Sandbox `{webr}` menghasilkan angka yang sama dengan output statis
 - [ ] Latihan punya hint **dan** solusi, keduanya collapsible
 - [ ] Memo memakai format Angka → Konteks → Keputusan
 - [ ] Link internal tidak 404

@@ -4,20 +4,23 @@ subtitle: "PART 0 · R for Vibes Analytics · Tooling · 45 menit"
 sidebar: seri
 toc: true
 toc-depth: 3
-format:
-  html:
-    code-fold: true
+format: live-html
 ---
 
-```{=html}
-<div class="metrik-grid">
-  <div class="metrik"><span class="label">Bab</span><span class="nilai">00.1</span></div>
-  <div class="metrik"><span class="label">Tahap</span><span class="nilai">Tooling</span></div>
-  <div class="metrik"><span class="label">Estimasi</span><span class="nilai">45 menit</span></div>
-  <div class="metrik"><span class="label">Dataset</span><span class="nilai">tips.csv (244)</span></div>
-  <div class="metrik"><span class="label">Prasyarat</span><span class="nilai">Tidak ada</span></div>
-</div>
-```
+{{< include ../../_extensions/r-wasm/live/_knitr.qmd >}}
+
+
+::: {.metrik-grid}
+{{< metrik label="Bab" nilai="00.1" >}}
+
+{{< metrik label="Tahap" nilai="Tooling" >}}
+
+{{< metrik label="Estimasi" nilai="45 menit" >}}
+
+{{< metrik label="Dataset" nilai="tips.csv (244)" >}}
+
+{{< metrik label="Prasyarat" nilai="Tidak ada" >}}
+:::
 
 Bab ini bukan tentang menulis kode. Ini tentang satu keterampilan yang jarang
 diajarkan karena dianggap terlalu sepele: **membaca lima baris R dan tahu ada
@@ -46,13 +49,13 @@ TAHAP 1 · FRAME
 Kamu menerima pesan ini dari kolegamu. Bukan dari bos — dari kolega yang
 punya akses ke ChatGPT.
 
-```{=html}
-<div class="prompt-box" style="border-left-color:#1F6F8B; background:#f4f9fb;">
-<span class="prompt-label" style="color:#1F6F8B;">Slack · kolega analyst</span>
-"Besok aku cuti. Ini kodenya, udah jalan kok.<br>
+::: {.prompt-box .prompt-human label="Slack · kolega analyst"}
+
+"Besok aku cuti. Ini kodenya, udah jalan kok.
+
 Kalau bos nanya angka transaksi, tinggal bilang hasilnya di email lampiran ya."
-</div>
-```
+
+:::
 
 Di lampiran ada file `.R` berisi dua puluh baris. Outputnya sudah ditempel ke
 draft email. Semuanya tampak rapi: tabel, angka dengan dua desimal, footer
@@ -91,19 +94,17 @@ TAHAP 2 · PROMPT AI
 
 Kolegamu mengirim prompt ini ke ChatGPT, karena dia buru-buru:
 
-```{=html}
-<div class="prompt-box">
-<span class="prompt-label">Prompt · dikirim ke ChatGPT</span>
+::: {.prompt-box label="Prompt · dikirim ke ChatGPT"}
+
 Tolong hitungkan statistik deskriptif dan persentase tip untuk restoran.
 Filenya tips.csv. Kayaknya saya perlu rata-rata per hari juga.
-</div>
-```
+
+:::
 
 Jawaban AI datang dalam tiga detik, dengan kode R dan output contoh:
 
-```{=html}
-<div class="ai-raw">
-<span class="ai-raw-label">Output AI · diterima dalam 3 detik</span>
+::: {.ai-raw label="Output AI · diterima dalam 3 detik"}
+```
 library(tidyverse)
 
 tips <- read_csv("data/tips.csv")
@@ -120,8 +121,8 @@ per_hari <- tips |> group_by(day) |> summarise(
 rata_keseluruhan <- mean(per_hari$rata_bill)
 
 tips |> filter(total_bill < 40) |> nrow()
-</div>
 ```
+:::
 
 Kodenya **jalan**. Tidak ada error. Tidak ada warning. Hasilnya keluar.
 
@@ -130,13 +131,13 @@ salah, masing-masing dengan cara yang berbeda. Inilah bagian yang membingungkan:
 AI tidak membuat kesalahan sintaks. Setiap baris adalah R yang valid. Yang salah
 adalah **apa yang dihitungnya**, dan itu bukan hal yang bisa ditangkap parser R.
 
-```{=html}
-<div class="verdict verdict-fail">
+::: {.verdict .verdict-fail}
+
 Kode yang jalan bukan berarti kode yang benar. Error R menandai kode yang tidak
 bisa dieksekusi. Tidak satu pun alat di ekosistem ini menandai kode yang
 menjawab pertanyaan yang salah.
-</div>
-```
+
+:::
 
 ---
 
@@ -463,6 +464,36 @@ pertanyaannya tidak berubah.
 
 ---
 
+## Coba sendiri: dua definisi, dua angka
+
+Jalankan sel di bawah. Ia menghitung persentase tip dengan dua cara yang
+sama-sama "benar" — dan menghasilkan angka berbeda, persis seperti kode
+kolegamu. Ubah `data/tips.csv` menjadi `data/tips_messy.csv` untuk melihat
+apa yang terjadi kalau file belum diperiksa.
+
+```{webr}
+#| autorun: false
+#| label: sandbox-00-1
+library(dplyr)
+library(readr)
+
+tips <- read_csv("data/tips.csv", show_col_types = FALSE)
+
+tips |>
+  summarise(
+    n          = n(),
+    # definisi 1: rata-rata rasio tip per transaksi
+    tip_ratio  = mean(tip / total_bill) * 100,
+    # definisi 2: total tip dibagi total tagihan
+    tip_total  = sum(tip) / sum(total_bill) * 100
+  )
+```
+
+Dua angka itu bukan bug. Yang salah adalah memakai keduanya tanpa menyebut
+definisinya.
+
+---
+
 ## Bagian 5 — The Business Memo
 
 ::: {.stage-label}
@@ -472,25 +503,23 @@ TAHAP 7 · COMMUNICATE
 Bab ini tidak menghasilkan memo ke stakeholder. Hasilnya adalah **keputusan
 tentang kode**, dan itu kamu komunikasikan ke rekan kerjamu.
 
-```{=html}
-<div class="memo">
-<span class="memo-label">Balasan Slack · ke kolega · 4 baris</span>
+::: {.memo label="Balasan Slack · ke kolega · 4 baris"}
 
-<p><b>Angka.</b> Outputmu jalan, tapi tiga angkanya berubah kalau dihitung
+**Angka.** Outputmu jalan, tapi tiga angkanya berubah kalau dihitung
 ulang: mean $19.17 → $19.79, persen tip 16.1% → 15.2%, dan 10 transaksi hilang
 di baris terakhir. Yang keempat, `distinct()`, membuang 1 baris — itu benar,
-tapi tidak ada catatannya.</p>
+tapi tidak ada catatannya.
 
-<p><b>Konteks.</b> Tidak ada yang error karena kodenya memang valid. Yang salah
+**Konteks.** Tidak ada yang error karena kodenya memang valid. Yang salah
 bukan sintaksnya: `total_bill < 40` membuang 10 transaksi nyata, dan
 `mean(per_hari$rata)` memberi tiap hari bobot 25% padahal Sabtu 4.6× lebih
-banyak dari Jumat.</p>
+banyak dari Jumat.
 
-<p><b>Keputusan.</b> Aku pakai versi $19.79 dan 15.2% untuk email bos. Baris
+**Keputusan.** Aku pakai versi $19.79 dan 15.2% untuk email bos. Baris
 `filter(total_bill < 40)` aku hapus. `distinct()` aku pertahankan tapi aku
-tambahkan catatan "244 baris → 243 unik, 1 duplikat".</p>
-</div>
-```
+tambahkan catatan "244 baris → 243 unik, 1 duplikat".
+
+:::
 
 Perhatikan apa yang **tidak** ada di balasan itu: tidak ada kode pengganti,
 tidak ada penjelasan `group_by()` bekerja bagaimana, tidak ada tawaran untuk
@@ -500,17 +529,18 @@ yang diambil.
 Itu cukup. Kolegamu tidak butuh tutorial. Dia butuh tahu bahwa outputnya belum
 bisa dikirim.
 
-```{=html}
-<div class="akd">
-<span class="akd-title">Angka → Konteks → Keputusan</span>
-<p><b>Angka.</b> Empat angka berbeda: mean $19.17 vs $19.79, tip 16.1% vs 15.2%,
-10 baris hilang, 1 duplikat tak terdokumentasi.</p>
-<p><b>Konteks.</b> Kode valid, logika tidak. Tiga bug diam, satu transformasi
-tidak berjejak.</p>
-<p><b>Keputusan.</b> Pakai angka yang bisa dipertanggungjawabkan, hapus satu
-filter, dokumentasikan satu `distinct()`.</p>
-</div>
-```
+::: {.akd label="Angka → Konteks → Keputusan"}
+
+**Angka.** Empat angka berbeda: mean $19.17 vs $19.79, tip 16.1% vs 15.2%,
+10 baris hilang, 1 duplikat tak terdokumentasi.
+
+**Konteks.** Kode valid, logika tidak. Tiga bug diam, satu transformasi
+tidak berjejak.
+
+**Keputusan.** Pakai angka yang bisa dipertanggungjawabkan, hapus satu
+filter, dokumentasikan satu `distinct()`.
+
+:::
 
 ::: {.callout-warning}
 ## Yang tidak boleh kamu lakukan

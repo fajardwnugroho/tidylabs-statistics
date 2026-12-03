@@ -4,20 +4,23 @@ subtitle: "PART 0 · R for Vibes Analytics · Tooling · 60 menit"
 sidebar: seri
 toc: true
 toc-depth: 3
-format:
-  html:
-    code-fold: true
+format: live-html
 ---
 
-```{=html}
-<div class="metrik-grid">
-  <div class="metrik"><span class="label">Bab</span><span class="nilai">00.2</span></div>
-  <div class="metrik"><span class="label">Tahap</span><span class="nilai">Ingest</span></div>
-  <div class="metrik"><span class="label">Estimasi</span><span class="nilai">60 menit</span></div>
-  <div class="metrik"><span class="label">Dataset</span><span class="nilai">tips.csv (244)</span></div>
-  <div class="metrik"><span class="label">Prasyarat</span><span class="nilai">00.1</span></div>
-</div>
-```
+{{< include ../../_extensions/r-wasm/live/_knitr.qmd >}}
+
+
+::: {.metrik-grid}
+{{< metrik label="Bab" nilai="00.2" >}}
+
+{{< metrik label="Tahap" nilai="Ingest" >}}
+
+{{< metrik label="Estimasi" nilai="60 menit" >}}
+
+{{< metrik label="Dataset" nilai="tips.csv (244)" >}}
+
+{{< metrik label="Prasyarat" nilai="00.1" >}}
+:::
 
 Di bab sebelumnya kamu menolak kode tanpa bisa menulisnya. Sekarang kita naikkan
 satu tingkat: **kamu harus bisa menjelaskan setiap bagian dari satu baris kode.**
@@ -59,13 +62,12 @@ Tidak ada dokumentasi.
 Yang kamu butuhkan bukan penjelasan bisnis — kamu butuh tahu **apakah ketiga file
 itu membaca data yang sama.**
 
-```{=html}
-<div class="prompt-box" style="border-left-color:#1F6F8B; background:#f4f9fb;">
-<span class="prompt-label" style="color:#1F6F8B;">Pesan · dari lead analyst</span>
+::: {.prompt-box .prompt-human label="Pesan · dari lead analyst"}
+
 "Pakai yang FIX ya, yang FINAL itu punya anak magang dan angkanya beda.
 Selisihnya nggak besar sih, kayaknya cuma soal barisnya kepotong."
-</div>
-```
+
+:::
 
 "Cuma soal barisnya kepotong" adalah kalimat yang harus membuat telingamu
 berdiri. Dalam bahasa statistik: **grain datanya berubah**, dan itu bukan detail.
@@ -100,19 +102,18 @@ TAHAP 2 · PROMPT AI
 
 Kamu bertanya ke ChatGPT, dengan niat baik: kamu ingin memahami kodenya.
 
-```{=html}
-<div class="prompt-box">
-<span class="prompt-label">Prompt · dikirim ke ChatGPT</span>
-Jelaskan baris ini artinya apa:<br>
+::: {.prompt-box label="Prompt · dikirim ke ChatGPT"}
+
+Jelaskan baris ini artinya apa:
+
 tips <- read_csv("data/tips.csv")
-</div>
-```
+
+:::
 
 Jawabannya benar. Semuanya benar. Dan tidak satu pun berguna.
 
-```{=html}
-<div class="ai-raw">
-<span class="ai-raw-label">Output AI · diterima dalam 4 detik</span>
+::: {.ai-raw label="Output AI · diterima dalam 4 detik"}
+```
 Baris tersebut merupakan ekspresi assignment dalam R yang menggunakan
 operator panah kiri (<-) untuk menetapkan hasil pemanggilan fungsi
 read_csv() dari paket readr ke dalam objek bernama "tips".
@@ -125,8 +126,8 @@ merupakan subkelas dari tbl_df dan data.frame. Argumen pertama, yaitu
 Secara teknis, proses parsing melibatkan pembacaan header untuk
 menentukan tipe kolom melalui mekanisme guessing yang menggunakan
 sample 1000 baris pertama...
-</div>
 ```
+:::
 
 Bacalah dua kali. Sekarang tanyakan: **apa yang kamu bisa lakukan setelah
 membaca jawaban itu, yang tidak bisa kamu lakukan sebelumnya?**
@@ -135,13 +136,13 @@ Jawabannya: tidak ada. Kamu masih tidak tahu apakah `data/tips.csv` itu file yan
 benar, apakah 244 barisnya utuh, dan apa yang harus kamu periksa kalau angkanya
 aneh.
 
-```{=html}
-<div class="verdict verdict-fail">
+::: {.verdict .verdict-fail}
+
 Penjelasan yang benar tapi tidak bisa dipakai bukan penjelasan. AI menjelaskan
 mekanisme internal yang tidak akan pernah kamu sentuh, dan melewatkan
 satu-satunya hal yang menentukan: apakah data yang masuk itu data yang benar.
-</div>
-```
+
+:::
 
 Tiga masalah dengan jawaban itu:
 
@@ -562,6 +563,28 @@ rapat — dan itu bukan tujuan seri ini.
 
 ---
 
+## Coba sendiri: membaca satu baris
+
+Sel di bawah menjalankan `read_csv()` yang sama dengan kode kolegamu, tapi
+dengan laporan yang tidak disembunyikan. Perhatikan tipe kolom yang dicetak
+`glimpse()` — itu bagian dari "apa yang kamu baca", bukan detail teknis.
+
+```{webr}
+#| autorun: false
+#| label: sandbox-00-2
+library(dplyr)
+library(readr)
+
+tips <- read_csv("data/tips.csv")
+glimpse(tips)
+```
+
+Coba hapus `"data/"` dari path-nya, lalu jalankan lagi. Pesan error yang
+muncul adalah teman, bukan musuh: ia menyebut nama file yang dicari dan
+direktori kerja yang dipakai.
+
+---
+
 ## Bagian 5 — The Business Memo
 
 ::: {.stage-label}
@@ -571,37 +594,36 @@ TAHAP 7 · COMMUNICATE
 Di bab 00.1 memo-nya adalah balasan Slack. Di sini hasilnya lebih kecil lagi:
 **satu kalimat yang kamu kirim sebelum mulai bekerja.**
 
-```{=html}
-<div class="memo">
-<span class="memo-label">Balasan Slack · ke lead analyst · 3 baris</span>
+::: {.memo label="Balasan Slack · ke lead analyst · 3 baris"}
 
-<p><b>Angka.</b> Ketiga file membaca sumber yang sama: `data/tips.csv`,
+**Angka.** Ketiga file membaca sumber yang sama: `data/tips.csv`,
 244 baris, 7 kolom, 0 baris gagal di-parse. Selisih yang kamu lihat bukan dari
-pembacaan data.</p>
+pembacaan data.
 
-<p><b>Konteks.</b> Aku cek `read_csv()` di masing-masing file — argumen dan
+**Konteks.** Aku cek `read_csv()` di masing-masing file — argumen dan
 path-nya identik. Jadi "barisnya kepotong" terjadi setelah data masuk, bukan
 saat dibaca. Itu berarti ada `filter()` atau `drop_na()` di salah satu file
-yang tidak ada di yang lain.</p>
+yang tidak ada di yang lain.
 
-<p><b>Keputusan.</b> Aku pakai yang FIX, dan aku akan telusuri transformasi
+**Keputusan.** Aku pakai yang FIX, dan aku akan telusuri transformasi
 setelah `read_csv()` sampai ketemu mana yang membuang baris. Aku kabari
-sebelum kirim angka apa pun.</p>
-</div>
-```
+sebelum kirim angka apa pun.
+
+:::
 
 Perhatikan bahwa memo ini **tidak menjawab pertanyaan awal**. Lead analyst
 bertanya "pakai yang mana". Kamu menjawab "yang FIX, dan ini alasan yang lebih
 kuat dari yang kamu berikan".
 
-```{=html}
-<div class="akd">
-<span class="akd-title">Angka → Konteks → Keputusan</span>
-<p><b>Angka.</b> 244 baris, 7 kolom, 0 masalah parse, di ketiga file.</p>
-<p><b>Konteks.</b> Pembacaan data identik; perbedaan muncul setelahnya.</p>
-<p><b>Keputusan.</b> Pakai FIX, telusuri transformasi, laporkan sebelum kirim.</p>
-</div>
-```
+::: {.akd label="Angka → Konteks → Keputusan"}
+
+**Angka.** 244 baris, 7 kolom, 0 masalah parse, di ketiga file.
+
+**Konteks.** Pembacaan data identik; perbedaan muncul setelahnya.
+
+**Keputusan.** Pakai FIX, telusuri transformasi, laporkan sebelum kirim.
+
+:::
 
 ::: {.callout-warning}
 ## Yang tidak boleh kamu lakukan

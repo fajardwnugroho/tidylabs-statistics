@@ -4,20 +4,23 @@ subtitle: "PART 0 · R for Vibes Analytics · Tooling · 60 menit"
 sidebar: seri
 toc: true
 toc-depth: 3
-format:
-  html:
-    code-fold: true
+format: live-html
 ---
 
-```{=html}
-<div class="metrik-grid">
-  <div class="metrik"><span class="label">Bab</span><span class="nilai">00.3</span></div>
-  <div class="metrik"><span class="label">Tahap</span><span class="nilai">Ingest</span></div>
-  <div class="metrik"><span class="label">Estimasi</span><span class="nilai">60 menit</span></div>
-  <div class="metrik"><span class="label">Dataset</span><span class="nilai">tips.csv (244)</span></div>
-  <div class="metrik"><span class="label">Prasyarat</span><span class="nilai">00.2</span></div>
-</div>
-```
+{{< include ../../_extensions/r-wasm/live/_knitr.qmd >}}
+
+
+::: {.metrik-grid}
+{{< metrik label="Bab" nilai="00.3" >}}
+
+{{< metrik label="Tahap" nilai="Ingest" >}}
+
+{{< metrik label="Estimasi" nilai="60 menit" >}}
+
+{{< metrik label="Dataset" nilai="tips.csv (244)" >}}
+
+{{< metrik label="Prasyarat" nilai="00.2" >}}
+:::
 
 Di bab 00.2 kamu membedah satu baris kode. Sekarang kita bedah **objek yang
 dihasilkan baris itu**.
@@ -53,14 +56,15 @@ Tim Finance minta satu hal sebelum mau memakai datamu di laporan bulanan:
 Bukan memo panjang. Satu paragraf. Mereka hanya ingin tahu apakah data ini
 boleh dipakai, dan untuk apa.
 
-```{=html}
-<div class="prompt-box" style="border-left-color:#1F6F8B; background:#f4f9fb;">
-<span class="prompt-label" style="color:#1F6F8B;">Email · dari Finance</span>
-"Sebelum kita masukin ke laporan, kirim deskripsi datasetnya ya.<br>
-Barisnya mewakili apa, kolomnya apa saja, tipikalnya berapa."<br><br>
+::: {.prompt-box .prompt-human label="Email · dari Finance"}
+
+"Sebelum kita masukin ke laporan, kirim deskripsi datasetnya ya.
+
+Barisnya mewakili apa, kolomnya apa saja, tipikalnya berapa."
+
 P.S. Temanku bilang rata-rata tip-nya \$3. Itu per orang kan?
-</div>
-```
+
+:::
 
 P.S. itu adalah pertanyaan sebenarnya, dan jawabannya **tidak**.
 
@@ -94,19 +98,17 @@ TAHAP 2 · PROMPT AI
 
 Promptnya masuk akal. Kamu memang ingin tahu isi datanya:
 
-```{=html}
-<div class="prompt-box">
-<span class="prompt-label">Prompt · dikirim ke ChatGPT</span>
+::: {.prompt-box label="Prompt · dikirim ke ChatGPT"}
+
 Ini file tips.csv dari restoran. Jelaskan data ini apa dan isinya kolom apa saja.
-</div>
-```
+
+:::
 
 Jawabannya datang lengkap, rapi, dan berisi satu kesalahan yang akan dipakai
 sepanjang laporan.
 
-```{=html}
-<div class="ai-raw">
-<span class="ai-raw-label">Output AI · diterima dalam 5 detik</span>
+::: {.ai-raw label="Output AI · diterima dalam 5 detik"}
+```
 Dataset tips berisi 244 observasi dengan 7 variabel, berisi catatan tip yang
 diberikan pelanggan di sebuah restoran.
 
@@ -127,19 +129,19 @@ diberikan pelanggan di sebuah restoran.
 
 Rata-rata tip yang diberikan pelanggan adalah $3.00, dengan rata-rata
 total tagihan $19.79. Ukuran rombongan rata-rata 2.57 orang.
-</div>
 ```
+:::
 
 Semua angka di situ benar. Dihitung dari data yang benar, dengan fungsi standar.
 Dan seluruh paragraf terakhirnya menyesatkan.
 
-```{=html}
-<div class="verdict verdict-fail">
+::: {.verdict .verdict-fail}
+
 "Rata-rata tip yang diberikan pelanggan adalah $3.00" — bukan per pelanggan.
 Per pelanggan $1.17. "Ukuran rombongan rata-rata 2.57 orang" — tidak ada
 rombongan berisi 2.57 orang; 64% meja isinya tepat 2 orang.
-</div>
-```
+
+:::
 
 Tiga masalah dengan jawaban itu:
 
@@ -593,6 +595,28 @@ yang kedua hanya membuatmu terdengar pintar di rapat.
 
 ---
 
+## Coba sendiri: tipe menentukan pertanyaan
+
+Sel ini menunjukkan kenapa `mean()` pada `size` menghasilkan angka yang benar
+secara aritmetika dan tidak berguna secara operasional. Ubah `size` menjadi
+`day` untuk melihat apa yang terjadi kalau tipe kolomnya salah.
+
+```{webr}
+#| autorun: false
+#| label: sandbox-00-3
+library(dplyr)
+library(readr)
+
+tips <- read_csv("data/tips.csv", show_col_types = FALSE)
+
+tips |> count(size) |> mutate(persen = round(100 * n / sum(n), 1))
+
+# mean() jalan karena size bertipe <dbl>, bukan karena pertanyaannya masuk akal
+mean(tips$size)
+```
+
+---
+
 ## Bagian 5 — The Business Memo
 
 ::: {.stage-label}
@@ -603,32 +627,31 @@ Yang diminta Finance adalah **satu paragraf**. Bukan output `glimpse()`, bukan
 tabel 7 baris, bukan `summary()`. Tiga kalimat yang menjawab: barisnya apa,
 tipikalnya berapa, dan apa batasnya.
 
-```{=html}
-<div class="memo">
-<span class="memo-label">Email balasan · ke Finance · 3 kalimat</span>
+::: {.memo label="Email balasan · ke Finance · 3 kalimat"}
 
-<p><b>Angka.</b> <code>tips.csv</code> berisi 244 tagihan dari 244 meja (7 kolom), mencakup
+**Angka.** tips.csv berisi 244 tagihan dari 244 meja (7 kolom), mencakup
 627 orang, dengan tip rata-rata $3.00 per meja dan $1.17 per orang — dua angka
-berbeda untuk pertanyaan yang terdengar sama.</p>
+berbeda untuk pertanyaan yang terdengar sama.
 
-<p><b>Konteks.</b> Satu baris adalah satu tagihan untuk satu meja, bukan satu
+**Konteks.** Satu baris adalah satu tagihan untuk satu meja, bukan satu
 pelanggan, jadi semua rata-rata harus disebut satuannya. Rata-rata tagihan $19.79
-dengan median $17.80, dan ukuran rombongan paling sering 2 orang (64% meja).</p>
+dengan median $17.80, dan ukuran rombongan paling sering 2 orang (64% meja).
 
-<p><b>Keputusan.</b> Untuk laporan bulanan, pakai $1.17 per orang kalau yang
+**Keputusan.** Untuk laporan bulanan, pakai $1.17 per orang kalau yang
 dibandingkan pengeluaran per tamu, dan $3.00 per meja kalau yang dibandingkan
-nilai per transaksi. Jangan campur keduanya dalam satu tabel.</p>
-</div>
-```
+nilai per transaksi. Jangan campur keduanya dalam satu tabel.
 
-```{=html}
-<div class="akd">
-<span class="akd-title">Angka → Konteks → Keputusan</span>
-<p><b>Angka.</b> 244 tagihan, 627 orang, tip $3.00/meja atau $1.17/orang.</p>
-<p><b>Konteks.</b> Satu baris = satu meja; 64% meja berisi 2 orang.</p>
-<p><b>Keputusan.</b> Sebut satuannya, pilih sesuai pembandingnya.</p>
-</div>
-```
+:::
+
+::: {.akd label="Angka → Konteks → Keputusan"}
+
+**Angka.** 244 tagihan, 627 orang, tip $3.00/meja atau $1.17/orang.
+
+**Konteks.** Satu baris = satu meja; 64% meja berisi 2 orang.
+
+**Keputusan.** Sebut satuannya, pilih sesuai pembandingnya.
+
+:::
 
 Perhatikan yang **tidak** ada di memo itu: `N.unique`, `Max.nchar`, nama kelas
 `spec_tbl_df`, dan tujuh baris `summary()`. Semuanya benar, tidak satu pun
