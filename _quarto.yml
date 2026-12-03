@@ -9,6 +9,11 @@ project:
     # Rekursif: sesi dikelompokkan per-Part di subfolder.
     - "sessions/**/*.qmd"
 
+# data/ disalin apa adanya ke _site/ — dibutuhkan sandbox {webr} untuk
+# read.csv("data/tips.csv") di browser.
+resources:
+  - data
+
 website:
   title: "Modern Analytics Workflow"
   description: "AI bisa menulis kodenya. Kamu yang harus tahu maknanya."
@@ -19,24 +24,26 @@ website:
     left:
       - text: "Home"
         href: index.qmd
+      # Menu hanya memuat Part yang sudah punya bab. Part lain dibuka kembali
+      # bersamaan dengan bab pertamanya.
       - text: "Kurikulum"
         menu:
           - text: "Part 0 — R for Vibes Analytics"
             href: index.qmd#part-0
           - text: "Part 1 — The Analytical Mindset"
             href: sessions/part-1/01-analytical-mindset.qmd
-          - text: "Part 2 — Statistik Fundamental"
-            href: index.qmd#part-2
-          - text: "Part 3 — Visualisasi Data"
-            href: index.qmd#part-3
-          - text: "Part 4 — Regresi"
-            href: index.qmd#part-4
-          - text: "Part 5 — Klasifikasi"
-            href: index.qmd#part-5
-          - text: "Part 6 — Clustering"
-            href: index.qmd#part-6
-          - text: "Part 7 — Storytelling & Serving"
-            href: index.qmd#part-7
+          # - text: "Part 2 — Statistik Fundamental"
+          #   href: index.qmd#part-2
+          # - text: "Part 3 — Visualisasi Data"
+          #   href: index.qmd#part-3
+          # - text: "Part 4 — Regresi"
+          #   href: index.qmd#part-4
+          # - text: "Part 5 — Klasifikasi"
+          #   href: index.qmd#part-5
+          # - text: "Part 6 — Clustering"
+          #   href: index.qmd#part-6
+          # - text: "Part 7 — Storytelling & Serving"
+          #   href: index.qmd#part-7
       - text: "Cheatsheet"
         href: sessions/cheatsheets/01-cheatsheet-validation.qmd
     right:
@@ -53,69 +60,70 @@ website:
       contents:
         - section: "PART 0 — R for Vibes Analytics"
           contents:
-            - text: "00.1 · Kenapa Analyst Perlu Baca Kode"
-            - text: "00.2 · Anatomi Satu Baris R"
-            - text: "00.3 · Data Frame: Tabel yang Bisa Ditanya"
-            - text: "00.4 · Tidyverse: Enam Kata Kerja"
-            - text: "00.5 · Membaca Error Tanpa Panik"
-            - text: "00.6 · Setup yang Tidak Menyiksa"
+            - sessions/part-0/00-1-kenapa-baca-kode.qmd
+            - sessions/part-0/00-2-anatomi-baris-r.qmd
+            - sessions/part-0/00-3-data-frame-dan-tipe-kolom.qmd
+            # - text: "00.4 · Tidyverse: Enam Kata Kerja"
+            # - text: "00.5 · Membaca Error Tanpa Panik"
+            # - text: "00.6 · Setup yang Tidak Menyiksa"
         - section: "PART 1 — The Analytical Mindset"
           contents:
             - sessions/part-1/01-analytical-mindset.qmd
             - sessions/part-1/02-ingest-validate.qmd
-            - text: "01.3 · Selera Riset Sebelum Menganalisis"
-            - text: "01.4 · Membaca Grafik Tanpa Tertipu"
-            - text: "01.5 · Angka yang Tidak Boleh Kamu Laporkan"
-            - text: "01.6 · Kapan Berhenti Menganalisis"
-            - text: "01.7 · Menulis Pertanyaan yang Bisa Dijawab"
-        - section: "PART 2 — Statistik Fundamental"
-          contents:
-            - text: "02.1 · Bentuk Distribusi"
-            - text: "02.2 · Sampling & Ketidakpastian"
-            - text: "02.3 · Confidence Interval"
-            - text: "02.4 · Uji Hipotesis yang Tepat"
-            - text: "02.5 · Ukuran Efek"
-            - text: "02.6 · A/B Testing"
-        - section: "PART 3 — Visualisasi Data"
-          contents:
-            - text: "03.1 · Memilih Grafik yang Jujur"
-            - text: "03.2 · Distribusi & Kepadatan"
-            - text: "03.3 · Hubungan Antar Variabel"
-            - text: "03.4 · Grafik untuk Perbandingan"
-            - text: "03.5 · Plotly: Interaktif Tanpa Server"
-            - text: "03.6 · Audit Grafik Hasil AI"
-        - section: "PART 4 — Regresi"
-          contents:
-            - text: "04.1 · Regresi Linear Sederhana"
-            - text: "04.2 · Membaca Output lm()"
-            - text: "04.3 · Asumsi & Diagnostik"
-            - text: "04.4 · Regresi Berganda & Confounding"
-            - text: "04.5 · Variabel Kategorikal & Interaksi"
-            - text: "04.6 · Regresi Logistik"
-        - section: "PART 5 — Klasifikasi"
-          contents:
-            - text: "05.1 · Membuat Target yang Bermakna"
-            - text: "05.2 · Baseline Dulu, Model Kemudian"
-            - text: "05.3 · Confusion Matrix & Metrik"
-            - text: "05.4 · Train/Test Split & Leakage"
-            - text: "05.5 · Model yang Berbeda"
-            - text: "05.6 · Studi Kasus: Churn"
-        - section: "PART 6 — Clustering"
-          contents:
-            - text: "06.1 · Ketika Tidak Ada Target"
-            - text: "06.2 · Jarak & Scaling"
-            - text: "06.3 · K-Means: Memilih k"
-            - text: "06.4 · Hierarchical & DBSCAN"
-            - text: "06.5 · Menamai Cluster"
-            - text: "06.6 · Menguji Apakah Cluster Nyata"
-        - section: "PART 7 — Storytelling & Serving"
-          contents:
-            - text: "07.1 · Struktur Argumen Analitik"
-            - text: "07.2 · Menulis Memo yang Dibaca"
-            - text: "07.3 · Dashboard: Statis vs Interaktif"
-            - text: "07.4 · Dashboard yang Dipakai"
-            - text: "07.5 · Deploy & Reproducibility"
-            - text: "07.6 · Etika & Batas Analisis"
+            # - text: "01.3 · Selera Riset Sebelum Menganalisis"
+            # - text: "01.4 · Membaca Grafik Tanpa Tertipu"
+            # - text: "01.5 · Angka yang Tidak Boleh Kamu Laporkan"
+            # - text: "01.6 · Kapan Berhenti Menganalisis"
+            # - text: "01.7 · Menulis Pertanyaan yang Bisa Dijawab"
+        # Part 2–7 disembunyikan sampai bab pertamanya ditulis.
+        # - section: "PART 2 — Statistik Fundamental"
+        #   contents:
+        #     - text: "02.1 · Bentuk Distribusi"
+        #     - text: "02.2 · Sampling & Ketidakpastian"
+        #     - text: "02.3 · Confidence Interval"
+        #     - text: "02.4 · Uji Hipotesis yang Tepat"
+        #     - text: "02.5 · Ukuran Efek"
+        #     - text: "02.6 · A/B Testing"
+        # - section: "PART 3 — Visualisasi Data"
+        #   contents:
+        #     - text: "03.1 · Memilih Grafik yang Jujur"
+        #     - text: "03.2 · Distribusi & Kepadatan"
+        #     - text: "03.3 · Hubungan Antar Variabel"
+        #     - text: "03.4 · Grafik untuk Perbandingan"
+        #     - text: "03.5 · Plotly: Interaktif Tanpa Server"
+        #     - text: "03.6 · Audit Grafik Hasil AI"
+        # - section: "PART 4 — Regresi"
+        #   contents:
+        #     - text: "04.1 · Regresi Linear Sederhana"
+        #     - text: "04.2 · Membaca Output lm()"
+        #     - text: "04.3 · Asumsi & Diagnostik"
+        #     - text: "04.4 · Regresi Berganda & Confounding"
+        #     - text: "04.5 · Variabel Kategorikal & Interaksi"
+        #     - text: "04.6 · Regresi Logistik"
+        # - section: "PART 5 — Klasifikasi"
+        #   contents:
+        #     - text: "05.1 · Membuat Target yang Bermakna"
+        #     - text: "05.2 · Baseline Dulu, Model Kemudian"
+        #     - text: "05.3 · Confusion Matrix & Metrik"
+        #     - text: "05.4 · Train/Test Split & Leakage"
+        #     - text: "05.5 · Model yang Berbeda"
+        #     - text: "05.6 · Studi Kasus: Churn"
+        # - section: "PART 6 — Clustering"
+        #   contents:
+        #     - text: "06.1 · Ketika Tidak Ada Target"
+        #     - text: "06.2 · Jarak & Scaling"
+        #     - text: "06.3 · K-Means: Memilih k"
+        #     - text: "06.4 · Hierarchical & DBSCAN"
+        #     - text: "06.5 · Menamai Cluster"
+        #     - text: "06.6 · Menguji Apakah Cluster Nyata"
+        # - section: "PART 7 — Storytelling & Serving"
+        #   contents:
+        #     - text: "07.1 · Struktur Argumen Analitik"
+        #     - text: "07.2 · Menulis Memo yang Dibaca"
+        #     - text: "07.3 · Dashboard: Statis vs Interaktif"
+        #     - text: "07.4 · Dashboard yang Dipakai"
+        #     - text: "07.5 · Deploy & Reproducibility"
+        #     - text: "07.6 · Etika & Batas Analisis"
         - section: "Referensi"
           contents:
             - sessions/cheatsheets/01-cheatsheet-validation.qmd
@@ -129,6 +137,11 @@ format:
     theme:
       - cosmo
       - assets/style.scss
+    include-in-header: assets/fonts.html
+    filters:
+      - _filters/komponen.lua
+    shortcodes:
+      - _shortcodes/metrik.lua
     toc: true
     toc-depth: 3
     toc-title: "Di halaman ini"
@@ -154,6 +167,55 @@ format:
     # Untuk mengaktifkan: ikuti langkah di assets/giscus.html, lalu
     # hapus tanda komentar di bawah ini dan render ulang.
     # include-after-body: assets/giscus.html
+
+  # Dipakai hanya oleh bab yang punya sel `{webr}` (front matter:
+  # `format: live-html`). Opsi di sini diulang dari blok html di atas, bukan
+  # diwarisi: `live-html` dibangun dari base html, dan opsi format proyek tidak
+  # terbawa otomatis.
+  live-html:
+    engine: knitr
+    theme:
+      - cosmo
+      - assets/style.scss
+    include-in-header: assets/fonts.html
+    filters:
+      - _filters/komponen.lua
+    shortcodes:
+      - _shortcodes/metrik.lua
+    toc: true
+    toc-depth: 3
+    toc-title: "Di halaman ini"
+    code-fold: true
+    code-summary: "Lihat kode"
+    code-tools: true
+    code-copy: true
+    code-overflow: wrap
+    df-print: paged
+    embed-resources: false
+    search: true
+    search-location: sidebar
+    fig-width: 8
+    fig-height: 4.5
+    fig-align: center
+    fig-cap-location: bottom
+    highlight-style: github
+    smooth-scroll: true
+    link-external-newwindow: true
+    webr:
+      # Kedua entri ini wajib. `resources` di level proyek menyalin file ke
+      # _site/; `webr.resources` mengunggahnya ke VFS sandbox. Tanpa yang
+      # kedua, read.csv() di browser gagal 404.
+      resources:
+        - data
+      # Bukan `tidyverse`: meta-paket itu menarik ~90 paket ke browser.
+      # Hanya yang benar-benar dipakai materi ini.
+      packages:
+        - dplyr
+        - readr
+        - ggplot2
+        - tidyr
+        - tibble
+        - scales
 
 execute:
   echo: true

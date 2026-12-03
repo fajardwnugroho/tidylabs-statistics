@@ -1,236 +1,457 @@
 /* === FILE: assets/style.scss === */
-/* ==-- Styling ringan di atas tema cosmo. Jangan berlebihan. --== */
 
 /*-- scss:defaults --*/
 
+// ---------------------------------------------------------------
+// Token peran. Semua warna teks, latar, dan garis diambil dari sini;
+// jangan menulis hex langsung di aturan komponen.
+// ---------------------------------------------------------------
+
+$paper:      #fffdfa;
+$paper-alt:  #f7f4ef;
+$paper-card: #fbf9f5;
+
 $ink:        #1c2b36;
 $ink-soft:   #5a6b78;
+$ink-faint:  #8a97a1;
+
 $accent:     #1F6F8B;
 $accent-warm:#C0392B;
-$rule:       #e3e8ec;
+$accent-ok:  #2f855a;
+$rule:       #e3e0d9;
+$rule-soft:  #efede7;
+
+$serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+$sans:  "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+$mono:  "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+$font-family-sans-serif: $sans;
+$font-family-serif: $serif;
+$font-family-monospace: $mono;
+
+// bslib memetakan `$font-family-base` -> `--bs-body-font-family`. Tanpa ini,
+// prosa tetap sans dan serif hanya dipakai kalau diminta eksplisit.
+$font-family-base: $serif;
+$body-font-family: $serif;
+$headings-font-family: $sans;
+
+$body-color: $ink;
+$body-bg: $paper;
+$link-color: $accent;
+$link-hover-color: darken($accent, 12%);
+
+$font-size-base: 1.0625rem;
+$headings-font-weight: 600;
+$headings-color: $ink;
+
+$navbar-bg: $paper;
+$navbar-fg: $ink;
+$sidebar-bg: $paper;
+$footer-bg: $paper;
+$footer-fg: $ink-soft;
 
 /*-- scss:rules --*/
 
-/*-- Tipografi dasar --*/
+// ---------------------------------------------------------------
+// Dasar
+// ---------------------------------------------------------------
+
 body {
+  background: $paper;
   color: $ink;
-  line-height: 1.65;
+  line-height: 1.7;
+  font-size: $font-size-base;
+  -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3 {
+// Prosa dibatasi agar baris tidak terlalu panjang untuk dibaca.
+main.content > p,
+main.content > ul,
+main.content > ol,
+main.content > dl,
+main.content > blockquote,
+main.content > .callout {
+  max-width: 68ch;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: $sans;
   color: $ink;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  letter-spacing: -0.008em;
+  line-height: 1.3;
+}
+
+h1.title {
+  font-size: 2.15rem;
+  letter-spacing: -0.02em;
+  font-weight: 700;
 }
 
 h2 {
-  margin-top: 3rem;
+  font-size: 1.4rem;
+  margin-top: 3.25rem;
   padding-bottom: 0.4rem;
-  border-bottom: 1px solid $rule;
+  border-bottom: 1px solid $rule-soft;
 }
 
-/* Nomor sesi di atas judul halaman, mis. "S-F1 · Foundational" */
-.quarto-title-block .subtitle {
+h3 {
+  font-size: 1.12rem;
+  margin-top: 2.25rem;
+}
+
+h4 {
+  font-size: 1rem;
+  margin-top: 1.75rem;
   color: $ink-soft;
-  font-weight: 500;
 }
 
-/*-- Blok kode --*/
+strong, b {
+  font-weight: 600;
+  color: $ink;
+}
+
+// ---------------------------------------------------------------
+// Judul halaman
+// ---------------------------------------------------------------
+
+.quarto-title-block .subtitle {
+  font-family: $sans;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: $ink-faint;
+  margin-top: 0.75rem;
+}
+
+// ---------------------------------------------------------------
+// Kode
+// ---------------------------------------------------------------
+
 code {
-  color: $accent-warm;
-  font-size: 0.88em;
+  font-family: $mono;
+  font-size: 0.85em;
+  color: darken($accent-warm, 8%);
+  background: $paper-alt;
+  padding: 0.1em 0.32em;
+  border-radius: 3px;
 }
 
 pre {
-  font-size: 0.86em;
+  font-size: 0.84em;
+  line-height: 1.6;
+  border: 1px solid $rule-soft;
   border-left: 3px solid $rule;
   border-radius: 4px;
+  background: $paper-alt;
+  padding: 0.9rem 1.05rem;
 }
 
 pre code {
-  color: inherit;
+  color: $ink;
+  background: none;
+  padding: 0;
+  font-size: 1em;
 }
 
-/*-- Tabel --*/
+div.sourceCode {
+  border-radius: 4px;
+}
+
+.code-with-filename .code-with-filename-file {
+  font-family: $sans;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: $ink-soft;
+  background: $paper-alt;
+  border: 1px solid $rule-soft;
+  border-bottom: none;
+}
+
+// ---------------------------------------------------------------
+// Tabel
+// ---------------------------------------------------------------
+
+table {
+  font-family: $sans;
+  font-size: 0.94rem;
+}
+
 .table > :not(caption) > * > * {
-  padding: 0.45rem 0.7rem;
+  padding: 0.5rem 0.75rem;
+  border-color: $rule-soft;
 }
 
 thead th {
-  border-bottom: 2px solid $rule !important;
   font-weight: 600;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: $ink-soft;
+  border-bottom: 1.5px solid $rule !important;
 }
 
-/*-- Callout: dibuat lebih tenang dari default cosmo --*/
+tbody tr:nth-child(even) {
+  background: $paper-card;
+}
+
+// ---------------------------------------------------------------
+// Callout: tenang, tidak berteriak
+// ---------------------------------------------------------------
+
 .callout {
-  border-radius: 6px;
-  border-left-width: 4px;
+  border-radius: 4px;
+  border-left-width: 3px;
+  background: $paper-card;
+  font-size: 0.97em;
 }
 
 .callout .callout-header {
+  font-family: $sans;
+  font-size: 0.95rem;
   font-weight: 600;
+  padding: 0.6rem 0.9rem;
 }
 
-/*-- Kartu metrik untuk hero sesi --*/
+.callout-body {
+  padding: 0.35rem 0.9rem 0.7rem;
+}
+
+.callout-body > :last-child {
+  margin-bottom: 0;
+}
+
+// ---------------------------------------------------------------
+// Komponen bab
+// ---------------------------------------------------------------
+
+// Label kecil yang dipakai semua komponen di bawah
+@mixin komponen-label {
+  display: block;
+  font-family: $sans;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+// Kartu metrik di atas bab
 .metrik-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 0.7rem;
-  margin: 1.5rem 0;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.6rem;
+  margin: 1.75rem 0 2.25rem;
+  max-width: 68ch;
 }
 
 .metrik {
-  border: 1px solid $rule;
-  border-radius: 6px;
-  padding: 0.75rem 0.9rem;
-  background: #fbfcfd;
+  border: 1px solid $rule-soft;
+  border-top: 2px solid $accent;
+  border-radius: 3px;
+  padding: 0.6rem 0.8rem;
+  background: $paper-card;
 }
 
 .metrik .label {
   display: block;
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
+  font-family: $sans;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: $ink-soft;
+  color: $ink-faint;
 }
 
 .metrik .nilai {
   display: block;
-  font-size: 1.05rem;
+  font-family: $sans;
+  font-size: 0.98rem;
   font-weight: 600;
   color: $ink;
-  margin-top: 0.15rem;
+  margin-top: 0.2rem;
+  line-height: 1.35;
 }
 
-/*-- Blok "angka → konteks → keputusan" --*/
-.akd {
-  border: 1px solid $rule;
-  border-left: 4px solid $accent;
-  border-radius: 6px;
-  padding: 0.9rem 1.1rem;
+// Prompt yang dikirim ke LLM, atau pesan dari stakeholder
+.prompt-box {
+  border: 1px solid $rule-soft;
+  border-left: 3px solid $ink-faint;
+  border-radius: 3px;
+  padding: 0.85rem 1.05rem;
   margin: 1.75rem 0;
-  background: #fbfcfd;
+  background: $paper-alt;
+  font-family: $mono;
+  font-size: 0.86em;
+  line-height: 1.6;
+  color: $ink;
+  max-width: 68ch;
 }
 
-.akd .akd-title {
-  display: block;
-  font-size: 0.74rem;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: $accent;
-  font-weight: 700;
+.prompt-box .prompt-label {
+  @include komponen-label;
+  font-family: $sans;
+  color: $ink-soft;
+}
+
+.prompt-box p {
   margin-bottom: 0.4rem;
 }
 
+.prompt-box p:last-child {
+  margin-bottom: 0;
+}
+
+.prompt-box strong {
+  font-family: $sans;
+  font-weight: 600;
+}
+
+// Varian untuk pesan manusia (Slack), diberi aksen warna tautan
+.prompt-box.prompt-human {
+  border-left-color: $accent;
+  background: lighten($accent, 55%);
+
+  .prompt-label { color: $accent; }
+}
+
+// Output mentah dari AI
+.ai-raw {
+  border: 1px solid $rule-soft;
+  border-radius: 3px;
+  padding: 0.85rem 1.05rem;
+  margin: 1.75rem 0;
+  background: $paper-alt;
+  color: #3d4b56;
+  max-width: 68ch;
+}
+
+.ai-raw .ai-raw-label {
+  @include komponen-label;
+  color: $ink-faint;
+}
+
+.ai-raw pre {
+  border: none;
+  padding: 0;
+  margin: 0;
+  background: none;
+  font-family: $mono;
+  font-size: 0.86em;
+  line-height: 1.65;
+  color: inherit;
+}
+
+.ai-raw pre code {
+  color: inherit;
+  white-space: pre;
+}
+
+.ai-raw p {
+  font-family: $mono;
+  font-size: 0.86em;
+  line-height: 1.65;
+  margin-bottom: 0.5rem;
+}
+
+// Stempel penilaian
+.verdict {
+  border-left: 3px solid;
+  border-radius: 3px;
+  padding: 0.8rem 1.05rem;
+  margin: 2rem 0;
+  font-size: 0.98em;
+  max-width: 68ch;
+}
+
+.verdict .verdict-label {
+  @include komponen-label;
+  margin-bottom: 0.3rem;
+}
+
+.verdict p:last-child {
+  margin-bottom: 0;
+}
+
+.verdict-fail {
+  background: #fdf3f1;
+  border-left-color: $accent-warm;
+  color: #8c2d20;
+
+  .verdict-label { color: $accent-warm; }
+}
+
+.verdict-pass {
+  background: #f1f8f4;
+  border-left-color: $accent-ok;
+  color: #235c3d;
+
+  .verdict-label { color: $accent-ok; }
+}
+
+// Memo ke stakeholder: terasa seperti dokumen, bukan kotak kode
+.memo {
+  border: 1px solid $rule;
+  border-top: 3px solid $ink;
+  border-radius: 2px;
+  padding: 1.15rem 1.4rem;
+  margin: 2.25rem 0;
+  background: #fff;
+  font-size: 0.98em;
+  max-width: 68ch;
+}
+
+.memo .memo-label {
+  @include komponen-label;
+  color: $ink-faint;
+}
+
+.memo p {
+  margin-bottom: 0.7rem;
+}
+
+.memo p:last-child {
+  margin-bottom: 0;
+}
+
+// Rangkaian Angka -> Konteks -> Keputusan
+.akd {
+  border: 1px solid $rule;
+  border-radius: 2px;
+  padding: 1rem 1.25rem;
+  margin: 2.25rem 0;
+  background: $paper-card;
+  max-width: 68ch;
+}
+
+.akd .akd-title {
+  @include komponen-label;
+  color: $accent;
+  margin-bottom: 0.6rem;
+}
+
 .akd p {
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.45rem;
 }
 
 .akd p:last-child {
   margin-bottom: 0;
 }
 
-.akd b {
-  color: $ink;
-}
-
-/*-- Memo ke stakeholder --*/
-.memo {
-  border: 1px solid #d8dee3;
-  border-top: 4px solid $accent;
-  border-radius: 4px;
-  padding: 1.1rem 1.3rem;
-  background: #fcfcfd;
-  font-size: 0.96em;
-  box-shadow: 0 1px 2px rgba(28, 43, 54, 0.04);
-}
-
-.memo .memo-label {
-  display: block;
-  font-size: 0.72rem;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: $ink-soft;
-  margin-bottom: 0.5rem;
-}
-
-/*-- Hero landing page --*/
-.hero {
-  max-width: 62ch;
-  padding: 1.5rem 0 2rem;
-  border-bottom: 1px solid $rule;
-  margin-bottom: 2.5rem;
-}
-
-.hero-title {
-  font-size: 2.6rem;
-  line-height: 1.15;
-  margin: 0.5rem 0 0;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: $ink;
-}
-
-.hero-lede {
-  font-size: 1.2rem;
-  line-height: 1.5;
-  color: $accent;
-  font-weight: 600;
-  margin: 1rem 0 0;
-}
-
-.hero-sub {
-  font-size: 1.02rem;
-  color: $ink-soft;
-  margin: 0.9rem 0 0;
-}
-
-/*-- Kotak "next session" --*/
-.next-sesi {
-  border: 1px dashed #b9c5cd;
-  border-radius: 6px;
-  padding: 1rem 1.2rem;
-  margin: 2rem 0;
-  background: #f9fbfc;
-}
-
-.next-sesi-label {
-  font-size: 0.72rem;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  color: $ink-soft;
-  font-weight: 700;
-  margin: 0 0 0.3rem;
-}
-
-.next-sesi-title {
-  font-size: 1.08rem;
-  font-weight: 650;
-  color: $ink;
-  margin: 0 0 0.35rem;
-}
-
-.next-sesi-desc {
-  margin: 0 0 0.6rem;
-  color: $ink-soft;
-}
-
-.next-sesi-link {
-  margin: 0;
-}
-
-/*-- Label tahap workflow di atas heading --*/
+// Label tahap workflow, dipakai sebagai penanda di awal bagian
 .stage-label {
   display: inline-block;
-  font-size: 0.68rem;
+  font-family: $sans;
+  font-size: 0.66rem;
+  font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  font-weight: 700;
   color: $accent;
-  background: #eef5f8;
-  border: 1px solid #d3e3ea;
-  border-radius: 3px;
-  padding: 0.2rem 0.55rem;
+  background: lighten($accent, 58%);
+  border-radius: 2px;
+  padding: 0.18rem 0.5rem;
   margin: 2.2rem 0 0.2rem;
 }
 
@@ -238,105 +459,98 @@ thead th {
   margin-top: 0.6rem;
 }
 
-/*-- Blok prompt ke LLM --*/
-.prompt-box {
-  border: 1px solid $rule;
-  border-left: 4px solid #6b7c8a;
-  border-radius: 6px;
-  padding: 0.9rem 1.1rem;
-  margin: 1.5rem 0;
-  background: #f7f8fa;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.9em;
-  line-height: 1.5;
+// Kotak "bab selanjutnya"
+.next-sesi {
+  border-top: 1px solid $rule;
+  padding-top: 1.1rem;
+  margin: 2.5rem 0 1rem;
+  max-width: 68ch;
+}
+
+.next-sesi-label {
+  font-family: $sans;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: $ink-faint;
+  margin: 0 0 0.3rem;
+}
+
+.next-sesi-title {
+  font-family: $sans;
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: $ink;
+  margin: 0 0 0.3rem;
+}
+
+.next-sesi-desc {
+  margin: 0 0 0.5rem;
+  color: $ink-soft;
+  font-size: 0.96em;
+}
+
+.next-sesi-link {
+  margin: 0;
+}
+
+// ---------------------------------------------------------------
+// Halaman depan
+// ---------------------------------------------------------------
+
+.hero {
+  max-width: 46rem;
+  padding: 2.5rem 0 2.75rem;
+  border-bottom: 1px solid $rule-soft;
+  margin-bottom: 2.5rem;
+}
+
+.hero-title {
+  font-family: $sans;
+  font-size: 2.9rem;
+  line-height: 1.12;
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   color: $ink;
 }
 
-.prompt-box .prompt-label {
-  display: block;
-  font-family: inherit;
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #6b7c8a;
-  font-weight: 700;
-  margin-bottom: 0.45rem;
+.hero-lede {
+  font-family: $serif;
+  font-size: 1.3rem;
+  line-height: 1.5;
+  color: $ink;
+  margin: 1.15rem 0 0;
 }
 
-/*-- Output mentah AI --*/
-.ai-raw {
-  border: 1px solid #d8dee3;
-  border-radius: 6px;
-  padding: 0.9rem 1.1rem;
-  margin: 1.5rem 0;
-  background: #f4f5f7;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.86em;
+.hero-sub {
+  font-family: $sans;
+  font-size: 1rem;
   line-height: 1.6;
-  color: #3d4b56;
-  white-space: pre-wrap;
-  overflow-x: auto;
-}
-
-.ai-raw .ai-raw-label {
-  display: block;
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: $ink-soft;
-  font-weight: 700;
-  margin-bottom: 0.5rem;
+  margin: 1rem 0 0;
+  max-width: 40rem;
 }
 
-/*-- Stempel penilaian --*/
-.verdict {
-  border-radius: 6px;
-  padding: 0.75rem 1rem;
-  margin: 1.25rem 0;
-  font-weight: 600;
-  font-size: 0.96em;
-  border-left: 4px solid;
-}
+// ---------------------------------------------------------------
+// Widget plotly & DT
+// ---------------------------------------------------------------
 
-.verdict-fail {
-  background: #fdf2f0;
-  border-left-color: $accent-warm;
-  color: #8c2d20;
-}
-
-.verdict-pass {
-  background: #f1f8f4;
-  border-left-color: #2f855a;
-  color: #235c3d;
-}
-
-/*-- Widget plotly & DT: beri bingkai tipis --*/
 .cell-output-display .plotly,
 .cell-output-display .datatables {
-  border: 1px solid $rule;
-  border-radius: 6px;
+  border: 1px solid $rule-soft;
+  border-radius: 3px;
   padding: 0.25rem;
   margin-bottom: 1rem;
 }
 
-/*-- Sidebar --*/
-.sidebar-title {
-  font-weight: 650;
-  color: $ink;
-}
-
-.sidebar-item-text {
-  font-size: 0.9rem;
-}
-
-/*-- Widget: jangan biarkan DT/plotly memaksa lebar halaman --*/
 .cell-output-display .datatables,
 .cell-output-display .dataTables_wrapper {
   overflow-x: auto;
   max-width: 100%;
 }
 
-/*-- Tabel markdown panjang: scroll horizontal, bukan meluber --*/
 .table-responsive,
 main table:not(.dataTable) {
   display: block;
@@ -344,11 +558,144 @@ main table:not(.dataTable) {
   max-width: 100%;
 }
 
-/*-- Responsif: perkecil margin di layar sempit --*/
+// ---------------------------------------------------------------
+// Navigasi
+// ---------------------------------------------------------------
+
+.navbar {
+  border-bottom: 1px solid $rule-soft;
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
+}
+
+.navbar-title,
+.navbar-brand {
+  font-family: $sans;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: $ink !important;
+}
+
+.navbar .nav-link {
+  font-family: $sans;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: $ink-soft;
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link.active {
+  color: $ink;
+}
+
+.sidebar-title {
+  font-family: $sans;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: $ink-faint;
+}
+
+.sidebar-item-text,
+.sidebar .nav-link {
+  font-family: $sans;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: $ink-soft;
+}
+
+.sidebar .nav-link.active {
+  color: $ink;
+  font-weight: 600;
+}
+
+.sidebar .sidebar-section {
+  margin-bottom: 1rem;
+}
+
+// TOC kanan
+#TOC .active {
+  border-left-color: $accent;
+  font-weight: 600;
+}
+
+// ---------------------------------------------------------------
+// Footer & pencarian
+// ---------------------------------------------------------------
+
+.nav-footer {
+  border-top: 1px solid $rule-soft;
+  font-family: $sans;
+  font-size: 0.85rem;
+  color: $ink-faint;
+}
+
+// ---------------------------------------------------------------
+// Sandbox R (quarto-live)
+// ---------------------------------------------------------------
+
+.exercise-cell {
+  font-family: $sans;
+  margin: 1.75rem 0;
+  border: 1px solid $rule;
+  border-radius: 3px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.exercise-cell .exercise-toolbar,
+.exercise-cell .exercise-cell-header {
+  font-family: $sans;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: $ink-soft;
+  background: $paper-alt;
+  border-bottom: 1px solid $rule-soft;
+}
+
+// Editor di dalam sandbox: mono, sama seperti blok kode statis
+.exercise-cell .cm-editor {
+  font-family: $mono;
+  font-size: 0.86rem;
+}
+
+// ---------------------------------------------------------------
+// Responsif
+// ---------------------------------------------------------------
+
 @media (max-width: 768px) {
-  h2 { margin-top: 2rem; }
-  .metrik-grid { grid-template-columns: repeat(2, 1fr); }
-  body { font-size: 0.97rem; }
-  .hero-title { font-size: 1.75rem; }
-  .hero-lede { font-size: 1.05rem; }
+  body {
+    font-size: 1rem;
+  }
+
+  h2 {
+    margin-top: 2.25rem;
+  }
+
+  h1.title {
+    font-size: 1.55rem;
+  }
+
+  .hero {
+    padding: 1.5rem 0 1.75rem;
+  }
+
+  .hero-title {
+    font-size: 1.9rem;
+  }
+
+  .hero-lede {
+    font-size: 1.1rem;
+  }
+
+  .metrik-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .memo,
+  .akd,
+  .ai-raw {
+    padding: 0.9rem 1rem;
+  }
 }

@@ -4,20 +4,23 @@ subtitle: "PART 1 · Ingest & Validation · 90 menit"
 sidebar: seri
 toc: true
 toc-depth: 3
-format:
-  html:
-    code-fold: true
+format: live-html
 ---
 
-```{=html}
-<div class="metrik-grid">
-  <div class="metrik"><span class="label">Bab</span><span class="nilai">01.2</span></div>
-  <div class="metrik"><span class="label">Tahap</span><span class="nilai">Ingest → Validate</span></div>
-  <div class="metrik"><span class="label">Estimasi</span><span class="nilai">90 menit</span></div>
-  <div class="metrik"><span class="label">Dataset</span><span class="nilai">tips_messy.csv</span></div>
-  <div class="metrik"><span class="label">Prasyarat</span><span class="nilai">Bab 01.1</span></div>
-</div>
-```
+{{< include ../../_extensions/r-wasm/live/_knitr.qmd >}}
+
+
+::: {.metrik-grid}
+{{< metrik label="Bab" nilai="01.2" >}}
+
+{{< metrik label="Tahap" nilai="Ingest → Validate" >}}
+
+{{< metrik label="Estimasi" nilai="90 menit" >}}
+
+{{< metrik label="Dataset" nilai="tips_messy.csv" >}}
+
+{{< metrik label="Prasyarat" nilai="Bab 01.1" >}}
+:::
 
 Bab 01.1 mengajarkan satu hal yang tidak nyaman: dataset yang *terlihat* bersih
 ternyata punya satu baris duplikat. Tidak ada missing value, tidak ada tipe
@@ -51,15 +54,14 @@ TAHAP 1 · FRAME · TAHAP 2 · INGEST
 
 Pesan masuk dari tim operasional:
 
-```{=html}
-<div class="prompt-box" style="border-left-color:#1F6F8B; background:#f4f9fb;">
-<span class="prompt-label" style="color:#1F6F8B;">WhatsApp · Tim Operasional</span>
+::: {.prompt-box .prompt-human label="WhatsApp · Tim Operasional"}
+
 "Fajar, ini data transaksi bulan lalu ya. Aku export apa adanya dari sistem
 kasir. Maaf agak berantakan, soalnya kata temenku harus dirapihin dulu
 sebelum dikirim ke kamu. Nanti aku kirim yang versi bersihnya juga kalau
 sempat 🙏"
-</div>
-```
+
+:::
 
 Perhatikan tiga hal yang **tidak** ada di pesan itu:
 
@@ -96,22 +98,20 @@ TAHAP 2 · PROMPT AI
 
 Kamu melampirkan file dan menulis:
 
-```{=html}
-<div class="prompt-box">
-<span class="prompt-label">Prompt · dikirim ke ChatGPT</span>
+::: {.prompt-box label="Prompt · dikirim ke ChatGPT"}
+
 Ini file tips_messy.csv dari tim operasional. Tolong bersihkan dan berikan
 statistik deskriptif total_bill.
-</div>
-```
+
+:::
 
 AI mengembalikan kode yang jalan tanpa error:
 
-```{=html}
-<div class="ai-raw">
-<span class="ai-raw-label">Output AI · kode yang "jalan"</span>
+::: {.ai-raw label="Output AI · kode yang &quot;jalan&quot;"}
+```
 library(tidyverse)
-df &lt;- read_csv("tips_messy.csv") %&gt;%
-  drop_na() %&gt;%
+df <- read_csv("tips_messy.csv") %>%
+  drop_na() %>%
   distinct()
 
 summary(df$total_bill)
@@ -119,20 +119,20 @@ summary(df$total_bill)
 # Output:
 #    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
 #   3.07   13.35   17.80   19.79   24.13   50.81
-</div>
 ```
+:::
 
 Hasilnya **terlihat sempurna**. Mean 19.79, median 17.80 — persis sama dengan
 dataset bersih di bab 01.1.
 
 Dan kamu tidak tahu apa yang baru saja terjadi.
 
-```{=html}
-<div class="verdict verdict-fail">
+::: {.verdict .verdict-fail}
+
 Kode ini berjalan. Hasilnya "benar". Dan kamu tidak punya cara menjelaskan
 apa yang dibuang untuk sampai ke sana.
-</div>
-```
+
+:::
 
 Mari kita bedah apa yang sebenarnya dilakukan dua baris itu:
 
@@ -322,12 +322,12 @@ pertanyaan itu bukan bagian dari tugas yang kamu berikan.
 Yang bisa dilakukan AI: menuliskan kode pembersihan setelah kamu menentukan
 aturannya. Yang tidak bisa: menentukan aturannya.
 
-```{=html}
-<div class="verdict verdict-pass">
+::: {.verdict .verdict-pass}
+
 Pembagian kerja yang benar: kamu menentukan apa yang dianggap valid, AI
 menuliskan kodenya. Bukan sebaliknya.
-</div>
-```
+
+:::
 
 ---
 
@@ -691,6 +691,39 @@ dijelaskan:
 
 ---
 
+## Coba sendiri: dari 255 ke 243
+
+Sel ini memuat file yang sama dengan yang dikirim tim operasional, lalu
+menghitung berapa baris yang tersisa setelah pemeriksaan dasar. Angka akhirnya
+harus cocok dengan `tips.csv`.
+
+```{webr}
+#| autorun: false
+#| label: sandbox-01-2
+library(dplyr)
+library(readr)
+
+kotor <- read_csv("data/tips_messy.csv", show_col_types = FALSE)
+acuan <- read_csv("data/tips.csv", show_col_types = FALSE)
+
+cat("baris file mentah :", nrow(kotor), "\n")
+cat("baris file acuan  :", nrow(acuan), "\n")
+# tips.csv sendiri memuat satu baris duplikat, jadi pembandingnya 243 unik.
+cat("baris unik acuan  :", n_distinct(acuan), "\n")
+cat("selisih           :", nrow(kotor) - n_distinct(acuan), "\n\n")
+
+# Kolom day ditulis dengan kapitalisasi berbeda-beda
+count(kotor, day)
+```
+
+Selisih 12 baris itu tidak hilang tanpa jejak: dua baris kosong, dua baris
+ringkasan Excel, dua nilai `size` mustahil, dan enam duplikat (3 buatan,
+1 duplikat asli `tips.csv`, 2 kembar setelah casing `day` dinormalisasi).
+Perhatikan `nrow(acuan)` memberi 244, bukan 243 — `tips.csv` memang memuat
+satu baris duplikat sejak awal.
+
+---
+
 ## Bagian 5 — The Business Memo
 
 ::: {.stage-label}
@@ -703,37 +736,35 @@ bab 01.1: **apa yang dibuang, dan apakah itu mengubah kesimpulan.**
 Kalau kamu tidak menyebutkannya, pembaca mengira kamu menerima data yang rapi —
 dan ketika angkamu berbeda dengan laporan keuangan, kamu tidak punya jawaban.
 
-```{=html}
-<div class="memo">
-<span class="memo-label">Memo · ke Head of Operations · draft</span>
+::: {.memo label="Memo · ke Head of Operations · draft"}
 
-<p><b>Ringkasan transaksi.</b> Dari ekspor kasir kami memperoleh
-<b>243 transaksi valid</b>. Nilai transaksi tipikal <b>$17.80</b> (median),
-dengan separuh transaksi di rentang <b>$13.35–$24.13</b> (IQR $10.78).
+**Ringkasan transaksi.** Dari ekspor kasir kami memperoleh
+**243 transaksi valid**. Nilai transaksi tipikal **$17.80** (median),
+dengan separuh transaksi di rentang **$13.35–$24.13** (IQR $10.78).
 Rata-rata $19.79 lebih tinggi karena ada sekelompok kecil tagihan besar,
-bukan karena transaksi biasanya mahal.</p>
+bukan karena transaksi biasanya mahal.
 
-<p><b>Pembersihan yang dilakukan.</b> File awal berisi 255 baris. Kami
+**Pembersihan yang dilakukan.** File awal berisi 255 baris. Kami
 membuang 12 baris, semuanya bisa dijelaskan: 2 baris kosong, 2 baris
 ringkasan Excel (TOTAL dan AVERAGE) yang ikut ter-ekspor, 2 baris dengan
 jumlah orang tidak masuk akal (0 dan 99), dan 6 baris duplikat. Selain itu
 kami menormalkan penulisan hari yang muncul dalam 12 variasi untuk 4 hari,
-dan memperbaiki 2 baris yang nilai tagihan dan tip-nya tertukar saat input.</p>
+dan memperbaiki 2 baris yang nilai tagihan dan tip-nya tertukar saat input.
 
-<p><b>Dampak pada kesimpulan.</b> Tidak ada. Median, IQR, dan pola sebaran
+**Dampak pada kesimpulan.** Tidak ada. Median, IQR, dan pola sebaran
 sama dengan perhitungan dari file yang belum dibersihkan — tapi angka
-transaksi berubah (243 vs 255). Untuk laporan keuangan, gunakan 243.</p>
+transaksi berubah (243 vs 255). Untuk laporan keuangan, gunakan 243.
 
-<p><b>Yang perlu diperbaiki di hulu.</b> Dua hal: (1) ekspor kasir
+**Yang perlu diperbaiki di hulu.** Dua hal: (1) ekspor kasir
 menyertakan baris ringkasan, sebaiknya dimatikan; (2) 12 variasi penulisan
 hari menunjukkan tidak ada validasi input di sistem. Ini bukan masalah data,
-ini masalah proses.</p>
+ini masalah proses.
 
-<p><b>Rekomendasi.</b> Pakai median $17.80 sebagai baseline transaksi
+**Rekomendasi.** Pakai median $17.80 sebagai baseline transaksi
 tipikal. Sebelum analisis tren bulanan, kami butuh konfirmasi periode
-ekspor — file ini tidak mencantumkan rentang tanggal.</p>
-</div>
-```
+ekspor — file ini tidak mencantumkan rentang tanggal.
+
+:::
 
 Perhatikan paragraf terakhir. Menyebutkan **masalah proses**, bukan hanya
 masalah data, adalah hal yang membedakan analyst dari tukang bersih-bersih.
@@ -741,18 +772,19 @@ Kalau penulisan hari punya 12 variasi, masalahnya bukan di file ini — masalahn
 di sistem yang menghasilkannya. Setiap bulan kamu akan membersihkan hal yang
 sama.
 
-```{=html}
-<div class="akd">
-<span class="akd-title">Angka → Konteks → Keputusan</span>
-<p><b>Angka.</b> 255 baris masuk, 243 valid keluar. Median $17.80,
-IQR $10.78, 12 baris dibuang dan dijelaskan.</p>
-<p><b>Konteks.</b> Kerusakan berasal dari ekspor Excel (baris ringkasan,
+::: {.akd label="Angka → Konteks → Keputusan"}
+
+**Angka.** 255 baris masuk, 243 valid keluar. Median $17.80,
+IQR $10.78, 12 baris dibuang dan dijelaskan.
+
+**Konteks.** Kerusakan berasal dari ekspor Excel (baris ringkasan,
 baris kosong) dan tidak adanya validasi input (12 variasi hari, 2 tipe
-tertukar). Kesimpulan statistik tidak berubah.</p>
-<p><b>Keputusan.</b> Pakai 243 untuk laporan keuangan. Minta tim mematikan
-baris ringkasan di ekspor. Butuh konfirmasi periode sebelum analisis tren.</p>
-</div>
-```
+tertukar). Kesimpulan statistik tidak berubah.
+
+**Keputusan.** Pakai 243 untuk laporan keuangan. Minta tim mematikan
+baris ringkasan di ekspor. Butuh konfirmasi periode sebelum analisis tren.
+
+:::
 
 ---
 

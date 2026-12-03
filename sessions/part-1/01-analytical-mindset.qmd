@@ -6,20 +6,23 @@ toc: true
 toc-depth: 3
 aliases:
   - /sessions/s-f1-deskriptif.html
-format:
-  html:
-    code-fold: true
+format: live-html
 ---
 
-```{=html}
-<div class="metrik-grid">
-  <div class="metrik"><span class="label">Bab</span><span class="nilai">01.1</span></div>
-  <div class="metrik"><span class="label">Tahap</span><span class="nilai">Frame → Memo</span></div>
-  <div class="metrik"><span class="label">Estimasi</span><span class="nilai">90 menit</span></div>
-  <div class="metrik"><span class="label">Dataset</span><span class="nilai">tips.csv (244)</span></div>
-  <div class="metrik"><span class="label">Prasyarat</span><span class="nilai">Nol</span></div>
-</div>
-```
+{{< include ../../_extensions/r-wasm/live/_knitr.qmd >}}
+
+
+::: {.metrik-grid}
+{{< metrik label="Bab" nilai="01.1" >}}
+
+{{< metrik label="Tahap" nilai="Frame → Memo" >}}
+
+{{< metrik label="Estimasi" nilai="90 menit" >}}
+
+{{< metrik label="Dataset" nilai="tips.csv (244)" >}}
+
+{{< metrik label="Prasyarat" nilai="Nol" >}}
+:::
 
 Ini bab yang saya pakai untuk membuktikan bahwa seri ini bekerja.
 
@@ -52,13 +55,12 @@ TAHAP 1 · FRAME
 
 Kamis sore, Head of Operations mengirim pesan.
 
-```{=html}
-<div class="prompt-box" style="border-left-color:#1F6F8B; background:#f4f9fb;">
-<span class="prompt-label" style="color:#1F6F8B;">Slack · Head of Operations</span>
+::: {.prompt-box .prompt-human label="Slack · Head of Operations"}
+
 "Fajar, restoran kita transaksinya normal nggak sih? Pelanggan biasanya
 habis berapa? Mau saya pakai buat set target bulan depan."
-</div>
-```
+
+:::
 
 Perhatikan betapa samarnya itu. Tiga pertanyaan berbeda tersembunyi di dalamnya:
 
@@ -98,18 +100,16 @@ TAHAP 2 · PROMPT AI
 
 Kamu membuka ChatGPT, melampirkan `tips.csv`, dan menulis:
 
-```{=html}
-<div class="prompt-box">
-<span class="prompt-label">Prompt · dikirim ke ChatGPT</span>
+::: {.prompt-box label="Prompt · dikirim ke ChatGPT"}
+
 Tolong berikan statistik deskriptif dari file tips.csv ini.
-</div>
-```
+
+:::
 
 Jawabannya datang dalam dua detik.
 
-```{=html}
-<div class="ai-raw">
-<span class="ai-raw-label">Output AI · diterima dalam 2 detik</span>
+::: {.ai-raw label="Output AI · diterima dalam 2 detik"}
+```
 File tips.csv berisi 244 transaksi dengan 7 kolom.
 
 Statistik deskriptif total_bill:
@@ -123,20 +123,20 @@ Statistik deskriptif tip:
   - Simpangan baku    : 1.38
 
 Rata-rata transaksi pelanggan adalah $19.79.
-</div>
 ```
+:::
 
 Semua angka di output itu **benar**. Saya sudah memverifikasinya: mean
 `total_bill` memang 19.7859, SD memang 8.9024, minimum 3.07, maksimum 50.81.
 
 Dan tetap saja, kalau kamu mengirim ini ke bos, kamu gagal.
 
-```{=html}
-<div class="verdict verdict-fail">
+::: {.verdict .verdict-fail}
+
 Kalau kamu kirim output ini ke bos, kamu gagal. Bukan karena angkanya salah —
 karena angkanya menyesatkan.
-</div>
-```
+
+:::
 
 Tiga alasan, dan tidak satu pun soal perhitungan:
 
@@ -705,6 +705,36 @@ Menulis kode adalah bentuk verifikasi, bukan bentuk produksi.
 
 ---
 
+## Coba sendiri: mean menipu, median tidak
+
+Jalankan sel ini setelah membaca Bab 3. Ia menghitung angka yang sama dengan
+output AI, lalu menambahkan satu angka yang tidak diberikan AI: median.
+
+```{webr}
+#| autorun: false
+#| label: sandbox-01-1
+library(dplyr)
+library(readr)
+
+tips <- read_csv("data/tips.csv", show_col_types = FALSE)
+
+tips |>
+  summarise(
+    n        = n(),
+    mean     = mean(total_bill),
+    median   = median(total_bill),
+    sd       = sd(total_bill),
+    q1       = quantile(total_bill, 0.25),
+    q3       = quantile(total_bill, 0.75)
+  ) |>
+  mutate(across(where(is.numeric), \(x) round(x, 2)))
+```
+
+Sekarang buang sembilan transaksi terbesar dan jalankan ulang. Mean bergerak,
+median hampir tidak. Itulah alasan memo memakai median.
+
+---
+
 ## Bagian 5 — The Business Memo
 
 ::: {.stage-label}
@@ -714,32 +744,30 @@ TAHAP 7 · COMMUNICATE
 Ini output yang benar-benar dikirim. Bukan output R, bukan tangkapan layar
 konsol. Satu paragraf, angka yang relevan, dan keputusan yang jelas.
 
-```{=html}
-<div class="memo">
-<span class="memo-label">Memo · ke Head of Operations · draft</span>
+::: {.memo label="Memo · ke Head of Operations · draft"}
 
-<p><b>Ringkasan transaksi.</b> Nilai transaksi tipikal pelanggan kita adalah
-<b>$17.80</b> (median), dengan separuh transaksi berada di rentang
-<b>$13.35–$24.13</b> (IQR $10.78). Rata-rata $19.79 lebih tinggi dari median —
+**Ringkasan transaksi.** Nilai transaksi tipikal pelanggan kita adalah
+**$17.80** (median), dengan separuh transaksi berada di rentang
+**$13.35–$24.13** (IQR $10.78). Rata-rata $19.79 lebih tinggi dari median —
 artinya sebarannya miring ke kanan karena ada sekelompok kecil tagihan besar,
-bukan karena transaksi biasanya mahal.</p>
+bukan karena transaksi biasanya mahal.
 
-<p><b>Segmen tagihan besar.</b> Ada <b>9 transaksi di atas $40.30</b>
+**Segmen tagihan besar.** Ada **9 transaksi di atas $40.30**
 (maksimum $50.81). Tujuh di antaranya terjadi di akhir pekan, dua di Kamis
 makan siang. Ini bukan kesalahan data — ini segmen pelanggan tersendiri
-(rombongan besar atau pesanan lebih banyak) yang layak ditangani terpisah.</p>
+(rombongan besar atau pesanan lebih banyak) yang layak ditangani terpisah.
 
-<p><b>Rekomendasi target.</b> Untuk target bulan depan, pakai <b>$17.80</b>
+**Rekomendasi target.** Untuk target bulan depan, pakai **$17.80**
 sebagai baseline "transaksi tipikal", bukan $19.79. Kalau kita memakai
 $19.79, separuh pelanggan akan berada di bawah target sejak awal. Untuk
 proyeksi revenue, gunakan mean × jumlah transaksi — tapi jangan pakai angka
-itu sebagai gambaran pelanggan biasa.</p>
+itu sebagai gambaran pelanggan biasa.
 
-<p><b>Catatan data.</b> Satu baris duplikat ditemukan (243 transaksi unik dari
+**Catatan data.** Satu baris duplikat ditemukan (243 transaksi unik dari
 244 baris). Kesimpulan statistik tidak berubah, tapi angka transaksi yang
-dilaporkan sebaiknya memakai 243. Data tidak memiliki nilai kosong.</p>
-</div>
-```
+dilaporkan sebaiknya memakai 243. Data tidak memiliki nilai kosong.
+
+:::
 
 Perhatikan apa yang **tidak** ada di memo itu: variance, skew 0.67, nilai z,
 kode R, istilah "Tukey fences". Semua itu kerjaan saya, bukan informasi yang
@@ -748,18 +776,19 @@ dibutuhkan pembaca. Yang ada hanya angka yang bisa dipakai mengambil keputusan.
 Perhatikan juga kalimat terakhir. Menyebutkan duplikat dan keterbatasan data
 bukan tanda kelemahan — itu yang membuat pembaca mempercayai sisa memo.
 
-```{=html}
-<div class="akd">
-<span class="akd-title">Angka → Konteks → Keputusan</span>
-<p><b>Angka.</b> Median $17.80, IQR $10.78, 9 transaksi di atas $40.30,
-243 transaksi unik.</p>
-<p><b>Konteks.</b> Skew kanan karena segmen tagihan besar; 7 dari 9 outlier
-di akhir pekan; 1 baris duplikat ditemukan.</p>
-<p><b>Keputusan.</b> Pakai median $17.80 sebagai baseline target transaksi
+::: {.akd label="Angka → Konteks → Keputusan"}
+
+**Angka.** Median $17.80, IQR $10.78, 9 transaksi di atas $40.30,
+243 transaksi unik.
+
+**Konteks.** Skew kanan karena segmen tagihan besar; 7 dari 9 outlier
+di akhir pekan; 1 baris duplikat ditemukan.
+
+**Keputusan.** Pakai median $17.80 sebagai baseline target transaksi
 tipikal; tangani segmen $40+ terpisah; laporkan 243 transaksi; butuh data
-multi-periode sebelum menyimpulkan pola hari.</p>
-</div>
-```
+multi-periode sebelum menyimpulkan pola hari.
+
+:::
 
 ---
 

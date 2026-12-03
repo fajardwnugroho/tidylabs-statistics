@@ -1,0 +1,891 @@
+---
+title: "00.2 · Anatomi Satu Baris R"
+subtitle: "PART 0 · R for Vibes Analytics · Tooling · 60 menit"
+sidebar: seri
+toc: true
+toc-depth: 3
+format: live-html
+---
+
+{{< include ../../_extensions/r-wasm/live/_knitr.qmd >}}
+
+
+::: {.metrik-grid}
+{{< metrik label="Bab" nilai="00.2" >}}
+
+{{< metrik label="Tahap" nilai="Ingest" >}}
+
+{{< metrik label="Estimasi" nilai="60 menit" >}}
+
+{{< metrik label="Dataset" nilai="tips.csv (244)" >}}
+
+{{< metrik label="Prasyarat" nilai="00.1" >}}
+:::
+
+Di bab sebelumnya kamu menolak kode tanpa bisa menulisnya. Sekarang kita naikkan
+satu tingkat: **kamu harus bisa menjelaskan setiap bagian dari satu baris kode.**
+
+Barisnya cuma satu, dan ini baris yang paling sering kamu terima dari AI:
+
+```r
+tips <- read_csv("data/tips.csv")
+```
+
+Tiga puluh satu karakter tanpa spasi. Dua tanda kurung, sepasang tanda kutip,
+satu operator panah, satu garis miring, satu titik. Kalau satu saja dari simbol
+itu salah, kamu dapat salah satu dari dua hal: error yang jelas, atau — lebih
+berbahaya — **data yang salah tanpa error sama sekali.**
+
+::: {.callout-important}
+## Yang akan kamu bisa setelah bab ini
+
+- Menamai empat komponen setiap baris R: nama, argumen, nilai, dan hasil.
+- Menjelaskan kenapa `"data/tips.csv"` butuh tanda kutip dan `tips` tidak.
+- Membaca notifikasi `read_csv()` yang biasanya diabaikan orang.
+- Mengenali tiga cara `read_csv()` gagal diam-diam, dan satu baris kode yang
+  menangkap semuanya.
+:::
+
+---
+
+## Bagian 1 — The Business Ask
+
+::: {.stage-label}
+TAHAP 2 · INGEST
+:::
+
+Kamu baru bergabung di sebuah tim. Hari pertama, kamu diminta melanjutkan
+pekerjaan analyst sebelumnya. Yang kamu temukan: satu folder berisi
+`analisis_final_v2.R`, `analisis_final_v2_FIX.R`, dan `analisis_final_FINAL.R`.
+Tidak ada dokumentasi.
+
+Yang kamu butuhkan bukan penjelasan bisnis — kamu butuh tahu **apakah ketiga file
+itu membaca data yang sama.**
+
+::: {.prompt-box .prompt-human label="Pesan · dari lead analyst"}
+
+"Pakai yang FIX ya, yang FINAL itu punya anak magang dan angkanya beda.
+Selisihnya nggak besar sih, kayaknya cuma soal barisnya kepotong."
+
+:::
+
+"Cuma soal barisnya kepotong" adalah kalimat yang harus membuat telingamu
+berdiri. Dalam bahasa statistik: **grain datanya berubah**, dan itu bukan detail.
+Itu seluruh analisis.
+
+| Yang dikatakan | Yang sebenarnya ditanyakan |
+|---|---|
+| "Pakai yang FIX" | Apakah dua file itu membaca sumber yang sama? |
+| "Angkanya beda, nggak besar" | Beda berapa, dan apakah bedanya sistematis? |
+| "Cuma barisnya kepotong" | 244 jadi berapa? Dan baris mana yang hilang? |
+
+Jawaban untuk ketiganya ada di satu tempat: baris `read_csv()` di awal setiap
+file. Kalau baris itu berbeda, sisanya tidak perlu dibandingkan.
+
+::: {.callout-note}
+## Aturan main seri ini
+
+Kamu tidak akan dinilai dari kode yang kamu tulis. Kamu akan dinilai dari
+keputusan yang kamu ambil dari angka.
+
+Bab ini melatih satu keputusan spesifik: **sebelum percaya angka apa pun,
+pastikan dulu data yang dibaca memang data yang kamu kira.**
+:::
+
+---
+
+## Bagian 2 — The AI Copilot
+
+::: {.stage-label}
+TAHAP 2 · PROMPT AI
+:::
+
+Kamu bertanya ke ChatGPT, dengan niat baik: kamu ingin memahami kodenya.
+
+::: {.prompt-box label="Prompt · dikirim ke ChatGPT"}
+
+Jelaskan baris ini artinya apa:
+
+tips <- read_csv("data/tips.csv")
+
+:::
+
+Jawabannya benar. Semuanya benar. Dan tidak satu pun berguna.
+
+::: {.ai-raw label="Output AI · diterima dalam 4 detik"}
+```
+Baris tersebut merupakan ekspresi assignment dalam R yang menggunakan
+operator panah kiri (<-) untuk menetapkan hasil pemanggilan fungsi
+read_csv() dari paket readr ke dalam objek bernama "tips".
+
+Fungsi read_csv() sendiri merupakan wrapper dari read_delim() dengan
+delimiter koma, yang mengembalikan objek bertipe spec_tbl_df yang
+merupakan subkelas dari tbl_df dan data.frame. Argumen pertama, yaitu
+"data/tips.csv", adalah path relatif terhadap working directory saat ini.
+
+Secara teknis, proses parsing melibatkan pembacaan header untuk
+menentukan tipe kolom melalui mekanisme guessing yang menggunakan
+sample 1000 baris pertama...
+```
+:::
+
+Bacalah dua kali. Sekarang tanyakan: **apa yang kamu bisa lakukan setelah
+membaca jawaban itu, yang tidak bisa kamu lakukan sebelumnya?**
+
+Jawabannya: tidak ada. Kamu masih tidak tahu apakah `data/tips.csv` itu file yang
+benar, apakah 244 barisnya utuh, dan apa yang harus kamu periksa kalau angkanya
+aneh.
+
+::: {.verdict .verdict-fail}
+
+Penjelasan yang benar tapi tidak bisa dipakai bukan penjelasan. AI menjelaskan
+mekanisme internal yang tidak akan pernah kamu sentuh, dan melewatkan
+satu-satunya hal yang menentukan: apakah data yang masuk itu data yang benar.
+
+:::
+
+Tiga masalah dengan jawaban itu:
+
+1. **Ia menjawab "apa arti baris ini", bukan "apa yang harus aku curigai".**
+   Kamu tidak butuh tahu `read_delim()` ada di baliknya. Kamu butuh tahu kapan
+   `read_csv()` memberi hasil yang salah tanpa error.
+2. **Ia menyebut istilah yang tidak kamu pakai lagi.** `spec_tbl_df`,
+   `tbl_df`, `wrapper`, "mekanisme guessing" — semuanya akan kamu lupakan dalam
+   satu jam, dan tidak satu pun mengubah keputusanmu.
+3. **Ia tidak menyebut notifikasi yang sebenarnya tercetak di layarmu.** Saat
+   kamu menjalankan baris itu, R mencetak sesuatu. Kamu mengabaikannya. AI juga
+   mengabaikannya.
+
+---
+
+## Bagian 3 — The Fundamental Check
+
+::: {.stage-label}
+TAHAP 2 · INGEST
+:::
+
+Kita bedah baris itu menjadi potongan-potongan kecil, lalu lihat apa yang bisa
+salah di tiap potongan.
+
+### 3.1 Empat komponen, bukan tujuh belas karakter
+
+```r
+tips <- read_csv("data/tips.csv")
+```
+
+| Bagian | Nama | Perannya | Kalau salah |
+|---|---|---|---|
+| `tips` | nama objek | wadah untuk hasil | hasil hilang, atau menimpa objek lain |
+| `<-` | operator assignment | menaruh hasil ke dalam wadah | hasil tercetak tapi tidak tersimpan |
+| `read_csv` | nama fungsi | alat yang dipanggil | error: fungsi tidak ditemukan |
+| `("data/tips.csv")` | argumen | bahan yang diberikan ke alat | error, atau **data salah tanpa error** |
+
+Perhatikan kolom terakhir. Tiga komponen pertama gagal dengan berisik. Hanya
+yang keempat yang bisa gagal dengan diam — dan justru itu yang paling sering
+salah, karena itu satu-satunya bagian yang kamu tulis sendiri.
+
+```{r}
+#| label: muat-data
+#| output: false
+
+library(tidyverse)
+
+tips <- read_csv("data/tips.csv", show_col_types = FALSE)
+```
+
+```{r}
+#| label: tiga-gagal-berisik
+#| error: true
+
+# 1. Nama salah ketik — tapi ini masih "jalan"
+tipss <- read_csv("data/tips.csv", show_col_types = FALSE)
+cat("objek tips ada?", exists("tips"), "| objek tipss ada?", exists("tipss"), "\n")
+
+# 2. Fungsi salah ketik
+try(read_cvs("data/tips.csv"), silent = TRUE) |> inherits("try-error")
+```
+
+Yang pertama itu penting. `tipss` bukan error — R dengan senang hati membuat objek
+baru. Baru ketika baris berikutnya memanggil `tips`, kamu dapat error yang
+menunjuk ke tempat yang salah.
+
+### 3.2 Kenapa `"data/tips.csv"` butuh tanda kutip, dan `tips` tidak
+
+Ini pertanyaan yang paling sering ditanyakan pemula, dan jawabannya menjelaskan
+seluruh cara R membaca kode.
+
+```{r}
+#| label: kutip-vs-tanpa-kutip
+#| error: true
+
+c(dengan_kutip = is.character("data/tips.csv"))
+
+# Tanpa tanda kutip: R mengira kamu menyebut nama objek
+try(read_csv(data/tips.csv), silent = TRUE) |> as.character()
+```
+
+Pesannya: **`object 'tips.csv' not found`**. Bukan "file not found". R tidak
+sedang mencari file — ia sedang mencari **variabel** bernama `tips.csv`.
+
+Ini aturan yang berulang di seluruh R:
+
+| Ditulis | R membacanya sebagai |
+|---|---|
+| `"data/tips.csv"` | teks literal — sebuah nilai |
+| `data/tips.csv` | nama objek — sesuatu yang harus dicari di environment |
+| `tips` | nama objek |
+| `"tips"` | teks literal, empat huruf |
+
+Tanda kutip adalah cara kamu memberitahu R: *"jangan cari ini, ini teks."* Tanpa
+tanda kutip, R menganggap setiap kata adalah nama sesuatu.
+
+::: {.callout-tip}
+## Konsekuensinya yang sering terlewat
+
+Aturan yang sama menjelaskan kenapa `filter(day == "Sun")` butuh tanda kutip
+tapi `filter(total_bill > 40)` tidak.
+
+`day` adalah nama kolom — R tahu cara mencarinya di dalam data frame.
+`"Sun"` adalah teks yang kamu bandingkan. Kalau kamu menulis
+`filter(day == Sun)`, R akan mencari objek bernama `Sun` dan gagal.
+
+Aturan tunggalnya: **angka dan nama kolom tidak dikutip, teks dikutip.**
+:::
+
+### 3.3 `data/` itu bagian dari nama file, bukan hiasan
+
+```{r}
+#| label: path-salah
+#| error: true
+
+# Tanpa folder
+try(read_csv("tips.csv"), silent = TRUE) |> as.character()
+```
+
+Pesannya menyebut lokasi persis yang R periksa:
+`current working directory: '/Users/.../tidylabs-statistics'`.
+
+Itu konsep yang perlu kamu pegang: **path relatif selalu dihitung dari working
+directory, bukan dari lokasi file `.R` yang sedang kamu jalankan.** Dua hal itu
+sering berbeda, dan perbedaannya adalah sumber error "padahal filenya ada".
+
+```{r}
+#| label: working-directory
+
+cwd <- getwd()
+c(working_directory = cwd,
+  file_ada_di_sana = file.exists("data/tips.csv"),
+  file_ada_di_root = file.exists("tips.csv"))
+```
+
+`data/` bukan dekorasi. Ia memberi tahu R bahwa file itu ada di **subfolder**
+bernama `data` di dalam working directory. Hapus `data/`, dan R mencari di tempat
+yang salah.
+
+::: {.callout-warning}
+## Tiga cara aman menulis path, dan satu yang berbahaya
+
+| Cara | Contoh | Kapan dipakai |
+|---|---|---|
+| Relatif dari proyek | `"data/tips.csv"` | **selalu**, kalau proyekmu punya struktur folder |
+| Relatif eksplisit | `"./data/tips.csv"` | sama saja, lebih jelas dibaca |
+| `here()` | `here("data", "tips.csv")` | proyek besar dengan banyak subfolder |
+| Absolut | `"/Users/kamu/.../tips.csv"` | **jangan** — rusak di komputer orang lain |
+
+Path absolut adalah alasan paling umum skrip tidak bisa dijalankan orang lain.
+Ia juga alasan nomor satu kenapa analisis tidak bisa direproduksi.
+:::
+
+### 3.4 Notifikasi yang selalu diabaikan
+
+Sekarang jalankan baris aslinya, tanpa `show_col_types = FALSE`:
+
+```{r}
+#| label: notifikasi-asli
+tips <- read_csv("data/tips.csv")
+```
+
+Ada tiga informasi di situ, dan semuanya penting:
+
+| Baris pesan | Yang diberitahukan |
+|---|---|
+| `Rows: 244 Columns: 7` | bentuk data yang berhasil dibaca |
+| `Delimiter: ","` | pemisah yang ditebak readr |
+| `chr (4): sex, smoker, day, time` | empat kolom dibaca sebagai teks |
+| `dbl (3): total_bill, tip, size` | tiga kolom dibaca sebagai angka |
+| `Use spec() to retrieve...` | cara melihat keputusan lengkapnya |
+
+Ini bukan pemberitahuan error. Ini **laporan keputusan yang dibuat untukmu**.
+readr menebak tipe setiap kolom dari 1000 baris pertama, dan memberitahumu
+hasilnya. Kalau kamu tidak membacanya, kamu tidak tahu apa yang ditebak.
+
+```{r}
+#| label: spec-dan-problems
+
+tibble(
+  pertanyaan = c("Tipe apa yang ditebak?", "Ada baris yang gagal di-parse?"),
+  jawaban = c(
+    paste(names(spec(tips)$cols), collapse = ", "),
+    paste(nrow(problems(tips)), "masalah")
+  )
+)
+```
+
+Nol masalah. File ini bersih. Tapi kamu baru tahu itu karena **memeriksa**, bukan
+karena tidak ada error yang muncul.
+
+::: {.callout-note}
+## Kenapa `show_col_types = FALSE` bukan cara menyembunyikan masalah
+
+Sepanjang seri ini kamu akan melihat `show_col_types = FALSE` di hampir semua
+chunk. Itu bukan karena pesannya tidak penting — tapi karena pesan yang sama
+muncul 45 kali dan mengotori halaman.
+
+Yang tidak boleh kamu lakukan: memakai `show_col_types = FALSE` sebagai
+**pengganti** pemeriksaan. Ia mematikan pesan, bukan masalahnya. Kalau file
+punya 5 baris gagal di-parse, `problems()` tetap melaporkannya.
+:::
+
+### 3.5 Tiga kegagalan diam, satu penangkap
+
+Ini inti bab ini. Semua contoh di bawah **tidak menghasilkan error**. Semuanya
+menghasilkan data frame yang tampak wajar.
+
+**Kegagalan 1 — `col_names` yang kurang satu.**
+
+```{r}
+#| label: gagal-nama-pendek
+
+pendek <- read_csv("data/tips.csv", c("total_bill", "tip", "sex"),
+                   show_col_types = FALSE)
+
+c(nrow = nrow(pendek), ncol = ncol(pendek),
+  semua_karakter = all(sapply(pendek, is.character)))
+```
+
+**245 baris, tujuh kolom, semuanya karakter.** Perhatikan: 244 jadi 245, karena
+baris header ikut terbaca sebagai data. Dan `total_bill` sekarang berisi teks
+`"total_bill"` di baris pertama, bukan angka.
+
+```{r}
+#| label: gagal-nama-pendek-isi
+pendek[1, 1:3]
+```
+
+Sekarang coba hitung rata-rata:
+
+```{r}
+#| label: gagal-nama-pendek-mean
+mean(pendek$total_bill)
+```
+
+Bukan error — **`NA` dengan warning**. Kalau chunk-mu ber-`warning: false`, kamu
+tidak akan melihat apa pun. Kamu akan mendapat `NA` di tabel dan menganggap
+datanya kosong.
+
+**Kegagalan 2 — `col_types` yang memaksa tipe salah.**
+
+```{r}
+#| label: gagal-tipe-salah
+
+salah_tipe <- read_csv("data/tips.csv",
+                       col_types = cols(size = col_character()),
+                       show_col_types = FALSE)
+
+c(kelas_size = class(salah_tipe$size)[1],
+  rata_size = tryCatch(mean(salah_tipe$size), warning = function(w) "NA (warning)"))
+```
+
+Kamu memaksa `size` jadi teks. `read_csv()` menurut. Hasilnya data frame yang
+valid, dengan satu kolom yang tidak bisa dihitung. Tidak ada error.
+
+**Kegagalan 3 — argumen yang masuk ke posisi salah.**
+
+```{r}
+#| label: gagal-posisi
+
+# read_csv() punya 20 argumen. Yang kedua adalah col_names, bukan na.
+# Ini yang terjadi kalau kamu asal menaruh nilai:
+posisi <- read_csv("data/tips.csv", NA, show_col_types = FALSE)
+
+c(nrow = nrow(posisi), pertama = names(posisi)[1])
+```
+
+`NA` masuk ke `col_names`, dan R membacanya sebagai "tidak ada nama kolom".
+Hasilnya `X1` sampai `X7`, dan baris header jadi data. Tanpa error.
+
+**Penangkapnya: satu baris.**
+
+```{r}
+#| label: penangkap
+
+periksa_data <- function(df, harapan_n, harapan_kolom, harapan_tipe) {
+  hasil <- c(
+    n_benar       = nrow(df) == harapan_n,
+    kolom_sama    = identical(sort(names(df)), sort(harapan_kolom)),
+    tanpa_masalah = nrow(problems(df)) == 0,
+    tipe_benar    = identical(
+      sapply(df, function(k) class(k)[1]),
+      harapan_tipe[names(sapply(df, function(k) class(k)[1]))]
+    )
+  )
+  names(hasil)[!hasil]
+}
+
+tipe_tips <- c(total_bill = "numeric", tip = "numeric", sex = "character",
+               smoker = "character", day = "character", time = "character",
+               size = "numeric")
+
+periksa_data(tips, 244,
+             c("total_bill", "tip", "sex", "smoker", "day", "time", "size"),
+             tipe_tips)
+```
+
+`character(0)` berarti tidak ada satu pun pemeriksaan yang gagal. Titik
+terpenting: pemeriksaan keempat — `tipe_benar` — adalah satu-satunya yang
+menangkap `col_types` yang dipaksa. Tanpa itu, `salah_tipe` akan lolos.
+
+Sekarang bandingkan dengan versi yang rusak:
+
+```{r}
+#| label: penangkap-gagal
+
+kolom_tips <- c("total_bill", "tip", "sex", "smoker", "day", "time", "size")
+
+list(
+  normal      = tips,
+  nama_pendek = pendek,
+  tipe_salah  = salah_tipe
+) |>
+  purrr::imap(\(df, nama) {
+    gagal <- periksa_data(df, 244, kolom_tips, tipe_tips)
+    tibble(versi   = nama,
+           masalah = if (length(gagal)) paste(gagal, collapse = ", ") else "tidak ada")
+  }) |>
+  purrr::list_rbind()
+```
+
+Inilah bedanya memeriksa dan mengasumsikan. Ketiga versi itu **tampak sama** kalau
+kamu hanya melihat `head()`. Yang membedakan hanya pemeriksaan eksplisit terhadap
+angka yang kamu harapkan.
+
+Perhatikan `salah_tipe`: ia lolos pemeriksaan jumlah baris, nama kolom, dan
+masalah parse. Satu-satunya yang menangkapnya adalah `tipe_benar`. Itu sebabnya
+empat pemeriksaan itu ada, bukan satu.
+
+::: {.callout-warning}
+## Kenapa `head()` tidak cukup
+
+`head()` menampilkan enam baris pertama. Kalau file-mu kehilangan 190 baris di
+tengah, `head()` tidak akan menunjukkannya. Kalau tipe kolom berubah di baris
+ke-500, `head()` juga tidak.
+
+`glimpse()`, `dim()`, dan `problems()` memberi tahu tentang **seluruh** data.
+`head()` hanya memberi tahu tentang awal data. Untuk file 244 baris bedanya
+kecil. Untuk file 244.000 baris, bedanya adalah seluruh analisismu.
+:::
+
+---
+
+## Bagian 4 — Manual R Execution
+
+::: {.stage-label}
+TAHAP 2 · INGEST
+:::
+
+Tiga fungsi, dalam urutan yang selalu sama. Ini urutan yang akan kamu pakai di
+setiap bab berikutnya.
+
+### 4.1 `read_csv()` — dengan laporan, bukan tanpa
+
+```{r}
+#| label: manual-baca
+tips <- read_csv("data/tips.csv")
+```
+
+Biarkan pesannya muncul sekali. Baca. Baru setelah itu matikan.
+
+### 4.2 `glimpse()` — bentuk dan tipe, sekaligus
+
+```{r}
+#| label: manual-glimpse
+glimpse(tips)
+```
+
+Perhatikan yang diberitahukan: `Rows: 244`, tujuh kolom, tipe tiap kolom di
+dalam kurung sudut (`<dbl>` untuk angka, `<chr>` untuk teks), dan nilai-nilai
+awal. Dalam satu panggilan kamu dapat tiga hal yang biasanya butuh tiga
+panggilan terpisah (`dim()`, `str()`, `head()`).
+
+### 4.3 `problems()` — yang tidak pernah muncul di tutorial
+
+```{r}
+#| label: manual-problems
+problems(tips)
+```
+
+Nol baris. Itu jawaban yang kamu inginkan. Tapi yang lebih penting: kamu **tahu**
+jawabannya, bukan mengasumsikannya.
+
+```{r}
+#| label: manual-ringkas
+
+tibble(
+  pemeriksaan = c("jumlah baris", "jumlah kolom", "baris gagal di-parse"),
+  nilai       = c(nrow(tips), ncol(tips), nrow(problems(tips))),
+  harapan     = c(244, 7, 0),
+  cocok       = nilai == harapan
+)
+```
+
+### 4.4 Kenapa urutan ini, bukan urutan lain
+
+| Urutan | Yang terjadi kalau salah |
+|---|---|
+| baca → periksa bentuk → periksa masalah → analisis | kesalahan tertangkap sebelum menyebar |
+| baca → analisis → periksa saat hasilnya aneh | kamu sudah membuat 12 grafik dari data yang salah |
+| baca → `summary()` → kirim | kamu mengirim ringkasan dari data yang salah |
+
+Urutan itu bukan soal disiplin pribadi. Ia soal biaya. Memeriksa di awal butuh
+30 detik. Menemukan kesalahannya setelah presentasi butuh satu minggu.
+
+::: {.callout-note}
+## Yang perlu kamu hafal, dan yang tidak
+
+**Hafal:** `read_csv()` → `glimpse()` → `problems()`. Tiga fungsi, satu urutan.
+
+**Tidak perlu hafal:** 20 argumen `read_csv()`, nama kelas `spec_tbl_df`, apa itu
+`read_delim()`, dan berapa baris yang di-sample untuk menebak tipe.
+
+Yang pertama mengubah keputusanmu. Yang kedua hanya membuatmu terdengar pintar di
+rapat — dan itu bukan tujuan seri ini.
+:::
+
+---
+
+## Coba sendiri: membaca satu baris
+
+Sel di bawah menjalankan `read_csv()` yang sama dengan kode kolegamu, tapi
+dengan laporan yang tidak disembunyikan. Perhatikan tipe kolom yang dicetak
+`glimpse()` — itu bagian dari "apa yang kamu baca", bukan detail teknis.
+
+```{webr}
+#| autorun: false
+#| label: sandbox-00-2
+library(dplyr)
+library(readr)
+
+tips <- read_csv("data/tips.csv")
+glimpse(tips)
+```
+
+Coba hapus `"data/"` dari path-nya, lalu jalankan lagi. Pesan error yang
+muncul adalah teman, bukan musuh: ia menyebut nama file yang dicari dan
+direktori kerja yang dipakai.
+
+---
+
+## Bagian 5 — The Business Memo
+
+::: {.stage-label}
+TAHAP 7 · COMMUNICATE
+:::
+
+Di bab 00.1 memo-nya adalah balasan Slack. Di sini hasilnya lebih kecil lagi:
+**satu kalimat yang kamu kirim sebelum mulai bekerja.**
+
+::: {.memo label="Balasan Slack · ke lead analyst · 3 baris"}
+
+**Angka.** Ketiga file membaca sumber yang sama: `data/tips.csv`,
+244 baris, 7 kolom, 0 baris gagal di-parse. Selisih yang kamu lihat bukan dari
+pembacaan data.
+
+**Konteks.** Aku cek `read_csv()` di masing-masing file — argumen dan
+path-nya identik. Jadi "barisnya kepotong" terjadi setelah data masuk, bukan
+saat dibaca. Itu berarti ada `filter()` atau `drop_na()` di salah satu file
+yang tidak ada di yang lain.
+
+**Keputusan.** Aku pakai yang FIX, dan aku akan telusuri transformasi
+setelah `read_csv()` sampai ketemu mana yang membuang baris. Aku kabari
+sebelum kirim angka apa pun.
+
+:::
+
+Perhatikan bahwa memo ini **tidak menjawab pertanyaan awal**. Lead analyst
+bertanya "pakai yang mana". Kamu menjawab "yang FIX, dan ini alasan yang lebih
+kuat dari yang kamu berikan".
+
+::: {.akd label="Angka → Konteks → Keputusan"}
+
+**Angka.** 244 baris, 7 kolom, 0 masalah parse, di ketiga file.
+
+**Konteks.** Pembacaan data identik; perbedaan muncul setelahnya.
+
+**Keputusan.** Pakai FIX, telusuri transformasi, laporkan sebelum kirim.
+
+:::
+
+::: {.callout-warning}
+## Yang tidak boleh kamu lakukan
+
+Menjawab "oke, pakai FIX" lalu mulai bekerja. Kamu baru saja mewarisi keputusan
+orang lain tanpa memeriksanya, dan itu persis kesalahan yang bab 00.1 ajarkan
+untuk kamu tolak.
+
+Satu pemeriksaan tiga detik mengubah "kayaknya cuma barisnya kepotong" jadi
+"aku tahu di mana barisnya hilang". Itu seluruh nilaimu sebagai analyst.
+:::
+
+---
+
+## Latihan
+
+### Soal 1 — Baca pesannya
+
+Jalankan baris ini dan tulis ulang **setiap** informasi yang diberikannya, dalam
+bahasa manusia:
+
+```r
+read_csv("data/tips.csv")
+```
+
+::: {.callout-tip collapse="true"}
+## Hint
+
+Ada empat hal: jumlah baris dan kolom, delimiter, kolom teks, kolom angka.
+Yang keempat adalah saran, bukan informasi.
+:::
+
+::: {.callout-note collapse="true"}
+## Solusi
+
+```{r}
+#| label: solusi-1
+#| code-fold: false
+tips <- read_csv("data/tips.csv")
+```
+
+Terjemahannya:
+
+- **"Rows: 244 Columns: 7"** — file ini punya data untuk 244 transaksi, dengan
+  7 variabel per transaksi.
+- **"Delimiter: ','"** — readr menebak pemisah kolomnya koma. Kalau file-mu
+  pakai titik koma (umum di Excel berbahasa Indonesia), ini akan berbeda dan
+  kamu perlu `delim = ";"`.
+- **"chr (4): sex, smoker, day, time"** — empat kolom berisi teks. Ini benar:
+  semuanya kategori.
+- **"dbl (3): total_bill, tip, size"** — tiga kolom berisi angka desimal.
+  `size` sebenarnya bilangan bulat, tapi `dbl` tetap aman untuk perhitungan.
+- **"Use spec() ..."** — jika kamu ingin melihat keputusan lengkapnya, bukan
+  ringkasannya.
+
+Yang tidak dikatakan pesan itu, dan harus kamu periksa sendiri: apakah 244 itu
+angka yang benar. readr melaporkan apa yang **dibaca**, bukan apa yang
+**seharusnya**.
+:::
+
+### Soal 2 — Kenapa tanda kutip
+
+Jelaskan, tanpa menjalankan kode, apa yang terjadi pada masing-masing baris ini:
+
+1. `read_csv(data/tips.csv)`
+2. `read_csv("data/tips.csv")`
+3. `read_csv(tips)`
+4. `read_csv("tips")`
+
+::: {.callout-tip collapse="true"}
+## Hint
+
+Tiga error, satu berhasil. Tapi ketiga error itu mempermalukan orang yang
+berbeda.
+:::
+
+::: {.callout-note collapse="true"}
+## Solusi
+
+| # | Yang terjadi | Pesan error menyebut |
+|---|---|---|
+| 1 | **Error.** R mencari variabel bernama `tips.csv`. | `object 'tips.csv' not found` |
+| 2 | Berhasil. Membaca file CSV-nya. | — |
+| 3 | **Error.** `read_csv()` mengharapkan path, bukan data frame. | `file must be one of the supported input types` |
+| 4 | **Error.** Mencari file bernama `tips` tanpa ekstensi. | `'tips' does not exist in current working directory` |
+
+Nomor 1 dan 4 error-nya mirip tapi sebabnya berlawanan. Nomor 1: R tidak
+menemukan **variabel**. Nomor 4: R menemukan string dengan benar, lalu tidak
+menemukan **file** yang cocok. Dua dunia berbeda, pesan yang mirip.
+
+Nomor 3 paling sering muncul pada orang yang sudah agak paham. `tips` sudah ada
+di environment, jadi terasa wajar menulis `read_csv(tips)` — "baca tips dong".
+Tapi `read_csv()` tidak menerima data frame; ia menerima **lokasi**.
+
+Aturan: **tanda kutip berarti "ini teks". Tanpa tanda kutip berarti "ini nama
+objek".** Dan nama objek itu harus cocok dengan apa yang diharapkan fungsi.
+:::
+
+### Soal 3 — Tangkap kegagalan diam
+
+Tulis satu fungsi yang menerima data frame dan mengembalikan `TRUE` hanya kalau:
+244 baris, tujuh kolom dengan nama yang benar, dan nol masalah parse. Lalu uji
+dengan `tips` yang benar dan `pendek` yang rusak.
+
+::: {.callout-tip collapse="true"}
+## Hint
+
+Kamu sudah melihat versinya di 3.5. Yang perlu kamu tambahkan: kembalikan satu
+nilai `TRUE`/`FALSE`, bukan daftar nama yang gagal.
+:::
+
+::: {.callout-note collapse="true"}
+## Solusi
+
+```{r}
+#| label: solusi-3
+#| code-fold: false
+
+data_valid <- function(df) {
+  nrow(df) == 244 &&
+    identical(sort(names(df)),
+              sort(c("total_bill","tip","sex","smoker","day","time","size"))) &&
+    nrow(problems(df)) == 0
+}
+
+c(tips_benar = data_valid(tips), pendek_salah = data_valid(pendek))
+```
+
+`TRUE` dan `FALSE`. Perhatikan bahwa `pendek` gagal di **dua** pemeriksaan
+sekaligus: jumlah baris (245) dan nama kolom. Satu pemeriksaan saja sudah cukup
+untuk menolaknya.
+
+Fungsi seperti ini akan kamu pakai di bab 01.2, saat hasil pembersihan harus
+dibuktikan identik dengan `tips.csv`.
+:::
+
+### Soal 4 — Argumen berdasarkan posisi
+
+`read_csv()` punya 20 argumen. Apa yang terjadi kalau kamu memanggil:
+
+```r
+read_csv("data/tips.csv", FALSE)
+```
+
+Dan kenapa kamu sebaiknya **tidak pernah** menulisnya begitu?
+
+::: {.callout-tip collapse="true"}
+## Hint
+
+Argumen kedua `read_csv()` adalah `col_names`. Lihat nama kolom hasilnya.
+:::
+
+::: {.callout-note collapse="true"}
+## Solusi
+
+```{r}
+#| label: solusi-4
+#| code-fold: false
+read_csv("data/tips.csv", FALSE, show_col_types = FALSE) |> names()
+```
+
+`FALSE` masuk ke `col_names`, artinya "file ini tidak punya baris header".
+Hasilnya kolom bernama `X1` sampai `X7`, dan baris pertama (yang sebenarnya
+header) ikut menjadi data — 244 jadi 245 baris.
+
+Kenapa jangan menulisnya begitu? Karena argumen berdasarkan posisi hanya
+terbaca kalau kamu hafal urutannya. `read_csv("data/tips.csv", FALSE)` tidak
+memberi petunjuk apa pun tentang apa arti `FALSE` itu.
+
+Bandingkan:
+
+```r
+read_csv("data/tips.csv", FALSE)            # FALSE itu apa?
+read_csv("data/tips.csv", col_names = FALSE) # jelas: tidak ada header
+```
+
+Aturan yang bisa kamu bawa: **lebih dari dua argumen, selalu sebut namanya.**
+:::
+
+### Soal 5 — Soal penilaian
+
+Seorang rekan mengirim potongan kode ini, dengan catatan "sudah aku cek,
+filenya kebaca":
+
+```r
+data <- read_csv("data/tips.csv", c("total_bill", "tip", "sex"),
+                 skip = 1)
+mean(data$total_bill)
+```
+
+Ia melaporkan `NA` dengan warning `argument is not numeric or logical`, lalu
+mengatakan "mungkin datanya kosong".
+
+Tulis **tiga kalimat** koreksi. Sebutkan apa yang sebenarnya terjadi, dan satu
+pemeriksaan yang seharusnya dilakukan.
+
+::: {.callout-tip collapse="true"}
+## Hint
+
+Hitung: berapa nama kolom yang diberikan, dan berapa kolom yang dimiliki file?
+Lalu pikirkan apa arti `NA` dalam konteks tipe kolom.
+:::
+
+::: {.callout-note collapse="true"}
+## Solusi
+
+1. **Bukan data kosong, tapi tipe kolom salah.** File punya 7 kolom, tapi
+   `col_names` hanya diberi 3 nama. readr memberi nama `X4`–`X7` untuk sisanya
+   dan — ini yang krusial — **membaca semuanya sebagai teks**, termasuk
+   `total_bill`. `NA` muncul karena `mean()` tidak bisa menghitung rata-rata
+   dari teks, bukan karena tidak ada datanya.
+2. **Jumlah barisnya juga salah.** Header jadi data atau terlewat, tergantung
+   `skip`, sehingga kamu tidak lagi punya 244 baris. Cek `nrow()`.
+3. **Pemeriksaan yang seharusnya:** `glimpse()` sekali, sebelum `mean()`.
+   Tiga detik. `total_bill` akan terlihat sebagai `<chr>` bukan `<dbl>`, dan
+   seluruh masalah ini selesai sebelum satu pun angka dilaporkan.
+
+Versi balasan yang cukup:
+
+> "Bukan data kosong — `col_names` cuma diberi 3 nama untuk 7 kolom, jadi
+> `total_bill` kebaca sebagai teks dan `mean()` mengembalikan `NA`. Coba
+> `glimpse(data)` dulu: kalau `total_bill` ada di kolom `<chr>`, itu masalahnya.
+> Dan cek `nrow()` — mestinya 244."
+:::
+
+---
+
+## Ringkasan
+
+| Komponen | Contoh | Bisa gagal diam? |
+|---|---|---|
+| Nama objek | `tips` | ya — salah ketik membuat objek baru |
+| Assignment | `<-` | tidak — selalu jalan |
+| Nama fungsi | `read_csv` | tidak — error kalau tidak ada |
+| Path | `"data/tips.csv"` | **ya** — file lain, folder salah |
+| Tipe kolom | tebakan readr | **ya** — teks padahal angka |
+| Nama kolom | `col_names` | **ya** — 245 baris, semua teks |
+
+Empat dari enam komponen bisa gagal tanpa satu pun pesan error. Karena itu
+urutan kerja ini bukan opsional:
+
+```r
+read_csv(path)    # baca, dan baca pesannya
+glimpse(df)       # bentuk dan tipe
+problems(df)      # ada yang gagal di-parse?
+```
+
+Yang perlu kamu bawa dari bab ini: **`read_csv()` bukan perintah untuk membuka
+file. Ia perintah untuk menebak, lalu memberi tahu hasil tebakannya.** Kamu yang
+memutuskan apakah tebakannya benar.
+
+::: {.callout-note}
+## Selanjutnya
+
+Bab 00.3 turun satu tingkat lagi: dari baris kode ke **objeknya**. Apa sebenarnya
+yang disimpan di dalam `tips` itu? Kamu akan belajar bahwa data frame punya
+baris, kolom, dan tipe — dan bahwa tipe kolom menentukan analisis apa yang
+mungkin dilakukan.
+
+Kalau kamu belum pernah membuka R sama sekali, kerjakan **00.6 · Setup yang
+Tidak Menyiksa** lebih dulu, lalu kembali ke sini.
+
+[Lihat cheatsheet validasi](../cheatsheets/01-cheatsheet-validation.qmd) ·
+[Kembali ke roadmap](../../index.qmd#part-0)
+:::
