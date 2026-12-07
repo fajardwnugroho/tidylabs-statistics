@@ -100,7 +100,7 @@ TAHAP 2 · PROMPT AI
 
 Kamu membuka ChatGPT, melampirkan `tips.csv`, dan menulis:
 
-::: {.prompt-box label="Prompt · dikirim ke ChatGPT"}
+::: {.prompt-box label="Prompt contoh · dikirim ke ChatGPT"}
 
 Tolong berikan statistik deskriptif dari file tips.csv ini.
 
@@ -108,7 +108,7 @@ Tolong berikan statistik deskriptif dari file tips.csv ini.
 
 Jawabannya datang dalam dua detik.
 
-::: {.ai-raw label="Output AI · diterima dalam 2 detik"}
+::: {.ai-raw label="Ilustrasi AI · diterima dalam 2 detik"}
 ```
 File tips.csv berisi 244 transaksi dengan 7 kolom.
 

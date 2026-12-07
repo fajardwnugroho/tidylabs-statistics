@@ -13,43 +13,27 @@ project:
 # read.csv("data/tips.csv") di browser.
 resources:
   - data
+  - R
 
 website:
-  title: "Modern Analytics Workflow"
-  description: "AI bisa menulis kodenya. Kamu yang harus tahu maknanya."
+  title: "Tidy Labs"
+  description: "Learn. Build. Prove. Grow. — Modern Analytics Workflow"
   site-url: "https://stats.fajardwnugroho.com"
 
   navbar:
     background: light
     left:
-      - text: "Home"
+      - text: "Learn"
+        href: /learn
+      - text: "Products"
+        href: /products
+      - text: "Services"
+        href: /services
+      - text: "Resources"
+        href: /resources
+      - text: "Buku"
         href: index.qmd
-      # Menu hanya memuat Part yang sudah punya bab. Part lain dibuka kembali
-      # bersamaan dengan bab pertamanya.
-      - text: "Kurikulum"
-        menu:
-          - text: "Part 0 — R for Vibes Analytics"
-            href: index.qmd#part-0
-          - text: "Part 1 — The Analytical Mindset"
-            href: sessions/part-1/01-analytical-mindset.qmd
-          # - text: "Part 2 — Statistik Fundamental"
-          #   href: index.qmd#part-2
-          # - text: "Part 3 — Visualisasi Data"
-          #   href: index.qmd#part-3
-          # - text: "Part 4 — Regresi"
-          #   href: index.qmd#part-4
-          # - text: "Part 5 — Klasifikasi"
-          #   href: index.qmd#part-5
-          # - text: "Part 6 — Clustering"
-          #   href: index.qmd#part-6
-          # - text: "Part 7 — Storytelling & Serving"
-          #   href: index.qmd#part-7
-      - text: "Cheatsheet"
-        href: sessions/cheatsheets/01-cheatsheet-validation.qmd
-    right:
-      - icon: github
-        href: https://github.com/fajardwnugroho
-        aria-label: GitHub
+    right: []
 
   # Sidebar dipakai HANYA di halaman sesi (lihat `sidebar: seri` di YAML tiap sesi).
   sidebar:
@@ -70,7 +54,7 @@ website:
           contents:
             - sessions/part-1/01-analytical-mindset.qmd
             - sessions/part-1/02-ingest-validate.qmd
-            # - text: "01.3 · Selera Riset Sebelum Menganalisis"
+            - sessions/part-1/03-beyond-the-average.qmd
             # - text: "01.4 · Membaca Grafik Tanpa Tertipu"
             # - text: "01.5 · Angka yang Tidak Boleh Kamu Laporkan"
             # - text: "01.6 · Kapan Berhenti Menganalisis"
@@ -129,15 +113,19 @@ website:
             - sessions/cheatsheets/01-cheatsheet-validation.qmd
 
   page-footer:
-    left: "Dibuat dengan Quarto + R — dataset: Restaurant Tipping Data"
-    right: "Modern Analytics Workflow"
+    left: "Tidy Labs · dibangun dengan Quarto + R"
+    right: "Learn. Build. Prove. Grow."
 
 format:
   html:
+    lang: id
     theme:
       - cosmo
       - assets/style.scss
-    include-in-header: assets/fonts.html
+    include-in-header:
+      - assets/fonts.html
+      - assets/theme-init.html
+    include-before-body: assets/skip-link.html
     filters:
       - _filters/komponen.lua
     shortcodes:
@@ -154,7 +142,8 @@ format:
     # false wajib: htmlwidgets (plotly/DT) butuh file JS terpisah agar tetap interaktif.
     embed-resources: false
     search: true
-    search-location: sidebar
+    search-location: navbar
+    page-navigation: true
     fig-width: 8
     fig-height: 4.5
     fig-align: center
@@ -163,10 +152,12 @@ format:
     smooth-scroll: true
     link-external-newwindow: true
 
+    # Reading-progress bar for the book reader.
+    include-after-body: assets/book.html
+
     # Slot komentar (Giscus/Utterances). NONAKTIF secara default.
     # Untuk mengaktifkan: ikuti langkah di assets/giscus.html, lalu
-    # hapus tanda komentar di bawah ini dan render ulang.
-    # include-after-body: assets/giscus.html
+    # ganti include-after-body di atas menjadi assets/giscus.html.
 
   # Dipakai hanya oleh bab yang punya sel `{webr}` (front matter:
   # `format: live-html`). Opsi di sini diulang dari blok html di atas, bukan
@@ -174,10 +165,14 @@ format:
   # terbawa otomatis.
   live-html:
     engine: knitr
+    lang: id
     theme:
       - cosmo
       - assets/style.scss
-    include-in-header: assets/fonts.html
+    include-in-header:
+      - assets/fonts.html
+      - assets/theme-init.html
+    include-before-body: assets/skip-link.html
     filters:
       - _filters/komponen.lua
     shortcodes:
@@ -193,7 +188,9 @@ format:
     df-print: paged
     embed-resources: false
     search: true
-    search-location: sidebar
+    search-location: navbar
+    page-navigation: true
+    include-after-body: assets/book.html
     fig-width: 8
     fig-height: 4.5
     fig-align: center

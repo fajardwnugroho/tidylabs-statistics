@@ -98,7 +98,7 @@ TAHAP 2 · PROMPT AI
 
 Kamu melampirkan file dan menulis:
 
-::: {.prompt-box label="Prompt · dikirim ke ChatGPT"}
+::: {.prompt-box label="Prompt contoh · dikirim ke ChatGPT"}
 
 Ini file tips_messy.csv dari tim operasional. Tolong bersihkan dan berikan
 statistik deskriptif total_bill.
@@ -107,7 +107,7 @@ statistik deskriptif total_bill.
 
 AI mengembalikan kode yang jalan tanpa error:
 
-::: {.ai-raw label="Output AI · kode yang &quot;jalan&quot;"}
+::: {.ai-raw label="Ilustrasi AI · kode yang &quot;jalan&quot;"}
 ```
 library(tidyverse)
 df <- read_csv("tips_messy.csv") %>%

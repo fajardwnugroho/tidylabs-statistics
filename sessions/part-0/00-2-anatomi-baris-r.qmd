@@ -102,7 +102,7 @@ TAHAP 2 · PROMPT AI
 
 Kamu bertanya ke ChatGPT, dengan niat baik: kamu ingin memahami kodenya.
 
-::: {.prompt-box label="Prompt · dikirim ke ChatGPT"}
+::: {.prompt-box label="Prompt contoh · dikirim ke ChatGPT"}
 
 Jelaskan baris ini artinya apa:
 
@@ -112,7 +112,7 @@ tips <- read_csv("data/tips.csv")
 
 Jawabannya benar. Semuanya benar. Dan tidak satu pun berguna.
 
-::: {.ai-raw label="Output AI · diterima dalam 4 detik"}
+::: {.ai-raw label="Ilustrasi AI · diterima dalam 4 detik"}
 ```
 Baris tersebut merupakan ekspresi assignment dalam R yang menggunakan
 operator panah kiri (<-) untuk menetapkan hasil pemanggilan fungsi

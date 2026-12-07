@@ -168,3 +168,31 @@ bersih <- read_csv("data/tips_messy.csv", show_col_types = FALSE) |>
 
 nrow(bersih)   # 243
 ```
+
+---
+
+# Dataset ketiga: `penguins.csv`
+
+Dataset **Palmer Penguins** untuk bab eksplorasi (`01.3 · Beyond the Average`).
+
+| Item | Nilai |
+|---|---|
+| Baris | 344 |
+| Kolom | 8 |
+| Lengkap untuk `bill_length_mm` + `body_mass_g` | 342 |
+| Spesies | Adelie 151 · Chinstrap 68 · Gentoo 123 |
+
+Kolom: `species`, `island`, `bill_length_mm`, `bill_depth_mm`, `flipper_length_mm`,
+`body_mass_g`, `sex`, `year`. Satu baris = satu penguin dewasa yang diukur.
+Dua baris tidak punya pasangan panjang paruh dan massa tubuh yang lengkap.
+
+Sumber: Palmer Station Antarctica LTER, dipopulerkan lewat paket R `palmerpenguins`.
+Lisensi data: CC0. Berkas di sini dibaca langsung sebagai CSV, bukan lewat paket,
+supaya build tidak menambah dependensi dan sandbox `{webr}` tetap ringan.
+
+Verifikasi cepat:
+
+```bash
+wc -l data/penguins.csv          # 345 (344 data + header)
+Rscript -e 'd <- read.csv("data/penguins.csv"); sum(!is.na(d$bill_length_mm) & !is.na(d$body_mass_g))'  # 342
+```

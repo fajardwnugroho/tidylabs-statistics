@@ -50,3 +50,10 @@ web/src/generated/
 # Generated Quarto assets mirrored for dev/build
 web/public/books/
 web/public/book-assets/
+
+# Duplicated asset kit (lives in web/public/assets/tidy/)
+documentations/Tidy_Labs_Individual_Assets/
+
+# Personal tooling config and design prototype references
+opencode.json
+opendesign/

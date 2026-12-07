@@ -98,7 +98,7 @@ TAHAP 2 · PROMPT AI
 
 Promptnya masuk akal. Kamu memang ingin tahu isi datanya:
 
-::: {.prompt-box label="Prompt · dikirim ke ChatGPT"}
+::: {.prompt-box label="Prompt contoh · dikirim ke ChatGPT"}
 
 Ini file tips.csv dari restoran. Jelaskan data ini apa dan isinya kolom apa saja.
 
@@ -107,7 +107,7 @@ Ini file tips.csv dari restoran. Jelaskan data ini apa dan isinya kolom apa saja
 Jawabannya datang lengkap, rapi, dan berisi satu kesalahan yang akan dipakai
 sepanjang laporan.
 
-::: {.ai-raw label="Output AI · diterima dalam 5 detik"}
+::: {.ai-raw label="Ilustrasi AI · diterima dalam 5 detik"}
 ```
 Dataset tips berisi 244 observasi dengan 7 variabel, berisi catatan tip yang
 diberikan pelanggan di sebuah restoran.

@@ -1,0 +1,157 @@
+---
+title: "Galeri komponen & token"
+subtitle: "Referensi internal — tidak dipublikasikan di navigasi"
+toc: true
+toc-depth: 2
+format:
+  html:
+    theme:
+      - cosmo
+      - ../assets/style.scss
+    filters:
+      - ../_filters/komponen.lua
+    shortcodes:
+      - ../_shortcodes/metrik.lua
+    include-in-header:
+      - ../assets/fonts.html
+      - ../assets/theme-init.html
+    include-before-body: ../assets/skip-link.html
+---
+
+Halaman ini merender semua komponen dan token desain. Dipakai untuk review
+visual (Playwright) dan sebagai sumber kebenaran runtime. Tema terang/gelap
+diatur lewat tombol di navbar (kanan).
+
+## Token warna
+
+::: {.metrik-grid}
+{{< metrik label="Primary" nilai="#6339D6" >}}
+
+{{< metrik label="Bg" nilai="#FAFAFC" >}}
+
+{{< metrik label="Text" nilai="#182033" >}}
+
+{{< metrik label="Secondary" nilai="#667085" >}}
+
+{{< metrik label="Success" nilai="#15966A → #0E7A55" >}}
+
+{{< metrik label="Border" nilai="#E5E7EB" >}}
+
+:::
+
+## Kartu metrik (header bab)
+
+::: {.metrik-grid}
+{{< metrik label="Bab" nilai="0X.Y" >}}
+
+{{< metrik label="Tahap" nilai="Frame → Memo" >}}
+
+{{< metrik label="Estimasi" nilai="90 menit" >}}
+
+{{< metrik label="Dataset" nilai="tips.csv (244)" >}}
+
+{{< metrik label="Prasyarat" nilai="Nol" >}}
+
+:::
+
+## Stage label
+
+::: {.stage-label}
+Bagian 1 — The Business Ask
+:::
+
+## Prompt manusia & prompt AI
+
+::: {.prompt-box .prompt-human label="Slack · Head of Operations"}
+Bisa lihat rata-rata tip per hari? Cepat ya, buat rapat jam 3.
+:::
+
+::: {.prompt-box label="Prompt · dikirim ke ChatGPT"}
+Hitung rata-rata tip per hari dari tips.csv dan buat ringkasannya.
+:::
+
+## Output AI mentah
+
+::: {.ai-raw label="Output AI · diterima dalam 2 detik"}
+Rata-rata tip per hari:
+
+Thur: 2.77
+Fri:  2.73
+Sat:  2.99
+Sun:  3.26
+
+Kesimpulan: tip tertinggi pada hari Minggu.
+:::
+
+## Verdict
+
+::: {.verdict .verdict-fail label="Verdict · menyesatkan"}
+Angka benar secara aritmetika, tetapi mengabaikan ukuran sampel dan sebaran.
+:::
+
+::: {.verdict .verdict-pass label="Verdict · bisa dipertanggungjawabkan"}
+Angka disertai median, IQR, dan jumlah observasi per grup.
+:::
+
+## Memo & AKD
+
+::: {.memo label="Memo · ke Head of Operations · draft"}
+Rata-rata tip Minggu tertinggi, tetapi selisihnya kecil dan sampel Jumat tipis.
+Rekomendasi: jangan ubah strategi berdasarkan satu rata-rata.
+:::
+
+::: {.akd label="Angka → Konteks → Keputusan"}
+**Angka.** Mean tip $3.00, median $2.90, n=244.
+
+**Konteks.** Sebaran miring ke kanan; sebagian tagihan besar menarik mean naik.
+
+**Keputusan.** Laporkan median + IQR, bukan mean tunggal.
+:::
+
+## Hint & Solution (collapsible)
+
+::: {.hint}
+Periksa jumlah observasi per hari sebelum membandingkan rata-rata.
+:::
+
+::: {.answer label="Solusi"}
+Gunakan `count()` per hari, lalu bandingkan median dan IQR — bukan mean saja.
+:::
+
+## Figure frame
+
+::: {.figure-frame title="Sebaran total_bill" subtitle="Histogram, 244 transaksi" takeaway="Ekor kanan menarik mean di atas median." source="Sumber: tips.csv"}
+Contoh isi figure (di bab nyata: output plotly dengan `fig-alt`).
+:::
+
+## Callout
+
+::: {.callout-note}
+Callout tetap dipakai hemat untuk catatan, tip, dan peringatan.
+:::
+
+::: {.callout-warning}
+Jangan pakai warna sebagai satu-satunya penanda status.
+:::
+
+## Tabel & kode
+
+| Tahap | Pertanyaan penentu |
+|---|---|
+| Frame | Keputusan apa yang bergantung pada jawaban ini? |
+| Validate | Kalau angka ini salah, dari mana asalnya? |
+| Communicate | Penerima bisa bertindak tanpa buka R? |
+
+```r
+library(dplyr)
+tips |> summarise(mean = mean(total_bill), median = median(total_bill))
+```
+
+## Next session
+
+::: {.next-sesi}
+<p class="next-sesi-label">Selanjutnya</p>
+<p class="next-sesi-title">0X.Y · Judul bab berikutnya</p>
+<p class="next-sesi-desc">Satu kalimat tentang apa yang akan dilatih.</p>
+<p class="next-sesi-link"><a href="#">Buka bab berikutnya →</a></p>
+:::

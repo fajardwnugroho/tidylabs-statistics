@@ -94,7 +94,7 @@ TAHAP 2 · PROMPT AI
 
 Kolegamu mengirim prompt ini ke ChatGPT, karena dia buru-buru:
 
-::: {.prompt-box label="Prompt · dikirim ke ChatGPT"}
+::: {.prompt-box label="Prompt contoh · dikirim ke ChatGPT"}
 
 Tolong hitungkan statistik deskriptif dan persentase tip untuk restoran.
 Filenya tips.csv. Kayaknya saya perlu rata-rata per hari juga.
@@ -103,7 +103,7 @@ Filenya tips.csv. Kayaknya saya perlu rata-rata per hari juga.
 
 Jawaban AI datang dalam tiga detik, dengan kode R dan output contoh:
 
-::: {.ai-raw label="Output AI · diterima dalam 3 detik"}
+::: {.ai-raw label="Ilustrasi AI · diterima dalam 3 detik"}
 ```
 library(tidyverse)
 

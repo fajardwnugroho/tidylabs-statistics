@@ -1,6 +1,11 @@
 # === FILE: README.md ===
 # Modern Analytics Workflow
 
+> **Direction (2026):** the product is becoming **Tidy Labs** (`tidylabs.id`) — a platform
+> around this book (roadmaps, products, services). See `documentations/master-plan.md` and
+> `documentations/prompt-design.md`. The Astro platform app lives in `web/`; the Quarto book
+> remains the flagship learning content. Some commands below still describe the book build only.
+
 Situs edukasi berbasis Quarto untuk analyst yang bekerja bersama AI: cara
 memvalidasi output LLM dengan fundamental statistik, lalu menerjemahkannya
 jadi keputusan bisnis.

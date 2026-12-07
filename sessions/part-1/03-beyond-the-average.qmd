@@ -1,0 +1,310 @@
+---
+title: "01.3 · Beyond the Average"
+subtitle: "PART 1 · Exploratory Data Analysis · 60 menit"
+sidebar: seri
+toc: true
+toc-depth: 3
+format: live-html
+---
+
+{{< include ../../_extensions/r-wasm/live/_knitr.qmd >}}
+
+
+::: {.metrik-grid}
+{{< metrik label="Bab" nilai="01.3" >}}
+
+{{< metrik label="Tahap" nilai="Explore → Validate" >}}
+
+{{< metrik label="Estimasi" nilai="60 menit" >}}
+
+{{< metrik label="Dataset" nilai="penguins.csv (344)" >}}
+
+{{< metrik label="Prasyarat" nilai="00.3 · 01.1" >}}
+:::
+
+Rata-rata adalah ringkasan pertama yang diajarkan di kelas statistik, dan sering
+menjadi satu-satunya yang diingat. Satu angka memang mudah dikutip dalam rapat.
+Masalahnya, satu angka tidak bisa menunjukkan bentuk sebaran, kelompok yang
+tersembunyi di dalamnya, atau observasi yang hilang dari perhitungan.
+
+Bab ini memakai **Palmer Penguins** — 344 penguin dari tiga spesies — untuk
+menunjukkan kapan rata-rata cukup, dan kapan ia justru menghapus perbedaan yang
+paling penting.
+
+::: {.objectives}
+<p class="obj-label">Learning objectives</p>
+
+- Menjelaskan kapan mean cukup, dan kapan ia justru menghapus perbedaan penting.
+- Membaca scatter plot untuk melihat sebaran, kelompok, dan observasi yang hilang.
+- Menjalankan analisis R dari data mentah dan mencocokkan output dengan angka di bab ini.
+- Menulis temuan singkat yang menyebut ketidakpastian, bukan hanya kesimpulan.
+:::
+
+::: {.stage-label}
+The method
+:::
+
+## The method: five moves
+
+Setiap bab dalam buku ini memakai urutan kerja yang sama. Urutan ini pendek
+supaya bisa diulang di pekerjaan nyata, bukan hanya di latihan.
+
+<ol class="method">
+  <li><b>The Business Ask</b><span>Rumuskan pertanyaan yang mengubah keputusan, bukan pertanyaan yang hanya ingin tahu.</span></li>
+  <li><b>The AI Copilot</b><span>Minta bantuan menulis atau mengkritik kode, lalu perlakukan hasilnya sebagai draft.</span></li>
+  <li><b>The Fundamental Check</b><span>Periksa asumsi dan definisi sebelum mempercayai ringkasan apa pun.</span></li>
+  <li><b>Manual R Execution</b><span>Jalankan sendiri skrip dari data mentah sampai output, dengan seed dan versi yang tercatat.</span></li>
+  <li><b>The Business Memo</b><span>Ubah hasil menjadi rekomendasi singkat: temuan, bukti, ketidakpastian, keputusan.</span></li>
+</ol>
+
+## 1. The Business Ask
+
+::: {.callout}
+## Business question
+Apakah rata-rata massa tubuh cukup untuk membedakan tiga spesies penguin, atau
+kita perlu ukuran lain untuk memilih dataset yang jujur?
+:::
+
+Pertanyaan ini terlihat sederhana, tetapi ia menetapkan keputusan: apakah tim
+kurikulum memakai dataset ini untuk mengajarkan **perbedaan kelompok**, atau
+justru untuk mengajarkan **bahaya ringkasan tunggal**. Jawabannya menentukan
+latihan yang ditulis dan grafik yang dipakai.
+
+## 2. Understanding the Data
+
+Data berasal dari Palmer Station, Antartika, dikumpulkan 2007–2009 di tiga
+pulau: Biscoe, Dream, dan Torgersen. Satu baris mewakili **satu penguin dewasa**;
+kolomnya mencakup spesies, pulau, ukuran paruh, panjang flipper, massa tubuh,
+jenis kelamin, dan tahun.
+
+Ada 344 baris. Dua baris tidak punya pasangan pengukuran paruh dan massa yang
+lengkap, sehingga figure dan tabel di bab ini memakai **342 complete cases**.
+Komposisinya: Adelie 151, Chinstrap 68, Gentoo 123. Angka ini dihitung dari file,
+bukan diketik manual.
+
+```{r}
+#| label: muat-penguins
+#| output: false
+library(readr)
+library(dplyr)
+library(ggplot2)
+
+penguins <- read_csv("data/penguins.csv", show_col_types = FALSE)
+```
+
+## 3. Visual Intuition
+
+Sebelum menghitung apa pun, lihat bentuk datanya. Setiap titik adalah satu
+penguin; sumbu horizontal adalah panjang paruh dalam milimeter, sumbu vertikal
+adalah massa tubuh dalam gram. Warna memisahkan spesies.
+
+```{r}
+#| label: fig-penguins
+#| fig-cap: "Panjang paruh terhadap massa tubuh, 342 penguin dengan data lengkap. Gentoo membentuk kelompok di kanan atas; Adelie dan Chinstrap bertumpuk di massa yang sama."
+#| fig-alt: "Scatter plot panjang paruh versus massa tubuh untuk 342 penguin. Gentoo berada di paruh lebih panjang dan massa lebih besar; Adelie dan Chinstrap tumpang tindih di massa, tetapi Chinstrap punya paruh rata-rata lebih panjang."
+#| fig-width: 7.6
+#| fig-height: 4.4
+#| code-fold: true
+
+plot_data <- penguins |>
+  filter(!is.na(bill_length_mm), !is.na(body_mass_g))
+
+ggplot(plot_data, aes(bill_length_mm, body_mass_g, colour = species)) +
+  geom_point(alpha = 0.8, size = 2) +
+  scale_colour_manual(values = c(
+    "Adelie" = "#6339D6",
+    "Chinstrap" = "#15966A",
+    "Gentoo" = "#C77D36"
+  )) +
+  labs(
+    x = "Bill length (mm)",
+    y = "Body mass (g)",
+    colour = NULL,
+    title = "Bill length against body mass",
+    subtitle = "Palmer Penguins · 342 complete cases"
+  ) +
+  theme_minimal(base_size = 12)
+```
+
+Pola yang terlihat: **Gentoo** membentuk kelompok di kanan atas — paruh lebih
+panjang dan massa lebih besar. **Adelie** dan **Chinstrap** bertumpuk di kisaran
+massa yang sama, tetapi paruh Chinstrap rata-rata lebih panjang. Rata-rata massa
+saja akan menyembunyikan pemisahan ini.
+
+## 4. Manual R Execution
+
+Jalankan blok berikut di sesi R yang bersih. Tiga paket sudah tercantum; tidak
+ada langkah tersembunyi dan tidak ada angka yang diketik manual.
+
+```{r}
+#| label: ringkasan-spesies
+#| code-fold: true
+
+species_summary <- plot_data |>
+  group_by(species) |>
+  summarise(
+    n = n(),
+    mean_mass_g = mean(body_mass_g),
+    mean_bill_mm = mean(bill_length_mm),
+    .groups = "drop"
+  )
+
+species_summary
+```
+
+```{r}
+#| label: korelasi
+#| code-fold: true
+
+cor(plot_data$bill_length_mm, plot_data$body_mass_g)
+
+plot_data |>
+  group_by(species) |>
+  summarise(r = cor(bill_length_mm, body_mass_g), .groups = "drop")
+```
+
+Nilai dihitung dari `penguins.csv` (342 complete cases), dibulatkan ke satuan
+gram dan 0,1 mm. Skrip di atas memakai filter dan definisi yang sama, jadi
+angkanya bisa kamu cocokkan sendiri.
+
+::: {.callout-tip}
+## Script included
+Dataset 344 baris, 342 dipakai. Unduh [skrip R](../../R/03-beyond-the-average.R)
+dan [dataset](../../data/penguins.csv) untuk menjalankan ulang figure dan tabel
+di mesinmu.
+:::
+
+## 5. Common Analytical Mistakes
+
+::: {.callout-warning collapse="false"}
+## Tiga kesalahan yang paling sering muncul
+1. **Membaca rata-rata sebagai keseluruhan cerita.** Adelie dan Chinstrap punya
+   mean massa 3.701 g dan 3.733 g — beda kurang dari 1%. Tetapi mean panjang
+   paruhnya 38,8 mm vs 48,8 mm. Satu angka menyembunyikan perbedaan yang justru
+   membuat kedua kelompok dikenali.
+2. **Melaporkan korelasi tanpa menyebut kelompok.** Korelasi gabungan panjang
+   paruh dan massa adalah r ≈ 0,595. Di dalam spesies, nilainya 0,51–0,67.
+   Angka gabungan dipengaruhi komposisi kelompok Gentoo.
+3. **Menghapus baris kosong tanpa catatan.** 344 baris menjadi 342 karena dua
+   pengukuran tidak lengkap. Perbedaan kecil ini harus disebut, terutama jika
+   jumlah kelompok dilaporkan.
+:::
+
+## 6. AI Collaboration
+
+::: {.prompt-box label="Prompt contoh · dikirim ke ChatGPT"}
+Apakah massa tubuh bisa membedakan spesies penguin? Beri satu angka ringkas.
+:::
+
+::: {.ai-raw label="Ilustrasi AI · diterima dalam 2 detik"}
+Rata-rata massa tubuh seluruh penguin adalah sekitar 4.200 g, jadi massa tubuh
+tidak cukup untuk membedakan spesies.
+:::
+
+::: {.verdict .verdict-fail label="Verdict · menyesatkan"}
+Angka gabungan itu benar secara aritmetika, tetapi menyembunyikan kelompok.
+Rata-rata Gentoo (5.076 g) jauh di atas Adelie (3.701 g) dan Chinstrap
+(3.733 g). Kesimpulan "tidak cukup" adalah akibat dari merata-ratakan tiga
+populasi yang berbeda.
+:::
+
+**Yang harus kamu lakukan:** minta ringkasan **per grup**, bukan satu angka.
+Periksa jumlah observasi tiap grup, lalu bandingkan median dan sebarannya.
+
+## 7. Validation
+
+::: {.memo label="Memo · ke editor kurikulum · draft"}
+Dataset ini cocok untuk mengajarkan perbedaan kelompok, bukan untuk mengajarkan
+satu rata-rata. Dari 344 baris, 342 lengkap untuk paruh dan massa. Adelie dan
+Chinstrap hampir sama dalam massa (3.701 vs 3.733 g), tetapi berbeda jelas dalam
+panjang paruh (38,8 vs 48,8 mm). Gentoo terpisah di kedua ukuran. Karena itu
+figure harus menampilkan spesies, dan teks harus menyebut jumlah per kelompok.
+:::
+
+::: {.akd label="Angka → Konteks → Keputusan"}
+**Angka.** 342 complete cases; Adelie 151, Chinstrap 68, Gentoo 123. Mean massa
+3.701 / 3.733 / 5.076 g; mean paruh 38,8 / 48,8 / 47,5 mm. Korelasi gabungan
+r ≈ 0,595; dalam spesies 0,51–0,67.
+
+**Konteks.** Satu rata-rata gabungan mencampur tiga populasi dengan ukuran dan
+komposisi berbeda. Dua baris tidak lengkap, jadi jumlah per kelompok harus
+disebut.
+
+**Keputusan.** Pakai dataset ini untuk melatih perbandingan kelompok. Tampilkan
+scatter per spesies, laporkan n per grup, dan jangan menyimpulkan dari mean
+gabungan.
+:::
+
+## 8. Exercises
+
+### Soal 1 — Korelasi di dalam spesies
+
+Hitung korelasi panjang paruh dan massa tubuh **per spesies**. Apakah hubungan
+gabungan (0,595) mewakili hubungan di dalam setiap kelompok?
+
+::: {.hint}
+Gunakan `group_by(species)` lalu `summarise(r = cor(...))`. Bandingkan ketiga
+nilai dengan angka gabungan.
+:::
+
+::: {.answer label="Solusi"}
+```r
+plot_data |>
+  group_by(species) |>
+  summarise(r = cor(bill_length_mm, body_mass_g), .groups = "drop")
+```
+
+Hasilnya Adelie 0,549 · Chinstrap 0,514 · Gentoo 0,669. Angka gabungan 0,595
+berada di antaranya, tetapi tidak mewakili satu kelompok pun secara persis.
+:::
+
+### Soal 2 — Rata-rata yang menyembunyikan
+
+Seorang kolega melaporkan "rata-rata massa 4.200 g". Apa yang hilang dari
+laporan itu?
+
+::: {.hint}
+Pikirkan komposisi spesies dan sebaran di dalam masing-masing kelompok.
+:::
+
+::: {.answer label="Solusi"}
+Yang hilang: spesies, jumlah per kelompok, dan sebaran. Mean gabungan mencampur
+Gentoo yang lebih berat dengan Adelie/Chinstrap yang lebih ringan. Laporkan
+mean per spesies dan n per grup, atau median + IQR bila sebaran miring.
+:::
+
+## Coba sendiri
+
+Jalankan sandbox ini untuk menghitung jumlah dan rata-rata massa per spesies
+langsung di browser.
+
+```{webr}
+#| autorun: false
+#| label: sandbox-01-3
+library(dplyr)
+library(readr)
+
+penguins <- read_csv("data/penguins.csv", show_col_types = FALSE)
+
+penguins |>
+  filter(!is.na(body_mass_g)) |>
+  group_by(species) |>
+  summarise(n = n(), mean_mass = mean(body_mass_g), .groups = "drop")
+```
+
+## Key Takeaways
+
+- Satu rata-rata bisa benar secara aritmetika dan tetap menyesatkan.
+- Sebelum meringkas, tanyakan: **satu baris mewakili apa, dan kelompok apa yang
+  tercampur di dalamnya?**
+- Laporkan n per kelompok dan sebaran, bukan hanya mean gabungan.
+- Angka di bab ini dihitung dari `penguins.csv`; skrip tersedia untuk dijalankan
+  ulang.
+
+::: {.next-sesi}
+<p class="next-sesi-label">Selanjutnya</p>
+<p class="next-sesi-title">01.2 · Dari Data Mentah ke Data yang Bisa Dipercaya</p>
+<p class="next-sesi-desc">Pipeline pembersihan yang bisa dibuktikan, dari 255 baris
+kotor kembali ke 243 baris yang identik dengan referensi.</p>
+<p class="next-sesi-link"><a href="../part-1/02-ingest-validate.html">Buka bab 01.2 →</a></p>
+:::
