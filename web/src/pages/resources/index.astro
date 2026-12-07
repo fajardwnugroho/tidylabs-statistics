@@ -1,0 +1,52 @@
+---
+import Base from "../../layouts/Base.astro";
+import Icon from "../../components/Icon.astro";
+import resources from "@content/resources.json";
+---
+
+<Base
+  title="Resources — Tidy Labs"
+  description="Free resources: cheatsheets, datasets, R scripts and sample figures."
+>
+  <section class="section container">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a><span class="sep">/</span>
+      <span>Resources</span>
+    </nav>
+    <p class="eyebrow is-accent" style="margin-top:24px">Free resources</p>
+    <h1>Things you can use before buying anything.</h1>
+    <p class="lead measure">
+      Cheatsheet, dataset, dan skrip yang dipakai di roadmap dan buku. Gratis, tanpa akun.
+      Semua angka di buku dihitung dari file ini saat render.
+    </p>
+  </section>
+
+  {resources.groups.map((group) => (
+    <section class="section" style="padding-top:0">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <p class="eyebrow">{group.title}</p>
+            <h2>{group.items.length} item</h2>
+          </div>
+        </div>
+        <div class="prod-grid">
+          {group.items.map((r) => (
+            <article class="prod-card">
+              <div class="prod-top">
+                <span class="prod-glyph"><Icon name={r.glyph} /></span>
+                <span class="meta">{group.title}</span>
+              </div>
+              <h3>{r.title}</h3>
+              <p>{r.text}</p>
+              <div class="prod-foot">
+                <span class="prod-price">{r.status}</span>
+                <a class="link-arrow" href={r.href} download={r.href.endsWith(".csv") || r.href.endsWith(".R") ? "" : undefined}>Open</a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+</Base>

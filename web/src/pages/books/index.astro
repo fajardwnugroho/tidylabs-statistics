@@ -1,0 +1,18 @@
+---
+import Base from "../../layouts/Base.astro";
+---
+
+<Base
+  title="Books — Tidy Labs"
+  description="Book navigation has moved. Start from the learning map."
+  noindex={true}
+>
+  <section class="section container">
+    <p class="eyebrow is-accent">Books</p>
+    <h1>Books dipindahkan.</h1>
+    <p class="lead measure">
+      Navigasi buku kini digabung ke peta belajar. <a href="/#peta">Buka peta belajar</a>.
+    </p>
+  </section>
+  <script is:inline>location.replace("/#peta");</script>
+</Base>

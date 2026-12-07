@@ -1,0 +1,271 @@
+<!-- === FILE: assets/book.html === -->
+<!-- Reader enhancements: layout class, reading-progress bar, chapter completion. -->
+<script>
+(function () {
+  function init() {
+    var main = document.getElementById("quarto-document-content");
+    if (!main) return;
+
+    var content = document.getElementById("quarto-content");
+    if (content) {
+      content.classList.add(document.querySelector("#TOC") ? "has-toc" : "no-toc");
+    }
+
+    // a11y: Quarto/Bootstrap patches (aria-expanded on non-button, unnamed editor)
+    // Bootstrap puts aria-expanded on a non-interactive div (invalid). Drop it.
+    document.querySelectorAll("[data-bs-target][aria-expanded]").forEach(function (el) {
+      if (el.tagName !== "BUTTON") el.removeAttribute("aria-expanded");
+    });
+    function labelEditors() {
+      document.querySelectorAll(".cm-content").forEach(function (el) {
+        if (!el.getAttribute("aria-label")) el.setAttribute("aria-label", "Editor kode R");
+      });
+    }
+    labelEditors();
+    setTimeout(labelEditors, 800);
+    setTimeout(labelEditors, 2500);
+    new MutationObserver(labelEditors).observe(document.body, { childList: true, subtree: true });
+
+    var bar = document.createElement("div");
+    bar.className = "read-progress";
+    document.body.appendChild(bar);
+    function onScroll() {
+      var r = main.getBoundingClientRect();
+      var start = r.top + window.scrollY;
+      var end = start + r.height - window.innerHeight * 0.7;
+      var pct = Math.min(1, Math.max(0, (window.scrollY - start + window.innerHeight * 0.4) / (end - start)));
+      bar.style.width = (pct * 100).toFixed(2) + "%";
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    chapterCompletion(main);
+    lessonModes(main);
+    nextLesson(main);
+  }
+
+  // Section->mode mapping, derived from headings. Shared with the Tabs UI.
+  function computeModes(main) {
+    function anchorId(h) {
+      var sec = h.closest("section[id]");
+      return sec ? sec.id : h.id || "";
+    }
+    var heads = Array.prototype.slice.call(main.querySelectorAll("h2")).filter(function (h) {
+      return anchorId(h);
+    });
+    if (heads.length < 3) return null;
+    function find(re, from) {
+      for (var i = from || 0; i < heads.length; i++) if (re.test(heads[i].textContent)) return heads[i];
+      return null;
+    }
+    var u = find(/Business Ask|Understanding|Visual Intuition|Bagian 1/i) || heads[0];
+    var im = find(/Manual R|Bagian 4|Implement/i);
+    var co = find(/Business Memo|Validation|Exercises|Bagian 5|AI Collaboration/i, heads.indexOf(im || u) + 1) || heads[heads.length - 1];
+    function range(start, stopNext) {
+      var s = heads.indexOf(start);
+      var e = stopNext ? heads.indexOf(stopNext) : heads.length;
+      if (s < 0) return [];
+      if (e < 0 || e <= s) e = heads.length;
+      return heads.slice(s, e);
+    }
+    return {
+      anchorId: anchorId,
+      heads: heads,
+      groups: {
+        understand: range(u, im || co),
+        implement: im ? range(im, co) : [],
+        collaborate: co ? range(co) : [],
+      },
+      order: [u, im, co].filter(Boolean),
+    };
+  }
+
+  function applyModeFilter(main, mode) {
+    var m = computeModes(main);
+    if (!m) return;
+    var allowed = mode === "all"
+      ? m.heads
+      : (m.groups[mode] || []);
+    var allowedIds = allowed.map(m.anchorId);
+    // Toggle sections; fall back to hiding the heading + following siblings.
+    Array.prototype.forEach.call(main.querySelectorAll("section[id]"), function (sec) {
+      sec.hidden = allowedIds.indexOf(sec.id) === -1;
+    });
+    Array.prototype.forEach.call(main.querySelectorAll("h2"), function (h) {
+      if (h.closest("section[id]")) return; // handled by section
+      h.hidden = allowedIds.indexOf(m.anchorId(h)) === -1;
+    });
+  }
+
+  document.addEventListener("tl-mode", function (e) {
+    var main = document.getElementById("quarto-document-content");
+    if (main) applyModeFilter(main, e.detail || "all");
+  });
+
+  // Group the existing sections into Understand / Implement / Collaborate.
+  function lessonModes(main) {
+    if (main.hasAttribute("data-lesson-modes") || main.querySelector(".lesson-modes")) return;
+    var computed = computeModes(main);
+    if (!computed) return;
+    var anchorId = computed.anchorId;
+    var u = computed.order[0], im = computed.order[1], co = computed.order[2];
+    var modes = [
+      { key: "Understand", label: "Understand", hint: "Konsep & pemeriksaan", el: u },
+      { key: "Implement", label: "Implement", hint: "Jalankan kode", el: im },
+      { key: "Collaborate", label: "Collaborate", hint: "AI & memo", el: co },
+    ].filter(function (m) { return m.el; });
+
+    var nav = document.createElement("nav");
+    nav.className = "lesson-modes";
+    nav.setAttribute("aria-label", "Mode belajar");
+    modes.forEach(function (m) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "lesson-mode";
+      b.setAttribute("data-mode", m.key.toLowerCase());
+      b.innerHTML = '<span class="lm-label">' + m.label + '</span><span class="lm-hint">' + m.hint + '</span>';
+      b.addEventListener("click", function () {
+        var all = nav.querySelectorAll(".lesson-mode");
+        Array.prototype.forEach.call(all, function (x) {
+          x.setAttribute("aria-pressed", x === b ? "true" : "false");
+        });
+        applyModeFilter(main, m.key.toLowerCase());
+      });
+      b.setAttribute("aria-pressed", "false");
+      nav.appendChild(b);
+    });
+    var reset = document.createElement("button");
+    reset.type = "button";
+    reset.className = "lesson-mode lesson-mode-reset";
+    reset.textContent = "Semua";
+    reset.addEventListener("click", function () {
+      Array.prototype.forEach.call(nav.querySelectorAll(".lesson-mode"), function (x) {
+        x.setAttribute("aria-pressed", "false");
+      });
+      reset.setAttribute("aria-pressed", "true");
+      applyModeFilter(main, "all");
+    });
+    nav.appendChild(reset);
+
+    // Insert before the first section so filtering never hides the bar itself.
+    var firstSection = main.querySelector("section[id]");
+    var anchor = firstSection || computed.heads[0];
+    anchor.parentNode.insertBefore(nav, anchor);
+  }
+
+  // Clearer next-lesson recommendation from the sidebar order.
+  function nextLesson(main) {
+    if (main.querySelector(".next-lesson-card")) return;
+    function base(href) {
+      return (href || "").split("#")[0].split("?")[0].replace(/\.html$/, "").replace(/\/$/, "").split("/").pop();
+    }
+    var links = Array.prototype.slice
+      .call(document.querySelectorAll("#quarto-sidebar a[href]"))
+      .filter(function (a) { return /\d{2}\.\d/.test(a.textContent || ""); });
+    if (links.length < 2) return;
+    var current = base(location.pathname);
+    var idx = links.findIndex(function (a) { return base(a.getAttribute("href")) === current; });
+    if (idx === -1) return;
+    var next = links[idx + 1];
+    if (!next) {
+      var done = document.createElement("a");
+      done.className = "next-lesson-card";
+      done.href = "/learn/roadmaps/data-analytics";
+      done.innerHTML =
+        '<span class="nlc-label">Modul selesai</span>' +
+        '<span class="nlc-title">Kembali ke roadmap &amp; tandai progres</span>' +
+        '<span class="nlc-arrow">→</span>';
+      main.appendChild(done);
+      return;
+    }
+    var title = (next.textContent || "").trim().replace(/\s+/g, " ");
+    var card = document.createElement("a");
+    card.className = "next-lesson-card";
+    card.href = next.getAttribute("href");
+    card.innerHTML =
+      '<span class="nlc-label">Rekomendasi berikutnya</span>' +
+      '<span class="nlc-title">' + title + '</span>' +
+      '<span class="nlc-arrow">→</span>';
+    main.appendChild(card);
+  }
+
+  // Map a book chapter to its Data Analytics roadmap milestone so marking a
+  // chapter complete also advances the roadmap progress.
+  var LESSON_TO_MILESTONE = {
+    "00-1-kenapa-baca-kode": { roadmap: "data-analytics", ms: "ms-1" },
+    "00-3-data-frame-dan-tipe-kolom": { roadmap: "data-analytics", ms: "ms-2" },
+    "02-ingest-validate": { roadmap: "data-analytics", ms: "ms-3" },
+    "03-beyond-the-average": { roadmap: "data-analytics", ms: "ms-4" }
+  };
+
+  // Chapter completion: store per-lesson completion in localStorage and
+  // mirror it into the roadmap progress when the chapter maps to a milestone.
+  function chapterCompletion(main) {
+    var id = main.getAttribute("data-lesson-id") ||
+             (location.pathname.split("/").pop() || "").replace(".html", "");
+    if (!id) return;
+    var KEY = "tl-lessons";
+    var state = {};
+    try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
+
+    var box = document.createElement("div");
+    box.className = "chapter-complete";
+
+    var label = document.createElement("span");
+    label.className = "cc-note";
+    label.textContent = "Progres tersimpan di browser ini.";
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn-secondary btn-sm cc-btn";
+
+    function paint() {
+      var done = !!state[id];
+      btn.textContent = done ? "Selesai ✓ (batalkan)" : "Tandai bab selesai";
+      btn.setAttribute("aria-pressed", done ? "true" : "false");
+      box.classList.toggle("done", done);
+    }
+
+    btn.addEventListener("click", function () {
+      state[id] = !state[id];
+      if (!state[id]) delete state[id];
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+      syncMilestone(id, !!state[id]);
+      paint();
+    });
+
+    // If the roadmap already marked this milestone done, reflect it here too.
+    var map = LESSON_TO_MILESTONE[id];
+    if (map) {
+      try {
+        var rm = JSON.parse(localStorage.getItem("tl-progress:" + map.roadmap) || "{}") || {};
+        if (rm[map.ms] && !state[id]) {
+          state[id] = true;
+          try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+        }
+      } catch (e) {}
+    }
+
+    box.appendChild(btn);
+    box.appendChild(label);
+    main.appendChild(box);
+    paint();
+  }
+
+  function syncMilestone(lessonId, done) {
+    var map = LESSON_TO_MILESTONE[lessonId];
+    if (!map) return;
+    var key = "tl-progress:" + map.roadmap;
+    var state = {};
+    try { state = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) { state = {}; }
+    if (done) state[map.ms] = true; else delete state[map.ms];
+    try { localStorage.setItem(key, JSON.stringify(state)); } catch (e) {}
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>

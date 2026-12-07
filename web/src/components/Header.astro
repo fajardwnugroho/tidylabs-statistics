@@ -1,0 +1,46 @@
+---
+// Top nav links are hidden for now. Set SHOW_NAV to true to restore.
+const SHOW_NAV = false;
+---
+
+<header class:list={["site-head", { "head-centered": !SHOW_NAV }]}>
+  <div class="container head-inner">
+    <a class="brand" href="/" aria-label="Tidy Labs home">
+      <img class="brand-logo" src="/assets/brand/gecko-analyst.png" width="320" height="314" alt="" />
+      <span class="brand-word">Tidy Labs</span>
+    </a>
+    {SHOW_NAV && (
+      <nav class="main-nav" aria-label="Primary">
+        <a href="/#peta">Learning Map</a>
+        <a href="/products">Services</a>
+      </nav>
+    )}
+    <div class="head-actions">
+      {/* Dark mode hidden for now: re-enable with PUBLIC_THEME_TOGGLE=1 after QA. */}
+      {import.meta.env.PUBLIC_THEME_TOGGLE === "1" && (
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark mode"
+          ><svg class="i"><use href="#i-moon"></use></svg></button>
+      )}
+      {SHOW_NAV && (
+        <button
+          class="icon-btn nav-toggle"
+          type="button"
+          data-nav-toggle
+          aria-expanded="false"
+          aria-controls="mobile-panel"
+          aria-label="Open menu"
+          ><svg class="i"><use href="#i-menu"></use></svg></button
+        >
+      )}
+    </div>
+  </div>
+  {SHOW_NAV && (
+    <div class="mobile-panel" id="mobile-panel">
+      <ul>
+        <li><a href="/#peta">Learning Map</a></li>
+        <li><a href="/products">Services</a></li>
+        <li><a href="/development">Development</a></li>
+      </ul>
+    </div>
+  )}
+</header>

@@ -1,0 +1,45 @@
+---
+import Icon from "./Icon.astro";
+
+interface Roadmap {
+  slug: string;
+  title: string;
+  status: "active" | "planned" | "dev";
+  statusLabel: string;
+  level: string;
+  description: string;
+  milestones: number;
+  levelShort: string;
+  glyph: string;
+  href: string;
+}
+
+interface Props {
+  roadmap: Roadmap;
+}
+const { roadmap: r } = Astro.props;
+const isActive = r.status === "active";
+---
+
+<article class:list={["rm-card", { "is-active": isActive, "is-closed": !isActive }]}>
+  <div class="rm-top">
+    <span class="rm-glyph"><Icon name={r.glyph} class="i i-lg" /></span>
+    <span class:list={["status", r.status]}>{r.statusLabel}</span>
+  </div>
+  <h3>{r.title}</h3>
+  <p class="desc">{r.description}</p>
+  <div class="rm-meta">
+    <span class="chip">{r.milestones ? `${r.milestones} milestones` : "Outline only"}</span>
+    <span class="chip">{r.level}</span>
+  </div>
+  <div class="rm-foot">
+    <span class="level">{r.levelShort}</span>
+    {
+      isActive ? (
+        <a class="link-arrow" href={r.href}>Open roadmap</a>
+      ) : (
+        <span class="meta">Planned</span>
+      )
+    }
+  </div>
+</article>

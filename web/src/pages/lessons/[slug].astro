@@ -1,0 +1,268 @@
+---
+import lib from "@content/library.json";
+import "../../styles/tokens.css";
+import "../../styles/lesson.css";
+
+const modules = import.meta.glob("../../generated/lessons/*.json", { eager: true });
+
+export function getStaticPaths() {
+  const eager = import.meta.glob("../../generated/lessons/*.json", { eager: true });
+  const have = new Set(Object.values(eager).map((m) => (m.default || m).id));
+  const ids = lib.lessons
+    .filter((l) => l.status === "published" && have.has(l.id))
+    .map((l) => l.id);
+  return ids.map((id) => ({ params: { slug: id }, props: { id } }));
+}
+
+const payloads = Object.values(modules).map((m) => m.default || m);
+const byId = new Map(payloads.map((p) => [p.id, p]));
+const ordered = lib.lessons.filter((l) => l.status === "published" && byId.has(l.id));
+const order = new Map(ordered.map((l, i) => [l.id, i]));
+
+const { id } = Astro.props;
+const lesson = byId.get(id);
+if (!lesson) throw new Error(`missing extracted lesson ${id}`);
+const idx = order.get(id) ?? 0;
+const prev = idx > 0 ? ordered[idx - 1] : null;
+const next = idx < ordered.length - 1 ? ordered[idx + 1] : null;
+
+const roadmap = lib.roadmaps[0];
+const milestone = roadmap.milestones.find((m) => (m.lessonIds || []).includes(id));
+const headAssets = lesson.headAssets.join("");
+const headStyles = lesson.headStyles.join("\n");
+---
+
+<!doctype html>
+<html lang="id" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{lesson.title} — Tidy Labs</title>
+    <meta name="description" content={`Bab ${lesson.number} · ${lesson.title}`} />
+    <link rel="canonical" href={`https://tidylabs.id/lessons/${lesson.id}`} />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <Fragment set:html={headAssets} />
+    <style is:inline set:html={headStyles}></style>
+    <style is:inline>
+      /* Loaded last so Quarto's bootstrap grid rules cannot override placement. */
+      body .lr-shell { display: grid !important; gap: 0 !important; grid-template-columns: 220px minmax(0,1fr) !important; }
+      body .lr-shell > .lr-lessons { grid-column: 1 !important; }
+      body .lr-shell > .lr-article { grid-column: 2 !important; }
+      body .lr-shell > .lr-info { display: none !important; }
+      @media (max-width: 720px) {
+        body .lr-shell { grid-template-columns: minmax(0,1fr) !important; }
+        body .lr-shell > .lr-lessons { grid-column: 1 / -1 !important; position: static !important; max-height: none !important; margin-bottom: 12px; }
+        body .lr-shell > .lr-article { grid-column: 1 / -1 !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lr-progress" id="lr-progress"></div>
+    <div class="lr-topbar">
+      <a href="/">← Tidy Labs</a>
+      <span class="lt-note">{lesson.number} · {lesson.title}</span>
+    </div>
+
+    <div class="lr-shell">
+      <aside class="lr-lessons" aria-label="Daftar pelajaran">
+        <p class="lr-kicker">Modern Analytics Workflow</p>
+        <ol class="lr-lesson-list">
+          {ordered.map((l, i) => (
+            <li>
+              <a href={`/lessons/${l.id}`} aria-current={l.id === id ? "page" : undefined}>
+                <span class="ln-num">{String(i + 1).padStart(2, "0")}</span>
+                <span>{l.title}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </aside>
+
+      <main class="lr-article">
+        <div class="lr-modes" role="group" aria-label="Mode belajar" data-modes>
+          <button class="lr-mode" type="button" data-mode="understand" aria-pressed="false"><span class="lm-label">Understand</span><span class="lm-hint">Konsep &amp; pemeriksaan</span></button>
+          <button class="lr-mode" type="button" data-mode="implement" aria-pressed="false"><span class="lm-label">Implement</span><span class="lm-hint">Jalankan kode</span></button>
+          <button class="lr-mode" type="button" data-mode="collaborate" aria-pressed="false"><span class="lm-label">Collaborate</span><span class="lm-hint">AI &amp; memo</span></button>
+        </div>
+
+        <div class="lr-body" id="lr-body" set:html={lesson.body} />
+
+        <div class="lr-complete" id="lr-complete" data-lesson-id={lesson.id} data-milestone={milestone?.id || ""}>
+          <button type="button" id="lr-complete-btn">Tandai bab selesai</button>
+          <span class="lt-note">Progres tersimpan di browser ini.</span>
+        </div>
+
+        <nav class="lr-pager" aria-label="Navigasi bab">
+          {prev ? (
+            <a href={`/lessons/${prev.id}`} class="pg-prev"><span class="pg-dir">← Sebelumnya</span><span class="pg-title">{prev.number} · {prev.title}</span></a>
+          ) : (
+            <a href="/#peta" class="pg-prev"><span class="pg-dir">← Peta</span><span class="pg-title">Kembali ke peta</span></a>
+          )}
+          {next ? (
+            <a href={`/lessons/${next.id}`} class="pg-next"><span class="pg-dir">Berikutnya →</span><span class="pg-title">{next.number} · {next.title}</span></a>
+          ) : (
+            <a href="/#peta" class="pg-next"><span class="pg-dir">Modul selesai →</span><span class="pg-title">Tandai progres di peta</span></a>
+          )}
+        </nav>
+      </main>
+
+      <aside class="lr-info" aria-label="Detail pelajaran" data-lesson-rail hidden></aside>
+    </div>
+
+    {lesson.scripts.map((s) =>
+      s.src ? (
+        <script is:inline src={s.src} type={s.type || undefined}></script>
+      ) : (
+        <script is:inline type={s.type || undefined} set:html={s.text}></script>
+      )
+    )}
+
+    <script is:inline define:vars={{ lessonId: lesson.id, milestoneId: milestone?.id || "" }}>
+      (function () {
+        // a11y patch-ups (mirror assets/book.html)
+        document.querySelectorAll("[data-bs-target][aria-expanded]").forEach(function (el) {
+          if (el.tagName !== "BUTTON") el.removeAttribute("aria-expanded");
+        });
+        function labelEditors() {
+          document.querySelectorAll(".cm-content").forEach(function (el) {
+            if (!el.getAttribute("aria-label")) el.setAttribute("aria-label", "Editor kode R");
+          });
+        }
+        labelEditors();
+        function fixWidgetContrast() {
+          document.querySelectorAll(".pagedtable-na-cell").forEach(function (el) {
+            el.style.setProperty("color", "#5b6472", "important");
+          });
+          document.querySelectorAll(".exercise-cell .btn").forEach(function (el) {
+            el.style.setProperty("background-color", "#2f6b4f", "important");
+            el.style.setProperty("border-color", "#2f6b4f", "important");
+            el.style.setProperty("color", "#ffffff", "important");
+          });
+          document.querySelectorAll(".btn-label-exercise-editor").forEach(function (el) {
+            el.style.setProperty("color", "#ffffff", "important");
+            el.style.setProperty("opacity", "1", "important");
+          });
+        }
+        fixWidgetContrast();
+        setTimeout(fixWidgetContrast, 1200);
+        setTimeout(fixWidgetContrast, 3000);
+        var mo = new MutationObserver(fixWidgetContrast);
+        mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
+        var ticks = 0;
+        var iv = setInterval(function () { fixWidgetContrast(); if (++ticks > 12) clearInterval(iv); }, 700);
+        setTimeout(labelEditors, 900);
+        new MutationObserver(labelEditors).observe(document.body, { childList: true, subtree: true });
+
+        // webr background-load indicator: Indonesian status + top progress line.
+        (function () {
+          var indicator = document.getElementById("exercise-loading-indicator");
+          if (!indicator) return;
+          indicator.setAttribute("role", "status");
+          indicator.setAttribute("aria-live", "polite");
+          var map = [
+            [/^Initialise$/i, "Menyiapkan R…"],
+            [/^Downloading webR$/i, "Mengunduh webR…"],
+            [/^Downloading package:\s*(.+)$/i, "Mengunduh paket: $1"],
+            [/^Downloading resource:\s*(.+)$/i, "Mengunduh $1…"],
+            [/^Installing webR shims$/i, "Memasang komponen R…"],
+            [/^WebR environment setup$/i, "Menyiapkan lingkungan R…"],
+          ];
+          var status = document.getElementById("exercise-loading-status");
+          function localize() {
+            var details = status && status.querySelector(".exercise-loading-details");
+            if (details) {
+              var t = details.textContent.trim();
+              for (var i = 0; i < map.length; i++) {
+                if (map[i][0].test(t)) { var out = t.replace(map[i][0], map[i][1]); if (details.textContent !== out) details.textContent = out; break; }
+              }
+            }
+            var loading = !indicator.classList.contains("d-none") && indicator.isConnected;
+            document.body.classList.toggle("is-webr-loading", loading);
+          }
+          var mo2 = new MutationObserver(localize);
+          mo2.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class"] });
+          localize();
+        })();
+
+        var KEY = "tl-lessons";
+        var state = {};
+        try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
+
+        var box = document.getElementById("lr-complete");
+        var btn = document.getElementById("lr-complete-btn");
+        function paint() {
+          var done = !!state[lessonId];
+          box.classList.toggle("done", done);
+          btn.textContent = done ? "Selesai ✓ (batalkan)" : "Tandai bab selesai";
+          btn.setAttribute("aria-pressed", done ? "true" : "false");
+        }
+        btn.addEventListener("click", function () {
+          state[lessonId] = !state[lessonId];
+          if (!state[lessonId]) delete state[lessonId];
+          try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+          if (milestoneId) {
+            var rk = "tl-progress:data-analytics";
+            var rm = {};
+            try { rm = JSON.parse(localStorage.getItem(rk) || "{}") || {}; } catch (e) {}
+            if (state[lessonId]) rm[milestoneId] = true; else delete rm[milestoneId];
+            try { localStorage.setItem(rk, JSON.stringify(rm)); } catch (e) {}
+          }
+          paint();
+        });
+        if (milestoneId) {
+          try {
+            var rm0 = JSON.parse(localStorage.getItem("tl-progress:data-analytics") || "{}") || {};
+            if (rm0[milestoneId] && !state[lessonId]) { state[lessonId] = true; localStorage.setItem(KEY, JSON.stringify(state)); }
+          } catch (e) {}
+        }
+        paint();
+
+        var body = document.getElementById("lr-body");
+        var bar = document.getElementById("lr-progress");
+        function onScroll() {
+          var r = body.getBoundingClientRect();
+          var start = r.top + window.scrollY;
+          var end = start + r.height - window.innerHeight * 0.7;
+          var pct = Math.min(1, Math.max(0, (window.scrollY - start + window.innerHeight * 0.4) / (end - start)));
+          bar.style.width = (pct * 100).toFixed(2) + "%";
+          var links = document.querySelectorAll(".lr-info #TOC a, .lr-info .toc-list a");
+          var active = "";
+          body.querySelectorAll("h2, section[id]").forEach(function (h) {
+            if (h.getBoundingClientRect().top < 140) active = h.id || (h.closest("section[id]") ? h.closest("section[id]").id : "");
+          });
+          links.forEach(function (a) {
+            var target = (a.getAttribute("href") || "").replace("#", "");
+            a.classList.toggle("active", target === active);
+          });
+        }
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+
+        // learner modes filtering
+        var modes = document.querySelectorAll(".lr-mode");
+        function anchorId(h) { var s = h.closest("section[id]"); return s ? s.id : (h.id || ""); }
+        var heads = Array.prototype.slice.call(body.querySelectorAll("h2")).filter(function (h) { return anchorId(h); });
+        function find(re, from) { for (var i = from || 0; i < heads.length; i++) if (re.test(heads[i].textContent)) return heads[i]; return null; }
+        var u = find(/Business Ask|Understanding|Visual Intuition|Bagian 1/i) || heads[0];
+        var im = find(/Manual R|Bagian 4|Implement/i);
+        var co = find(/Business Memo|Validation|Exercises|Bagian 5|AI Collaboration/i, heads.indexOf(im || u) + 1) || heads[heads.length - 1];
+        function range(a, b) { var s = heads.indexOf(a), e = b ? heads.indexOf(b) : heads.length; if (s < 0) return []; if (e < 0 || e <= s) e = heads.length; return heads.slice(s, e); }
+        var groups = { understand: range(u, im || co), implement: im ? range(im, co) : [], collaborate: co ? range(co) : [] };
+        function apply(mode) {
+          var allowed = mode === "all" ? heads : (groups[mode] || []);
+          var ids = allowed.map(anchorId);
+          body.querySelectorAll("section[id]").forEach(function (sec) { sec.hidden = ids.indexOf(sec.id) === -1; });
+        }
+        modes.forEach(function (b) {
+          b.addEventListener("click", function () {
+            var mode = b.getAttribute("data-mode");
+            var on = b.getAttribute("aria-pressed") === "true";
+            modes.forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+            if (!on) { b.setAttribute("aria-pressed", "true"); apply(mode); } else apply("all");
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

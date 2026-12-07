@@ -27,3 +27,26 @@ rsconnect/
 **/*.quarto_ipynb
 
 /.luarc.json
+
+.env.local
+
+# Dev gallery (generated)
+_dev/components.html
+_dev/components_files/
+
+# Review artifacts (Playwright screenshots)
+artifacts/
+
+# Astro app
+web/node_modules/
+web/dist/
+web/.astro/
+
+# Vercel local link (project IDs only; no secrets)
+.vercel/
+
+# Generated lesson extraction
+web/src/generated/
+# Generated Quarto assets mirrored for dev/build
+web/public/books/
+web/public/book-assets/

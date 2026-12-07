@@ -1,0 +1,88 @@
+---
+import Base from "../../layouts/Base.astro";
+import Icon from "../../components/Icon.astro";
+import offerings from "@content/offerings.json";
+
+const kinds = [
+  { id: "all", label: "Semua" },
+  { id: "course", label: "Course" },
+  { id: "product", label: "Product" },
+  { id: "service", label: "Service" },
+];
+const counts = {
+  course: offerings.filter((o) => o.kind === "course").length,
+  product: offerings.filter((o) => o.kind === "product").length,
+  service: offerings.filter((o) => o.kind === "service").length,
+};
+const kindLabel = { course: "Course", product: "Product", service: "Service" };
+
+const OFFERING_ART = {
+  "decision-dashboard-kit": "illustrations/commercial/dashboard.webp",
+  "reporting-pipeline-starter": "illustrations/commercial/automation.webp",
+  "statistical-analysis-notebook": "illustrations/commercial/source-code.webp",
+  "agentic-analytics-kit": "illustrations/commercial/license.webp",
+  "consultation": "illustrations/commercial/consultation.webp",
+  "implementation": "illustrations/commercial/implementation.webp",
+  "analytics-foundations-cohort": "illustrations/commercial/workshop.webp",
+};
+---
+
+<Base
+  title="Products — Tidy Labs"
+  description="Courses, products and services for the work after the lesson. Checkout and scheduling are being finalised."
+>
+  <section class="section container">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a><span class="sep">/</span>
+      <span>Products</span>
+    </nav>
+    <p class="eyebrow is-accent" style="margin-top:24px">Products &amp; services</p>
+    <h1>Tools for the work after the lesson.</h1>
+    <p class="lead measure">
+      Tiga jenis penawaran: <strong>course</strong> kohort kecil, <strong>product</strong> berupa
+      source code/template, dan <strong>service</strong> konsultasi atau implementasi. Yang
+      berstatus tersedia bisa langsung ditanyakan; yang direncanakan ditandai jelas.
+    </p>
+    <p class="status-note" style="margin-top:20px">
+      <strong>Checkout &amp; penjadwalan sedang difinalisasi.</strong> Tidak ada pembayaran yang
+      diproses di halaman ini. Konsultasi dijadwalkan lewat email sebelum checkout aktif.
+    </p>
+  </section>
+
+  <section class="section" id="catalog" style="padding-top:0">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <p class="eyebrow">Catalog</p>
+          <h2>Start from something that already runs.</h2>
+        </div>
+        <span class="meta">{counts.course} course · {counts.product} product · {counts.service} service</span>
+      </div>
+
+      <div class="filters" role="group" aria-label="Filter produk">
+        {kinds.map((k) => (
+          <button class="filter-btn" type="button" data-filter={k.id} aria-pressed={k.id === "all" ? "true" : "false"}>{k.label}</button>
+        ))}
+      </div>
+
+      <div class="prod-grid">
+        {offerings.map((o) => (
+          <article class="cat-card" data-cat={o.kind}>
+            {OFFERING_ART[o.slug] && (
+              <div class="cat-art plate plate-warm">
+                <img src={`/assets/tidy/${OFFERING_ART[o.slug]}`} width="505" height="380" alt="" loading="lazy" />
+              </div>
+            )}
+            <p class="cat-tag">{o.tag}</p>
+            <h3>{o.title}</h3>
+            <p>{o.summary}</p>
+            <div class="cat-foot">
+              <span class="meta">{o.status === "planned" ? "Segera" : o.kind === "product" ? "Checkout on hold" : o.pricing}</span>
+              <a class="link-arrow" href={`/products/${o.slug}`}>Detail</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

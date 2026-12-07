@@ -1,0 +1,34 @@
+[
+  {
+    "title": "Courses & workshops",
+    "category": "Courses",
+    "glyph": "graduation",
+    "description": "Small-group sessions built around one workflow, one dataset, and one deliverable.",
+    "price": "Cohort schedule soon",
+    "href": "/products"
+  },
+  {
+    "title": "Analytics consultation",
+    "category": "Services",
+    "glyph": "users",
+    "description": "Bring a real business question. Leave with a defensible analysis plan.",
+    "price": "1:1 and group",
+    "href": "/products/consultation"
+  },
+  {
+    "title": "Dashboard starter kit",
+    "category": "Source code",
+    "glyph": "chart",
+    "description": "Production-shaped R and Quarto templates for recurring reports and decision dashboards.",
+    "price": "Checkout on hold",
+    "href": "/products/decision-dashboard-kit"
+  },
+  {
+    "title": "Workflow automation",
+    "category": "Automation",
+    "glyph": "terminal",
+    "description": "Turn a manual weekly report into a checked, reproducible pipeline.",
+    "price": "Scope on request",
+    "href": "/products/reporting-pipeline-starter"
+  }
+]

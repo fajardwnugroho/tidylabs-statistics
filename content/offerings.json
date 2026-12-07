@@ -1,0 +1,183 @@
+[
+  {
+    "slug": "decision-dashboard-kit",
+    "kind": "product",
+    "title": "Decision dashboard kit",
+    "tag": "Template \u00b7 R + Quarto",
+    "glyph": "chart",
+    "summary": "A weekly decision dashboard with parameterised reports, a data dictionary, and a build that fails loudly when an input is stale.",
+    "description": "Mulai dari dashboard yang sudah punya bentuk produksi: parameter tanggal dan segmen, laporan yang bisa dijalankan ulang, data dictionary, dan pemeriksaan yang gagal keras saat input kedaluwarsa. Struktur proyek mengikuti kebiasaan reproducible yang sama dengan buku.",
+    "includes": [
+      "Proyek Quarto dengan parameter laporan",
+      "Skrip R untuk ingest, validasi, dan render",
+      "Data dictionary dan catatan provenance",
+      "Pemeriksaan build dan contoh output"
+    ],
+    "requirements": [
+      "R 4.2+",
+      "Quarto 1.4+",
+      "tidyverse"
+    ],
+    "version": "0.1 \u00b7 draft",
+    "license": "Licensed source \u00b7 on request",
+    "status": "in-development",
+    "pricing": "Checkout on hold",
+    "cta": "Tanyakan early access"
+  },
+  {
+    "slug": "reporting-pipeline-starter",
+    "kind": "product",
+    "title": "Reporting pipeline starter",
+    "tag": "Template \u00b7 Automation",
+    "glyph": "terminal",
+    "summary": "Turn a manual export into a scheduled, checked pipeline: ingestion, validation, rendering, and an audit log you can hand over.",
+    "description": "Kerangka pipeline untuk laporan berulang: tarik data, validasi, render, lalu catat apa yang berubah. Tujuannya bukan otomatisasi tanpa pemeriksaan, tetapi otomatisasi yang bisa dihentikan dan diaudit saat angkanya mencurigakan.",
+    "includes": [
+      "Skrip ingest dan validasi",
+      "Penjadwalan contoh dan audit log",
+      "Template laporan mingguan",
+      "Runbook handover"
+    ],
+    "requirements": [
+      "R 4.2+",
+      "Quarto 1.4+",
+      "tidyverse",
+      "Akses ke sumber data"
+    ],
+    "version": "0.1 \u00b7 draft",
+    "license": "Licensed source \u00b7 on request",
+    "status": "in-development",
+    "pricing": "Checkout on hold",
+    "cta": "Tanyakan early access"
+  },
+  {
+    "slug": "statistical-analysis-notebook",
+    "kind": "product",
+    "title": "Statistical analysis notebook",
+    "tag": "Template \u00b7 Quarto",
+    "glyph": "chart",
+    "summary": "The five-move chapter structure as a reusable notebook: business ask, copilot prompt, fundamental check, manual R, business memo.",
+    "description": "Notebook kosong dengan urutan kerja lima langkah yang sama seperti bab di buku. Cocok untuk analisis satu kali yang tetap harus bisa dipertanggungjawabkan: pertanyaan bisnis, draft AI, pemeriksaan fundamental, eksekusi R, dan memo.",
+    "includes": [
+      "Template Quarto lima bagian",
+      "Checklist validasi dan asumsi",
+      "Contoh memo Angka \u2192 Konteks \u2192 Keputusan",
+      "Panduan dataset dan reproduksibilitas"
+    ],
+    "requirements": [
+      "R 4.2+",
+      "Quarto 1.4+",
+      "tidyverse",
+      "ggplot2"
+    ],
+    "version": "0.1 \u00b7 draft",
+    "license": "Licensed source \u00b7 on request",
+    "status": "in-development",
+    "pricing": "Checkout on hold",
+    "cta": "Tanyakan early access"
+  },
+  {
+    "slug": "agentic-analytics-kit",
+    "kind": "product",
+    "title": "Agentic analytics starter kit",
+    "tag": "Template \u00b7 AI workflow",
+    "glyph": "spark",
+    "summary": "A guarded AI-assisted workflow: plans, read-only tool use, verification checks, approval gates, and an audit log.",
+    "description": "Kerangka untuk memakai AI dalam alur analisis tanpa kehilangan kendali: rencana sebelum eksekusi, operasi read-only, pemeriksaan angka, gerbang persetujuan, dan catatan audit yang bisa dibaca ulang.",
+    "includes": [
+      "Template rencana dan prompt",
+      "Pemeriksaan hasil dan audit log",
+      "Daftar gerbang persetujuan",
+      "Panduan izin dan data sensitif"
+    ],
+    "requirements": [
+      "R atau Python",
+      "Akses model AI",
+      "Kebijakan data tim"
+    ],
+    "version": "0.1 \u00b7 draft",
+    "license": "Licensed source \u00b7 on request",
+    "status": "in-development",
+    "pricing": "Checkout on hold",
+    "cta": "Tanyakan early access"
+  },
+  {
+    "slug": "consultation",
+    "kind": "service",
+    "title": "Analytics consultation",
+    "tag": "Service \u00b7 1:1 atau tim",
+    "glyph": "users",
+    "summary": "Bring one real business question. In 90 minutes we scope the analysis, name the assumptions, and agree on what evidence would settle it.",
+    "description": "Sesi advisory untuk satu pertanyaan nyata: definisi metrik, desain analisis, review dashboard, atau alur kerja AI yang belum kamu percaya. Fokusnya keputusan dan bukti, bukan presentasi.",
+    "audience": "Analis, tim produk, atau pemimpin yang punya pertanyaan bisnis dan data yang belum rapi.",
+    "scope": [
+      "Menajamkan pertanyaan dan keputusan yang bergantung padanya",
+      "Menentukan grain, metrik, dan asumsi",
+      "Menyepakati bukti apa yang cukup untuk menjawab",
+      "Rencana langkah berikutnya"
+    ],
+    "deliverables": [
+      "Catatan sesi",
+      "Rencana analisis",
+      "Daftar risiko dan asumsi"
+    ],
+    "duration": "90 menit \u00b7 remote",
+    "prerequisites": "Satu pertanyaan bisnis dan akses ke konteks data (tidak perlu data mentah saat sesi).",
+    "status": "available",
+    "pricing": "Quote on request",
+    "cta": "Kirim pertanyaan"
+  },
+  {
+    "slug": "implementation",
+    "kind": "service",
+    "title": "Custom implementation",
+    "tag": "Service \u00b7 Scoped",
+    "glyph": "briefcase",
+    "summary": "We build the dashboard or pipeline with your team, document it, and hand over the repository and runbook \u2014 no black boxes.",
+    "description": "Engagement terbatas untuk membangun satu deliverable: pipeline pelaporan, dashboard keputusan, atau migrasi spreadsheet rapuh menjadi alur yang bisa diperiksa. Kami bekerja bersama timmu, bukan menggantikannya.",
+    "audience": "Tim yang sudah punya pertanyaan dan data, tetapi butuh satu build yang bisa dioperasikan sendiri.",
+    "scope": [
+      "Menetapkan lingkup dan kriteria selesai",
+      "Membangun bersama tim (bukan black box)",
+      "Dokumentasi, tes, dan runbook",
+      "Handover dan sesi tanya jawab"
+    ],
+    "deliverables": [
+      "Repository",
+      "Runbook",
+      "Dokumentasi data",
+      "Sesi handover"
+    ],
+    "duration": "Scoped engagement",
+    "prerequisites": "Akses data, satu pemilik dari tim, dan kriteria selesai yang disepakati.",
+    "status": "available",
+    "pricing": "Scope on request",
+    "cta": "Mulai brief"
+  },
+  {
+    "slug": "analytics-foundations-cohort",
+    "kind": "course",
+    "title": "Analytics Foundations Cohort",
+    "tag": "Course \u00b7 Small group",
+    "glyph": "graduation",
+    "summary": "Empat sesi live pada satu dataset. Kamu pulang dengan analisis bersih, figure yang diperiksa, dan memo yang benar-benar bisa dikirim.",
+    "description": "Kohort kecil dengan satu dataset nyata. Setiap sesi menambah satu langkah workflow: frame, ingest, validate, explore, lalu memo. Fokusnya deliverable, bukan slide.",
+    "includes": [
+      "4 sesi live (rekaman)",
+      "Dataset + skrip R",
+      "Review figure dan memo",
+      "Sertifikat penyelesaian"
+    ],
+    "requirements": [
+      "R 4.2+",
+      "Quarto 1.4+",
+      "tidyverse"
+    ],
+    "audience": "Analis pemula atau profesional yang ingin alur kerja yang bisa dipertanggungjawabkan.",
+    "duration": "4 sesi \u00b7 90 menit",
+    "prerequisites": "Tidak ada",
+    "status": "planned",
+    "pricing": "Jadwal segera",
+    "cta": "Gabung waitlist"
+  }
+]

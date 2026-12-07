@@ -1,0 +1,185 @@
+---
+import Base from "../../layouts/Base.astro";
+import Icon from "../../components/Icon.astro";
+import InquiryForm from "../../components/InquiryForm.astro";
+import offerings from "@content/offerings.json";
+
+export function getStaticPaths() {
+  return offerings.map((offering) => ({
+    params: { slug: offering.slug },
+    props: { offering },
+  }));
+}
+
+const { offering: o } = Astro.props;
+const isProduct = o.kind === "product";
+const isService = o.kind === "service";
+const isCourse = o.kind === "course";
+const statusText = o.status === "available" ? "Tersedia" : o.status === "planned" ? "Segera" : "Dalam pengembangan";
+const metaRows = [];
+if (o.version) metaRows.push(["Versi", o.version]);
+if (o.license) metaRows.push(["Lisensi", o.license]);
+if (o.duration) metaRows.push(["Durasi", o.duration]);
+if (o.pricing) metaRows.push(["Harga", o.pricing]);
+metaRows.push(["Status", statusText]);
+
+const ART = {
+  consultation: "consultation.webp",
+  implementation: "implementation.webp",
+  "decision-dashboard-kit": "dashboard.webp",
+  "reporting-pipeline-starter": "automation.webp",
+  "statistical-analysis-notebook": "source-code.webp",
+  "agentic-analytics-kit": "license.webp",
+  "analytics-foundations-cohort": "workshop.webp",
+};
+const art = ART[o.slug];
+const steps = isService ? [
+  { n: "01", title: "Brief", text: "Satu pertanyaan atau deliverable yang jelas, plus konteks data yang tersedia." },
+  { n: "02", title: isProduct ? "Setup" : "Scope", text: "Kita sepakati lingkup, asumsi, dan kriteria selesai sebelum kerja dimulai." },
+  { n: "03", title: "Kerja", text: "Sesi atau build berjalan transparan — kamu ikut melihat prosesnya, bukan black box." },
+  { n: "04", title: "Handover", text: "Catatan, repo/runbook, dan langkah berikutnya diserahkan untuk kamu jalankan sendiri." },
+] : [];
+---
+
+<Base title={`${o.title} — Tidy Labs`} description={o.summary}>
+  <section class="svc-hero section--warm">
+    <div class="container">
+      <div class="svc-hero-grid">
+        <div class="svc-hero-copy">
+          <h1>{o.title}</h1>
+          <p class="lead measure">{o.summary}</p>
+          {o.status === "planned" ? (
+            <p class="status-note" style="margin-top:20px">
+              <strong>Segera.</strong> Item ini belum tersedia. Kirim pertanyaan untuk masuk daftar tunggu.
+            </p>
+          ) : isProduct ? (
+            <p class="status-note" style="margin-top:20px">
+              <strong>Checkout on hold.</strong> Produk masih dalam pengembangan; belum dijual dan tidak ada pembayaran.
+            </p>
+          ) : (
+            <p class="status-note" style="margin-top:20px">
+              <strong>Penjadwalan lewat email.</strong> Belum ada checkout otomatis; kami mengonfirmasi jadwal lewat email.
+            </p>
+          )}
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-arrow" href="#enquiry">{o.cta || "Kirim pertanyaan"}</a>
+            <a class="btn btn-secondary" href="/#services">Kembali ke Services</a>
+          </div>
+        </div>
+        {art && (
+          <div class="svc-hero-art plate plate-warm">
+            <img src={`/assets/tidy/illustrations/commercial/${art}`} width="505" height="380" alt="" />
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container detail-grid">
+      <div>
+        <h2>Tentang</h2>
+        <p class="measure">{o.description || o.summary}</p>
+
+        {o.audience && (
+          <>
+            <h2 style="margin-top:32px">Untuk siapa</h2>
+            <p class="measure">{o.audience}</p>
+          </>
+        )}
+
+        {isService && o.scope?.length > 0 && (
+          <>
+            <h2 style="margin-top:32px">Lingkup</h2>
+            <ul class="detail-list">
+              {o.scope.map((item) => <li><Icon name="check" /><span>{item}</span></li>)}
+            </ul>
+          </>
+        )}
+
+        {o.includes?.length > 0 && (
+          <>
+            <h2 style="margin-top:32px">{isCourse ? "Yang termasuk" : "Yang termasuk"}</h2>
+            <ul class="detail-list">
+              {o.includes.map((item) => <li><Icon name="check" /><span>{item}</span></li>)}
+            </ul>
+          </>
+        )}
+
+        {o.deliverables?.length > 0 && (
+          <>
+            <h2 style="margin-top:32px">Yang kamu terima</h2>
+            <div class="hero-note">
+              {o.deliverables.map((d) => <span class="chip">{d}</span>)}
+            </div>
+          </>
+        )}
+
+        {o.requirements?.length > 0 && (
+          <>
+            <h2 style="margin-top:32px">Kebutuhan teknis</h2>
+            <div class="hero-note">
+              {o.requirements.map((r) => <span class="chip">{r}</span>)}
+            </div>
+          </>
+        )}
+
+        {o.prerequisites && (
+          <>
+            <h2 style="margin-top:32px">Prasyarat</h2>
+            <p class="measure">{o.prerequisites}</p>
+          </>
+        )}
+      </div>
+
+      <aside class="detail-card">
+        <h2 class="h3">Detail</h2>
+        <dl class="meta-table">
+          {metaRows.map(([k, v]) => (
+            <div class="meta-row"><dt>{k}</dt><dd>{v}</dd></div>
+          ))}
+        </dl>
+        <a class="link-arrow detail-back" href="/#services">Lihat semua layanan</a>
+      </aside>
+    </div>
+  </section>
+
+  {steps.length > 0 && (
+    <section class="section section--tint">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <h2>Bagaimana jalannya</h2>
+            <p class="lead">Empat langkah yang sama di setiap engagement — transparan dan bisa dihentikan.</p>
+          </div>
+        </div>
+        <ol class="svc-steps">
+          {steps.map((s) => (
+            <li class="svc-step">
+              <span class="svc-step-n">{s.n}</span>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  <section class="section" id="enquiry">
+    <div class="container">
+      <p class="eyebrow">Enquiry</p>
+      <h2>{o.cta || "Kirim pertanyaan"}.</h2>
+      <div class="svc-enquiry">
+        <div class="svc-enquiry-form">
+          <InquiryForm topic={o.kind} subject={`Tidy Labs — ${o.title}`} />
+        </div>
+        {art && (
+          <div class="svc-enquiry-art plate plate-warm">
+            <img src={`/assets/tidy/illustrations/learning/${isService ? "consultation" : "ai-collaboration"}.webp`} width="758" height="346" alt="" loading="lazy" />
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,51 @@
+---
+interface Lesson {
+  id: string;
+  number: string;
+  title: string;
+  path: string;
+  durationMinutes: number;
+}
+interface Props {
+  lessons: Lesson[];
+  roadmapId?: string;
+}
+const { lessons, roadmapId = "data-analytics" } = Astro.props;
+const first = lessons[0];
+---
+
+<section class="recommended-next" data-recommended lesson-map={JSON.stringify(lessons)} data-roadmap={roadmapId}>
+  <div class="detail-card" style="display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+    <div>
+      <p class="eyebrow" style="margin:0 0 6px">Rekomendasi berikutnya</p>
+      <p class="recommended-title" style="margin:0;font-weight:600;font-family:var(--font-serif)">
+        {first ? `${first.number} · ${first.title}` : "Mulai dari awal"}
+      </p>
+      <p class="note-line" style="margin:4px 0 0">
+        <span class="recommended-meta">{first ? `${first.durationMinutes} menit · R + Quarto` : ""}</span>
+      </p>
+    </div>
+    <a class="btn btn-primary btn-arrow recommended-link" href={first ? first.path : "/#peta"}>
+      Lanjutkan
+    </a>
+  </div>
+
+  <script is:inline>
+    (function () {
+      document.querySelectorAll("[data-recommended]").forEach(function (box) {
+        var lessons = [];
+        try { lessons = JSON.parse(box.getAttribute("lesson-map") || "[]"); } catch (e) {}
+        var done = {};
+        try { done = JSON.parse(localStorage.getItem("tl-lessons") || "{}") || {}; } catch (e) {}
+        var next = lessons.find(function (l) { return !done[l.id]; }) || lessons[0];
+        if (!next) return;
+        var title = box.querySelector(".recommended-title");
+        var meta = box.querySelector(".recommended-meta");
+        var link = box.querySelector(".recommended-link");
+        if (title) title.textContent = next.number + " · " + next.title;
+        if (meta) meta.textContent = next.durationMinutes + " menit · R + Quarto";
+        if (link) link.setAttribute("href", next.path);
+      });
+    })();
+  </script>
+</section>

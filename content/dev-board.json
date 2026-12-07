@@ -1,0 +1,35 @@
+{
+  "updated": "2026-12-05",
+  "intro": "Apa yang sedang dibangun di Tidy Labs. Publik, tanpa tanggal palsu.",
+  "columns": [
+    {
+      "id": "shipped",
+      "title": "Sudah terbit",
+      "items": [
+        { "title": "Platform + buku terintegrasi", "note": "Astro + Quarto, pembaca 3 kolom, Pagefind.", "tag": "Platform" },
+        { "title": "Roadmap Data Analytics", "note": "Empat milestone terbit dengan progres lokal.", "tag": "Kurikulum" },
+        { "title": "Bab 01.3 · Beyond the Average", "note": "Palmer Penguins + figure dari data asli.", "tag": "Konten" },
+        { "title": "Halaman produk, layanan, kebijakan", "note": "Katalog, formulir pertanyaan, draf kebijakan.", "tag": "Bisnis" }
+      ]
+    },
+    {
+      "id": "next",
+      "title": "Berikutnya",
+      "items": [
+        { "title": "Statistical Reasoning", "note": "CLT, interval kepercayaan, p-value, ukuran efek.", "tag": "Konten" },
+        { "title": "Checkout & penjadwalan (Mayar)", "note": "Konsultasi benar-benar bisa dibooking.", "tag": "Bisnis" },
+        { "title": "Audit aksesibilitas + performa", "note": "WCAG 2.2 AA dan Core Web Vitals.", "tag": "Kualitas" }
+      ]
+    },
+    {
+      "id": "later",
+      "title": "Nanti",
+      "items": [
+        { "title": "Business Analytics & Communication", "note": "Cohort, funnel, survivorship, memo.", "tag": "Konten" },
+        { "title": "Vibes & Agentic Analytics", "note": "Rencana, izin, audit, approval gate.", "tag": "Konten" },
+        { "title": "Capstone", "note": "Online retail end-to-end + AI audit log.", "tag": "Konten" },
+        { "title": "Komunitas / forum", "note": "Menunggu keputusan platform.", "tag": "Komunitas" }
+      ]
+    }
+  ]
+}

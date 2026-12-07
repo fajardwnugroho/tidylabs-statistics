@@ -1,0 +1,170 @@
+{
+  "title": "Workflow analysis",
+  "lead": "Implementasikan workflow analysis human in the loop dengan agentic AI.",
+  "stages": [
+    {
+      "id": "frame",
+      "num": 1,
+      "title": "Frame",
+      "sub": "pertanyaan bisnis",
+      "question": "Keputusan apa yang bergantung pada jawaban ini?",
+      "artifact": "Pertanyaan tertulis + definisi metrik",
+      "why": "Tanpa keputusan yang jelas, analisis bisa benar tapi tidak berguna.",
+      "module": "analytical-mindset",
+      "actor": "human",
+      "actorNote": "Manusia memutuskan"
+    },
+    {
+      "id": "ingest",
+      "num": 2,
+      "title": "Ingest",
+      "sub": "tarik data",
+      "question": "Satu baris ini mewakili apa? (grain)",
+      "artifact": "Data frame + catatan provenance",
+      "why": "Grain salah membuat semua agregasi di atasnya salah.",
+      "module": "understanding-data",
+      "actor": "assist",
+      "actorNote": "AI menyiapkan, manusia memeriksa grain"
+    },
+    {
+      "id": "validate",
+      "num": 3,
+      "title": "Validate",
+      "sub": "profil & kepercayaan",
+      "question": "Kalau angka ini salah, dari mana asalnya?",
+      "artifact": "Daftar masalah data",
+      "why": "Duplikat, nilai mustahil, dan tipe salah lolos kalau tidak diperiksa.",
+      "module": "data-cleaning",
+      "actor": "assist",
+      "actorNote": "AI memindai, manusia menilai"
+    },
+    {
+      "id": "explore",
+      "num": 4,
+      "title": "Explore",
+      "sub": "EDA",
+      "question": "Apa yang membantah asumsi saya?",
+      "artifact": "Distribusi, perbandingan grup",
+      "why": "Mean tunggal menyembunyikan sebaran dan kelompok.",
+      "module": "exploratory-analysis",
+      "actor": "assist",
+      "actorNote": "AI membuat grafik, manusia menafsirkan"
+    },
+    {
+      "id": "choose",
+      "num": 5,
+      "title": "Butuh model?",
+      "sub": "pilih alat",
+      "question": "Butuh model, atau cukup deskriptif?",
+      "artifact": "Keputusan sadar",
+      "why": "Model untuk pertanyaan yang cukup dijawab median adalah pemborosan.",
+      "module": "statistical-reasoning",
+      "decision": true,
+      "actor": "human",
+      "actorNote": "Manusia memilih alat"
+    },
+    {
+      "id": "revalidate",
+      "num": 6,
+      "title": "Validate hasil",
+      "sub": "cek sensitivitas",
+      "question": "Kalau 3 baris saya buang, kesimpulan berubah?",
+      "artifact": "Cek sensitivitas",
+      "why": "Klaim yang runtuh saat satu baris dibuang bukan temuan.",
+      "module": "business-communication",
+      "actor": "human",
+      "actorNote": "Manusia menguji sensitivitas"
+    },
+    {
+      "id": "communicate",
+      "num": 7,
+      "title": "Communicate",
+      "sub": "memo",
+      "question": "Penerima bisa bertindak tanpa buka R?",
+      "artifact": "Memo / dashboard",
+      "why": "Analisis benar tapi tidak dipakai = gagal.",
+      "module": "business-communication",
+      "actor": "assist",
+      "actorNote": "AI menyusun draft, manusia menyunting"
+    }
+  ],
+  "edges": [
+    {
+      "from": "frame",
+      "to": "ingest",
+      "kind": "main"
+    },
+    {
+      "from": "ingest",
+      "to": "validate",
+      "kind": "main"
+    },
+    {
+      "from": "validate",
+      "to": "explore",
+      "kind": "main"
+    },
+    {
+      "from": "explore",
+      "to": "choose",
+      "kind": "main"
+    },
+    {
+      "from": "choose",
+      "to": "revalidate",
+      "kind": "main",
+      "label": "ya"
+    },
+    {
+      "from": "choose",
+      "to": "communicate",
+      "kind": "skip",
+      "label": "tidak"
+    },
+    {
+      "from": "revalidate",
+      "to": "communicate",
+      "kind": "main",
+      "label": "ya"
+    }
+  ],
+  "loops": [
+    {
+      "from": "validate",
+      "to": "ingest",
+      "label": "grain salah"
+    },
+    {
+      "from": "explore",
+      "to": "validate",
+      "label": "ada anomali"
+    },
+    {
+      "from": "revalidate",
+      "to": "explore",
+      "label": "asumsi gagal"
+    }
+  ],
+  "crossCutting": {
+    "title": "Vibe Analytics",
+    "text": "AI copilot di semua tahap: rencana, izin, verifikasi, audit.",
+    "module": "vibe-analytics"
+  },
+  "capstone": {
+    "title": "Capstone",
+    "text": "Satu kasus end-to-end menjalankan seluruh loop.",
+    "module": "capstone"
+  },
+  "actorLegend": [
+    {
+      "id": "human",
+      "label": "Human-led",
+      "text": "Keputusan & penilaian ada di manusia."
+    },
+    {
+      "id": "assist",
+      "label": "AI-assisted",
+      "text": "AI mengerjakan draft; manusia memverifikasi."
+    }
+  ]
+}

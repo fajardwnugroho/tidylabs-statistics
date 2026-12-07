@@ -1,0 +1,121 @@
+---
+import Icon from "./Icon.astro";
+
+interface LessonRef {
+  title: string;
+  number?: string;
+  path: string;
+  durationMinutes?: number;
+}
+interface Milestone {
+  id: string;
+  num: string;
+  title: string;
+  status: "published" | "dev" | "planned";
+  statusLabel: string;
+  description: string;
+  tags: string[];
+  competency: string;
+  durationMinutes?: number;
+  objectives?: string[];
+  lessons?: LessonRef[];
+  prerequisites?: LessonRef[];
+  completion?: string[];
+  lesson: { label: string; href: string } | null;
+}
+
+interface Props {
+  milestone: Milestone;
+}
+const { milestone: m } = Astro.props;
+const published = m.status === "published";
+const hasDetail = (m.objectives?.length || 0) + (m.lessons?.length || 0) + (m.prerequisites?.length || 0) > 0;
+---
+
+<li class:list={["milestone"]} id={m.id} data-ms={m.id} data-status={m.status}>
+  <span class="ms-marker" aria-hidden="true">
+    <span class="ms-num">{m.num}</span>
+    <Icon name="check" class="i ms-check" />
+  </span>
+  <div class="ms-body">
+    <div class="ms-head">
+      <h3>{m.title}</h3>
+      <span class:list={["status", m.status]}>{m.statusLabel}</span>
+    </div>
+    <p class="ms-desc">{m.description}</p>
+    <div class="ms-tags">
+      {m.tags.map((t) => <span class="chip">{t}</span>)}
+    </div>
+
+    {hasDetail && (
+      <details class="ms-detail">
+        <summary>Detail modul</summary>
+        {m.objectives?.length > 0 && (
+          <>
+            <p class="ms-detail-label">Tujuan</p>
+            <ul class="ms-detail-list">
+              {m.objectives.map((o) => <li><Icon name="check" /><span>{o}</span></li>)}
+            </ul>
+          </>
+        )}
+        {m.lessons?.length > 0 && (
+          <>
+            <p class="ms-detail-label">Pelajaran</p>
+            <ul class="ms-detail-list">
+              {m.lessons.map((l) => (
+                <li>
+                  <Icon name="book" />
+                  <span>
+                    {l.number ? `${l.number} · ` : ""}
+                    <a href={l.path}>{l.title}</a>
+                    {l.durationMinutes ? ` · ${l.durationMinutes} menit` : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {m.prerequisites?.length > 0 && (
+          <>
+            <p class="ms-detail-label">Prasyarat</p>
+            <div class="hero-note">
+              {m.prerequisites.map((p) => <a class="chip" href={p.path}>{p.title}</a>)}
+            </div>
+          </>
+        )}
+        {m.completion?.length > 0 && (
+          <>
+            <p class="ms-detail-label">Kriteria selesai</p>
+            <ul class="ms-detail-list">
+              {m.completion.map((c) => <li><Icon name="check" /><span>{c}</span></li>)}
+            </ul>
+          </>
+        )}
+      </details>
+    )}
+
+    <div class="ms-foot">
+      {
+        published ? (
+          <div class="ms-actions">
+            <button
+              class="ms-toggle"
+              type="button"
+              data-ms-toggle={m.id}
+              aria-pressed="false"
+            >
+              <Icon name="check" />
+              <span>Mark done</span>
+            </button>
+            {m.lesson && <a class="ms-link" href={m.lesson.href}>{m.lesson.label} →</a>}
+          </div>
+        ) : (
+          <span class="meta">
+            {m.status === "dev" ? "Drafting · not yet readable here" : "Outline only"}
+          </span>
+        )
+      }
+      <span class="meta">{m.competency}</span>
+    </div>
+  </div>
+</li>

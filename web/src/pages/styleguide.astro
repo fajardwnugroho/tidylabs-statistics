@@ -1,0 +1,105 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Styleguide — Tidy Labs" noindex={true}>
+  <section class="section container">
+    <p class="eyebrow is-accent">Design system · Fase 1</p>
+    <h1>Styleguide</h1>
+    <p class="lead measure">
+      Komponen yang diporting dari <code>opendesign/assets/tidy.css</code>. Halaman ini
+      tidak diindeks dan dipakai untuk memverifikasi token, tipografi, dan komponen
+      chrome sebelum halaman produk dibangun.
+    </p>
+
+    <h2>Tipografi</h2>
+    <p class="eyebrow">Eyebrow · JetBrains Mono</p>
+    <h3>Heading tiga — Source Serif 4</h3>
+    <p class="lead">Lead paragraph — Inter, 17–19px, muted.</p>
+    <p>
+      Body paragraph. Reading width dijaga di sekitar 68 karakter. Angka dan status
+      memakai <span class="mono">JetBrains Mono</span> agar terasa reproducible.
+    </p>
+    <p class="meta">Meta · 13px mono · secondary text</p>
+
+    <h2>Tombol</h2>
+    <div class="hero-cta">
+      <a class="btn btn-primary btn-arrow" href="#">Primary action</a>
+      <a class="btn btn-secondary" href="#">Secondary</a>
+      <button class="btn btn-ghost" type="button">Ghost</button>
+    </div>
+
+    <h2>Chip & status</h2>
+    <div class="hero-note">
+      <span class="chip"><span class="dot"></span> Active</span>
+      <span class="chip">8 milestones</span>
+      <span class="status active">Published</span>
+    </div>
+
+    <h2>Callout</h2>
+    <div class="callout">
+      <p class="co-label">Business question</p>
+      <p>Apakah rata-rata massa tubuh cukup untuk membedakan tiga spesies penguin?</p>
+    </div>
+
+    <h2>Kode</h2>
+    <div class="codeblock">
+      <div class="code-head">
+        <span class="file"><span class="lang">R</span> example.R</span>
+        <button class="copy-btn" type="button" data-copy="sg-code">
+          <svg class="i"><use href="#i-copy"></use></svg><span>Copy</span>
+        </button>
+      </div>
+      <pre id="sg-code"><code>library(dplyr)
+penguins |&gt;
+  summarise(mean_mass = mean(body_mass_g, na.rm = TRUE))</code></pre>
+    </div>
+
+    <h2>Roadmap card</h2>
+    <div class="roadmap-grid">
+      <article class="rm-card is-active">
+        <div class="rm-top">
+          <span class="rm-glyph"><svg class="i i-lg"><use href="#i-chart"></use></svg></span>
+          <span class="status active">Active</span>
+        </div>
+        <h3>Data Analytics</h3>
+        <p class="desc">
+          Dari analytical mindset sampai capstone, dengan kolaborasi AI di setiap milestone.
+        </p>
+        <div class="rm-meta">
+          <span class="chip">8 milestones</span>
+          <span class="chip">Beginner → Intermediate</span>
+        </div>
+        <div class="rm-foot">
+          <a class="link-arrow" href="#">View path</a>
+        </div>
+      </article>
+    </div>
+
+    <h2>Milestone</h2>
+    <div class="milestone-list">
+      <article class="milestone is-next" data-ms="1" data-status="published">
+        <div class="ms-marker"><span class="ms-num">01</span><svg class="i ms-check"><use href="#i-check"></use></svg></div>
+        <div class="ms-body">
+          <div class="ms-head">
+            <h3>Analytical Mindset</h3>
+            <span class="chip">45 min</span>
+          </div>
+          <p class="ms-desc">Rumuskan pertanyaan yang mengubah keputusan, bukan sekadar penasaran.</p>
+          <div class="ms-foot">
+            <button class="ms-toggle btn btn-sm btn-secondary" type="button" data-ms-toggle="1" aria-pressed="false"><span>Mark done</span></button>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <h2>Token warna</h2>
+    <p class="meta">Light + dark mengikuti prototipe; gunakan tombol tema di header.</p>
+    <div class="value-strip">
+      <div class="value-item"><h3>Accent</h3><p class="mono">#6339D6 / #A98CFF</p></div>
+      <div class="value-item"><h3>Background</h3><p class="mono">#FAFAFC / #0E1118</p></div>
+      <div class="value-item"><h3>Text</h3><p class="mono">#182033 / #E8EBF2</p></div>
+      <div class="value-item"><h3>Success</h3><p class="mono">#15966A → #0E7A55 text</p></div>
+    </div>
+  </section>
+</Base>

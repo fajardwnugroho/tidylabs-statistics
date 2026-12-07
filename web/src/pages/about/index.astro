@@ -1,0 +1,85 @@
+---
+import Base from "../../layouts/Base.astro";
+import Icon from "../../components/Icon.astro";
+---
+
+<Base
+  title="About — Tidy Labs"
+  description="Tidy Labs teaches practical data and AI skills through structured roadmaps, reproducible code, and honest evidence."
+>
+  <section class="section container">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a><span class="sep">/</span>
+      <span>About</span>
+    </nav>
+    <p class="eyebrow is-accent" style="margin-top:24px">About</p>
+    <h1>Learn the method, then apply it to your work.</h1>
+    <p class="lead measure">
+      Tidy Labs adalah tempat belajar data, statistik, dan AI yang menekankan cara
+      berpikir: memahami fundamental, membangun solusi praktis, memvalidasi hasil, dan
+      bekerja bersama AI tanpa kehilangan kendali.
+    </p>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="value-strip">
+        <div class="value-item">
+          <Icon name="route" />
+          <h3>Structured roadmaps</h3>
+          <p>Urutan kompetensi yang jelas, bukan daftar tutorial acak.</p>
+        </div>
+        <div class="value-item">
+          <Icon name="code" />
+          <h3>Reproducible code</h3>
+          <p>Setiap angka dan figure dihasilkan dari data dan skrip yang bisa dijalankan.</p>
+        </div>
+        <div class="value-item">
+          <Icon name="spark" />
+          <h3>AI-ready workflows</h3>
+          <p>AI untuk mempercepat, manusia untuk memverifikasi dan memutuskan.</p>
+        </div>
+        <div class="value-item">
+          <Icon name="briefcase" />
+          <h3>Practical outcomes</h3>
+          <p>Memo, dashboard, dan analisis yang bisa dipakai di pekerjaan nyata.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container detail-grid">
+      <div>
+        <h2>Kenapa Tidy Labs ada</h2>
+        <p class="measure">
+          AI sekarang bisa menulis kode, membuat ringkasan, dan menghasilkan grafik
+          dalam hitungan detik. Yang tidak bisa ia lakukan: tahu bahwa jawabannya salah.
+          Tidy Labs melatih kebiasaan memeriksa: grain, definisi, sebaran, ketidakpastian,
+          dan konteks keputusan.
+        </p>
+        <h2 style="margin-top:32px">Yang kami bangun</h2>
+        <ul class="detail-list">
+          <li><Icon name="check" /><span>Roadmap yang bisa diikuti tanpa akun.</span></li>
+          <li><Icon name="check" /><span>Contoh kode yang bisa dijalankan ulang dan disesuaikan.</span></li>
+          <li><Icon name="check" /><span>Template dan layanan untuk pekerjaan setelah pelajaran.</span></li>
+        </ul>
+        <h2 style="margin-top:32px">Untuk siapa</h2>
+        <p class="measure">
+          Pemula yang ingin menjadi analis, analis yang belum punya latar statistik formal,
+          dan profesional yang perlu alur kerja praktis dan bisa dipertanggungjawabkan.
+        </p>
+      </div>
+      <aside class="detail-card">
+        <h2 class="h3">Mulai dari sini</h2>
+        <p class="note-line">
+          Jalankan satu pelajaran, jalankan kodenya, lalu tandai milestone pertamamu.
+        </p>
+        <div style="display:grid; gap:10px; margin-top:16px">
+          <a class="btn btn-primary btn-arrow" href="/#peta">Buka peta</a>
+          <a class="btn btn-ghost" href="/contact">Hubungi kami</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>

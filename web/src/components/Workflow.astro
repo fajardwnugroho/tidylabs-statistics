@@ -1,0 +1,200 @@
+---
+import workflow from "@content/workflow.json";
+import Icon from "./Icon.astro";
+
+const stages = workflow.stages;
+
+const NODE_W = 156;
+const NODE_H = 112;
+const LAST_W = 196;      // Communicate is wider
+const STEP = 220;
+const PAD = 30;
+const BASE = 168;
+const UP = 44;
+const DOWN = 220;
+
+const COL = { frame: 0, ingest: 1, validate: 2, explore: 3, choose: 4, revalidate: 5, communicate: 6 };
+const ROW = { choose: UP, revalidate: DOWN };
+
+const ART = {
+  frame: "idea",
+  ingest: "database",
+  validate: "checklist",
+  explore: "bar-chart",
+  choose: "target",
+  revalidate: "magnifier",
+  communicate: "books",
+};
+
+const pos = {};
+for (const s of stages) {
+  pos[s.id] = { x: PAD + COL[s.id] * STEP, y: ROW[s.id] ?? BASE };
+}
+
+const width = PAD + 6 * STEP + LAST_W + PAD;
+const height = DOWN + NODE_H + 104;
+
+function nodeWidth(id) { return id === "communicate" ? LAST_W : NODE_W; }
+function centerRight(id) { return { x: pos[id].x + nodeWidth(id), y: pos[id].y + NODE_H / 2 }; }
+function centerLeft(id) { return { x: pos[id].x, y: pos[id].y + NODE_H / 2 }; }
+function bottomCenter(id) { return { x: pos[id].x + NODE_W / 2, y: pos[id].y + NODE_H }; }
+function topCenter(id) { return { x: pos[id].x + NODE_W / 2, y: pos[id].y }; }
+
+const CHAR_W = 5.5;
+const PILL_PAD = 10;
+function pill(label, cx, cy) {
+  return { cx, cy, w: Math.round(label.length * CHAR_W + PILL_PAD * 2), h: 18 };
+}
+
+function midOfCubic(p0, p1, p2, p3) {
+  return {
+    x: 0.125 * p0.x + 0.375 * p1.x + 0.375 * p2.x + 0.125 * p3.x,
+    y: 0.125 * p0.y + 0.375 * p1.y + 0.375 * p2.y + 0.125 * p3.y,
+  };
+}
+
+const edges = workflow.edges.map((e, i) => {
+  const a = centerRight(e.from);
+  const b = centerLeft(e.to);
+  let p1, p2;
+  if (e.kind === "skip") {
+    const lift = 56;
+    p1 = { x: a.x + 46, y: a.y - lift };
+    p2 = { x: b.x - 46, y: b.y - lift };
+  } else {
+    const mid = (a.x + b.x) / 2;
+    p1 = { x: mid, y: a.y };
+    p2 = { x: mid, y: b.y };
+  }
+  const lm = midOfCubic(a, p1, p2, b);
+  return {
+    ...e,
+    d: `M${a.x},${a.y} C${p1.x},${p1.y} ${p2.x},${p2.y} ${b.x},${b.y}`,
+    lx: lm.x,
+    ly: lm.y,
+    delay: i * 0.35,
+  };
+});
+
+// Loop geometry: dip below the row; label sits ON the curve's lowest point.
+const loops = workflow.loops.map((l, i) => {
+  const a = bottomCenter(l.from);
+  const b = bottomCenter(l.to);
+  const dip = 52 + Math.abs(a.x - b.x) * 0.05;
+  const p1 = { x: a.x, y: a.y + dip };
+  const p2 = { x: b.x, y: b.y + dip };
+  const lm = midOfCubic(a, p1, p2, b);
+  return { ...l, d: `M${a.x},${a.y} C${p1.x},${p1.y} ${p2.x},${p2.y} ${b.x},${b.y}`, lx: lm.x, ly: lm.y, delay: i * 0.5 };
+});
+---
+
+<section class="wf" id="workflow-section">
+  <div class="wf-head">
+    <h2>{workflow.title}</h2>
+    <p class="lead">{workflow.lead}</p>
+  </div>
+
+  <div class="wf-scroll">
+    <div class="wf-canvas" style={`width:${width}px;height:${height}px;`}>
+      <svg class="wf-wires" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+        <defs>
+          <marker id="wf-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="context-stroke" />
+          </marker>
+        </defs>
+
+        {edges.map((e) => (
+          <g class:list={["wf-arc", `wf-arc-${e.kind}`]}>
+            <path class="wf-wire-base" d={e.d} marker-end="url(#wf-arrow)" />
+            <path class="wf-wire-flow" d={e.d} style={`animation-delay:${e.delay}s;`} />
+            {e.label && (() => {
+              const pg = pill(e.label, e.lx, e.ly);
+              return (
+                <g class="wf-edge-label">
+                  <rect x={pg.cx - pg.w / 2} y={pg.cy - pg.h / 2} width={pg.w} height={pg.h} rx={pg.h / 2} />
+                  <text x={pg.cx} y={pg.cy}>{e.label}</text>
+                </g>
+              );
+            })()}
+          </g>
+        ))}
+
+        {loops.map((l) => {
+          const pg = pill(l.label, l.lx, l.ly);
+          return (
+            <g class="wf-loop">
+              <path class="wf-wire-base" d={l.d} marker-end="url(#wf-arrow)" />
+              <path class="wf-wire-flow" d={l.d} style={`animation-delay:${l.delay}s;`} />
+              <g class="wf-edge-label wf-loop-label">
+                <rect x={pg.cx - pg.w / 2} y={pg.cy - pg.h / 2} width={pg.w} height={pg.h} rx={pg.h / 2} />
+                <text x={pg.cx} y={pg.cy}>{l.label}</text>
+              </g>
+            </g>
+          );
+        })}
+      </svg>
+
+      {stages.map((s) => (
+        <button
+          type="button"
+          class:list={["wf-node", { "wf-decision": s.decision, "wf-wide": s.id === "communicate" }]}
+          data-wf-node={s.id}
+          style={`left:${pos[s.id].x}px;top:${pos[s.id].y}px;width:${nodeWidth(s.id)}px;height:${NODE_H}px;`}
+        >
+          <span class:list={["wf-icon", { "wf-icon-art": !s.decision }]}>
+            {s.decision
+              ? <Icon name="layers" />
+              : <img src={`/assets/tidy/icons/illustrated/${ART[s.id]}.webp`} width="48" height="48" alt="" loading="lazy" />}
+          </span>
+          <span class="wf-text">
+            <span class="wf-title">{s.title}</span>
+            <span class="wf-sub">{s.sub}</span>
+          </span>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <script type="application/json" id="wf-data" set:html={JSON.stringify({ ...workflow, actorLegend: undefined })}></script>
+
+  <dialog class="wf-modal" data-wf-modal aria-labelledby="wf-modal-title">
+    <button type="button" class="wf-modal-close" data-wf-close aria-label="Tutup">×</button>
+    <div data-wf-modal-body></div>
+  </dialog>
+</section>
+
+<script is:inline>
+  (function () {
+    var dataEl = document.getElementById("wf-data");
+    var WF = dataEl ? JSON.parse(dataEl.textContent) : { stages: [] };
+    var dialog = document.querySelector("[data-wf-modal]");
+    var body = document.querySelector("[data-wf-modal-body]");
+    var closeBtn = document.querySelector("[data-wf-close]");
+    if (!dialog || !body) return;
+
+    function esc(v) {
+      return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+    function open(id) {
+      var st = WF.stages.find(function (x) { return x.id === id; });
+      if (!st) return;
+      body.innerHTML =
+        '<p class="wf-modal-k">Tahap ' + st.num + ' &middot; ' + esc(st.title) + '</p>' +
+        '<h3 id="wf-modal-title" class="wf-modal-title">' + esc(st.question) + '</h3>' +
+        '<dl class="wf-modal-dl">' +
+          '<div><dt>Pertanyaan penentu</dt><dd>' + esc(st.question) + '</dd></div>' +
+          '<div><dt>Artefak</dt><dd>' + esc(st.artifact) + '</dd></div>' +
+          '<div><dt>Kenapa penting</dt><dd>' + esc(st.why) + '</dd></div>' +
+        '</dl>';
+      if (dialog.showModal) dialog.showModal(); else dialog.setAttribute("open", "");
+    }
+    function close() { if (dialog.close) dialog.close(); else dialog.removeAttribute("open"); }
+
+    document.querySelectorAll("[data-wf-node]").forEach(function (n) {
+      n.addEventListener("click", function () { open(n.getAttribute("data-wf-node")); });
+    });
+    if (closeBtn) closeBtn.addEventListener("click", close);
+    dialog.addEventListener("click", function (e) { if (e.target === dialog) close(); });
+    dialog.addEventListener("close", function () { body.innerHTML = ""; });
+  })();
+</script>

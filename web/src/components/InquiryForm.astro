@@ -1,0 +1,135 @@
+---
+interface Props {
+  topic?: string;
+  subject?: string;
+  compact?: boolean;
+}
+const {
+  topic = "general",
+  subject = "Tidy Labs — pertanyaan",
+  compact = false,
+} = Astro.props;
+
+const endpoint = import.meta.env.PUBLIC_INQUIRY_ENDPOINT;
+const mailto = "hello@tidylabs.id";
+---
+
+{
+  endpoint ? (
+    <form class="form" action={endpoint} method="POST" data-inquiry-form>
+      <input type="hidden" name="_subject" value={subject} />
+      <input type="hidden" name="topic" value={topic} />
+      <div class="form-grid">
+        <label class="field">
+          Nama
+          <input name="name" autocomplete="name" required minlength="2" />
+        </label>
+        <label class="field">
+          Email
+          <input type="email" name="email" autocomplete="email" required />
+        </label>
+        <label class="field">
+          Organisasi <span class="meta">(opsional)</span>
+          <input name="company" autocomplete="organization" />
+        </label>
+        <label class="field">
+          Topik
+          <select name="topic_display">
+            <option value="consultation">Konsultasi</option>
+            <option value="implementation">Implementasi</option>
+            <option value="product">Produk / template</option>
+            <option value="course">Kursus / workshop</option>
+            <option value="other">Lainnya</option>
+          </select>
+        </label>
+      </div>
+      <label class="field">
+        Pesan
+        <textarea name="message" required minlength="20" rows="5"></textarea>
+      </label>
+      <label class="check">
+        <input type="checkbox" name="consent" required />
+        <span>Saya setuju data ini digunakan untuk menindaklanjuti pertanyaan. Tidak ada akun yang dibuat.</span>
+      </label>
+      <div class="honeypot" aria-hidden="true">
+        <label>Website <input name="website" tabindex="-1" autocomplete="off" /></label>
+      </div>
+      <div class="hero-cta">
+        <button class="btn btn-primary" type="submit">Kirim pertanyaan</button>
+        <span class="meta">Dibalas lewat email</span>
+      </div>
+      <p class="note-line">
+        Form ditangani penyedia formulir. Jangan kirim data sensitif atau rahasia.
+      </p>
+    </form>
+  ) : (
+    <div class="detail-card">
+      <p class="co-label">Form belum aktif</p>
+      <p>
+        Endpoint formulir belum dikonfigurasi. Tombol di bawah membuka klien email
+        dengan pesan yang sudah terisi, atau kamu bisa mengirim email langsung.
+      </p>
+      <form
+        class="form"
+        data-mailto={mailto}
+        data-subject={subject}
+        style="margin-top:16px"
+      >
+        <div class="form-grid">
+          <label class="field">
+            Nama
+            <input name="name" autocomplete="name" required minlength="2" />
+          </label>
+          <label class="field">
+            Email
+            <input type="email" name="email" autocomplete="email" required />
+          </label>
+        </div>
+        <label class="field">
+          Pesan
+          <textarea name="message" required minlength="20" rows="5"></textarea>
+        </label>
+        <div class="honeypot" aria-hidden="true">
+          <label>Website <input name="website" tabindex="-1" autocomplete="off" /></label>
+        </div>
+        <div class="hero-cta">
+          <button class="btn btn-primary" type="submit">Buka email</button>
+          <a class="btn btn-secondary" href={`mailto:${mailto}`}>{mailto}</a>
+        </div>
+      </form>
+    </div>
+  )
+}
+
+<script is:inline>
+  (function () {
+    if (window.__tlMailtoFormBound) return;
+    window.__tlMailtoFormBound = true;
+    document.addEventListener("submit", function (event) {
+      var form = event.target.closest("form[data-mailto]");
+      if (!form) return;
+      event.preventDefault();
+      var trap = form.querySelector('[name="website"]');
+      if (trap && trap.value) return;
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      var data = new FormData(form);
+      var lines = [];
+      data.forEach(function (value, key) {
+        if (key === "website" || !value) return;
+        lines.push(key + ": " + value);
+      });
+      var subject = form.dataset.subject || "Tidy Labs — pertanyaan";
+      var href =
+        "mailto:" +
+        form.dataset.mailto +
+        "?subject=" +
+        encodeURIComponent(subject) +
+        "&body=" +
+        encodeURIComponent(lines.join("\n"));
+      window.location.href = href;
+    });
+  })();
+</script>

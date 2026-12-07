@@ -1,0 +1,9 @@
+<!-- === FILE: assets/theme-init.html === -->
+<!-- Dark mode is hidden for now. Force light and skip the toggle until QA.
+     To re-enable: set PUBLIC_THEME_TOGGLE=1 for Astro and remove the early
+     `data-theme="light"` override below (Quarto has no env at build time). -->
+<script>
+(function () {
+  document.documentElement.setAttribute("data-theme", "light");
+})();
+</script>

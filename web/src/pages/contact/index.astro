@@ -1,0 +1,50 @@
+---
+import Base from "../../layouts/Base.astro";
+import InquiryForm from "../../components/InquiryForm.astro";
+---
+
+<Base
+  title="Contact — Tidy Labs"
+  description="Contact Tidy Labs about learning content, products, consultation, or implementation."
+>
+  <section class="section container">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a><span class="sep">/</span>
+      <span>Contact</span>
+    </nav>
+    <p class="eyebrow is-accent" style="margin-top:24px">Contact</p>
+    <h1>Tell us what you are trying to decide.</h1>
+    <p class="lead measure">
+      Untuk pertanyaan materi, produk, konsultasi, atau implementasi. Kami membalas lewat
+      email dengan usaha terbaik; tidak ada akun atau tiket otomatis.
+    </p>
+    <p class="status-note" style="margin-top:20px">
+      <strong>Jangan kirim data sensitif.</strong> Formulir ini untuk pertanyaan umum,
+      bukan untuk data pelanggan, kredensial, atau data pribadi rahasia.
+    </p>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container detail-grid">
+      <div>
+        <h2>Kirim pesan</h2>
+        <InquiryForm topic="general" subject="Tidy Labs — pertanyaan umum" />
+      </div>
+      <aside class="detail-card">
+        <h2 class="h3">Langsung</h2>
+        <dl class="meta-table">
+          <div class="meta-row"><dt>Email</dt><dd><a href="mailto:hello@tidylabs.id">hello@tidylabs.id</a></dd></div>
+          <div class="meta-row"><dt>Lokasi</dt><dd>Jakarta, Indonesia</dd></div>
+          <div class="meta-row"><dt>Respons</dt><dd>Usaha terbaik</dd></div>
+        </dl>
+        <p class="note-line" style="margin-top:16px">
+          Penjadwalan konsultasi belum otomatis. Sebutkan beberapa pilihan waktu di pesan;
+          kami akan mengonfirmasi lewat email.
+        </p>
+        <p class="note-line" style="margin-top:10px">
+          <a class="link-arrow" href="/products">Lihat layanan</a>
+        </p>
+      </aside>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,108 @@
+[
+  {
+    "slug": "decision-dashboard-kit",
+    "title": "Decision dashboard kit",
+    "category": "Template",
+    "tag": "Template \u00b7 R + Quarto",
+    "glyph": "chart",
+    "summary": "A weekly decision dashboard with parameterised reports, a data dictionary, and a build that fails loudly when an input is stale.",
+    "description": "Mulai dari dashboard yang sudah punya bentuk produksi: parameter tanggal dan segmen, laporan yang bisa dijalankan ulang, data dictionary, dan pemeriksaan yang gagal keras saat input kedaluwarsa. Struktur proyek mengikuti kebiasaan reproducible yang sama dengan buku.",
+    "includes": [
+      "Proyek Quarto dengan parameter laporan",
+      "Skrip R untuk ingest, validasi, dan render",
+      "Data dictionary dan catatan provenance",
+      "Pemeriksaan build dan contoh output"
+    ],
+    "requirements": [
+      "R 4.2+",
+      "Quarto 1.4+",
+      "tidyverse"
+    ],
+    "version": "0.1 \u00b7 draft",
+    "license": "Licensed source \u00b7 on request",
+    "status": "in-development",
+    "priceLabel": "Checkout on hold",
+    "cta": "Tanyakan early access",
+    "kind": "product"
+  },
+  {
+    "slug": "reporting-pipeline-starter",
+    "title": "Reporting pipeline starter",
+    "category": "Automation",
+    "tag": "Template \u00b7 Automation",
+    "glyph": "terminal",
+    "summary": "Turn a manual export into a scheduled, checked pipeline: ingestion, validation, rendering, and an audit log you can hand over.",
+    "description": "Kerangka pipeline untuk laporan berulang: tarik data, validasi, render, lalu catat apa yang berubah. Tujuannya bukan otomatisasi tanpa pemeriksaan, tetapi otomatisasi yang bisa dihentikan dan diaudit saat angkanya mencurigakan.",
+    "includes": [
+      "Skrip ingest dan validasi",
+      "Penjadwalan contoh dan audit log",
+      "Template laporan mingguan",
+      "Runbook handover"
+    ],
+    "requirements": [
+      "R 4.2+",
+      "Quarto 1.4+",
+      "tidyverse",
+      "Akses ke sumber data"
+    ],
+    "version": "0.1 \u00b7 draft",
+    "license": "Licensed source \u00b7 on request",
+    "status": "in-development",
+    "priceLabel": "Checkout on hold",
+    "cta": "Tanyakan early access",
+    "kind": "product"
+  },
+  {
+    "slug": "statistical-analysis-notebook",
+    "title": "Statistical analysis notebook",
+    "category": "Template",
+    "tag": "Template \u00b7 Quarto",
+    "glyph": "chart",
+    "summary": "The five-move chapter structure as a reusable notebook: business ask, copilot prompt, fundamental check, manual R, business memo.",
+    "description": "Notebook kosong dengan urutan kerja lima langkah yang sama seperti bab di buku. Cocok untuk analisis satu kali yang tetap harus bisa dipertanggungjawabkan: pertanyaan bisnis, draft AI, pemeriksaan fundamental, eksekusi R, dan memo.",
+    "includes": [
+      "Template Quarto lima bagian",
+      "Checklist validasi dan asumsi",
+      "Contoh memo Angka \u2192 Konteks \u2192 Keputusan",
+      "Panduan dataset dan reproduksibilitas"
+    ],
+    "requirements": [
+      "R 4.2+",
+      "Quarto 1.4+",
+      "tidyverse",
+      "ggplot2"
+    ],
+    "version": "0.1 \u00b7 draft",
+    "license": "Licensed source \u00b7 on request",
+    "status": "in-development",
+    "priceLabel": "Checkout on hold",
+    "cta": "Tanyakan early access",
+    "kind": "product"
+  },
+  {
+    "slug": "agentic-analytics-kit",
+    "title": "Agentic analytics starter kit",
+    "category": "Automation",
+    "tag": "Template \u00b7 AI workflow",
+    "glyph": "spark",
+    "summary": "A guarded AI-assisted workflow: plans, read-only tool use, verification checks, approval gates, and an audit log.",
+    "description": "Kerangka untuk memakai AI dalam alur analisis tanpa kehilangan kendali: rencana sebelum eksekusi, operasi read-only, pemeriksaan angka, gerbang persetujuan, dan catatan audit yang bisa dibaca ulang.",
+    "includes": [
+      "Template rencana dan prompt",
+      "Pemeriksaan hasil dan audit log",
+      "Daftar gerbang persetujuan",
+      "Panduan izin dan data sensitif"
+    ],
+    "requirements": [
+      "R atau Python",
+      "Akses model AI",
+      "Kebijakan data tim"
+    ],
+    "version": "0.1 \u00b7 draft",
+    "license": "Licensed source \u00b7 on request",
+    "status": "in-development",
+    "priceLabel": "Checkout on hold",
+    "cta": "Tanyakan early access",
+    "kind": "product"
+  }
+]

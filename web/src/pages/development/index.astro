@@ -1,0 +1,67 @@
+---
+import Base from "../../layouts/Base.astro";
+import InquiryForm from "../../components/InquiryForm.astro";
+import board from "@content/dev-board.json";
+---
+
+<Base
+  title="Development roadmap — Tidy Labs"
+  description="What is shipped, what is next, and what is planned at Tidy Labs. Send feedback or requests."
+>
+  <section class="section container">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a><span class="sep">/</span>
+      <span>Development</span>
+    </nav>
+    <p class="eyebrow is-accent" style="margin-top:24px">Development</p>
+    <h1>What we are building next.</h1>
+    <p class="lead measure">{board.intro}</p>
+    <p class="meta">Terakhir diperbarui: {board.updated}</p>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="dev-board">
+        {board.columns.map((col) => (
+          <div class="dev-col">
+            <h2 class="dev-col-title">{col.title} <span class="meta">{col.items.length}</span></h2>
+            {col.items.map((item) => (
+              <article class="dev-card">
+                <span class="chip">{item.tag}</span>
+                <h3>{item.title}</h3>
+                <p>{item.note}</p>
+              </article>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="feedback">
+    <div class="container detail-grid">
+      <div>
+        <p class="eyebrow">Feedback</p>
+        <h2>Request a topic or report a problem.</h2>
+        <p class="lead measure">
+          Mau bab tertentu lebih dulu? Menemukan salah angka atau tautan rusak? Kirim lewat
+          formulir ini. Kami membaca semuanya; tidak ada tiket otomatis.
+        </p>
+        <div style="margin-top:20px">
+          <InquiryForm topic="feedback" subject="Tidy Labs — masukan / permintaan" />
+        </div>
+      </div>
+      <aside class="detail-card">
+        <h2 class="h3">Cara kami memilih</h2>
+        <ul class="detail-list">
+          <li>Permintaan yang memperbaiki kesalahan lebih dulu.</li>
+          <li>Topik yang dipakai banyak pembaca naik prioritas.</li>
+          <li>Tidak ada tanggal rilis yang dijanjikan di sini.</li>
+        </ul>
+        <p class="note-line" style="margin-top:16px">
+          <a class="link-arrow" href="/#peta">Lihat peta belajar</a>
+        </p>
+      </aside>
+    </div>
+  </section>
+</Base>

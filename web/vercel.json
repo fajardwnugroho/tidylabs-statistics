@@ -1,0 +1,93 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": "dist",
+  "trailingSlash": false,
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/sessions/:path*",
+      "destination": "/books/modern-analytics/sessions/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/services/consultation",
+      "destination": "/products/consultation",
+      "permanent": true
+    },
+    {
+      "source": "/services/implementation",
+      "destination": "/products/implementation",
+      "permanent": true
+    },
+    {
+      "source": "/services",
+      "destination": "/products",
+      "permanent": true
+    },
+    {
+      "source": "/courses",
+      "destination": "/products",
+      "permanent": true
+    },
+    {
+      "source": "/labs",
+      "destination": "/products",
+      "permanent": true
+    },
+    {
+      "source": "/learn/roadmaps/data-analytics",
+      "destination": "/#peta",
+      "permanent": true
+    },
+    {
+      "source": "/learn/roadmaps/:path*",
+      "destination": "/#peta",
+      "permanent": true
+    },
+    {
+      "source": "/learn/roadmaps",
+      "destination": "/#peta",
+      "permanent": true
+    },
+    {
+      "source": "/learn",
+      "destination": "/#peta",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/pagefind/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ]
+}

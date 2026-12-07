@@ -1,0 +1,61 @@
+{
+  "groups": [
+    {
+      "title": "Cheatsheets",
+      "items": [
+        {
+          "title": "Validasi output AI",
+          "text": "Tujuh tahap dan tanda bahaya sebelum mempercayai angka dari LLM.",
+          "href": "/books/modern-analytics/sessions/cheatsheets/01-cheatsheet-validation",
+          "status": "Baca",
+          "glyph": "shield"
+        }
+      ]
+    },
+    {
+      "title": "Datasets",
+      "items": [
+        {
+          "title": "tips.csv",
+          "text": "Restaurant Tipping Data — 244 baris, 7 kolom, CC0.",
+          "href": "/books/modern-analytics/data/tips.csv",
+          "status": "Unduh CSV",
+          "glyph": "terminal"
+        },
+        {
+          "title": "tips_messy.csv",
+          "text": "Versi rusak untuk latihan pembersihan (255 → 243).",
+          "href": "/books/modern-analytics/data/tips_messy.csv",
+          "status": "Unduh CSV",
+          "glyph": "terminal"
+        },
+        {
+          "title": "penguins.csv",
+          "text": "Palmer Penguins — 344 baris, 8 kolom, CC0.",
+          "href": "/books/modern-analytics/data/penguins.csv",
+          "status": "Unduh CSV",
+          "glyph": "terminal"
+        }
+      ]
+    },
+    {
+      "title": "Skrip R & figure",
+      "items": [
+        {
+          "title": "Skrip R pendamping",
+          "text": "Skrip yang mereproduksi tabel dan figure di buku.",
+          "href": "/books/modern-analytics/R/03-beyond-the-average.R",
+          "status": "Unduh R",
+          "glyph": "code"
+        },
+        {
+          "title": "Contoh figure",
+          "text": "Scatter plot bill length vs body mass dari data asli.",
+          "href": "/assets/penguins-bill-mass.svg",
+          "status": "Lihat SVG",
+          "glyph": "chart"
+        }
+      ]
+    }
+  ]
+}

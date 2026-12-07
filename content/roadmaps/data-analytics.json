@@ -1,0 +1,427 @@
+{
+  "slug": "data-analytics",
+  "title": "Vibe Analytics",
+  "eyebrow": "Learning roadmap",
+  "headline": "Satu peta untuk analytics dengan vibe dan agentic workflow.",
+  "lead": "Satu peta belajar analytics: dari cara berpikir sampai workflow agentic.",
+  "meta": [
+    "1 dari 8 milestone terbit",
+    "Beginner → Intermediate",
+    "≈ 1.8 jam konten terbit",
+    "≈ 18.8 jam jalur lengkap",
+    "R",
+    "Quarto"
+  ],
+  "note": "Pelajaran yang sudah terbit tidak pernah dikunci. Progres disimpan di browser ini.",
+  "outcomes": [
+    "Merumuskan pertanyaan analitis dan konteks keputusannya.",
+    "Menyiapkan data dengan skrip yang bisa dijalankan ulang.",
+    "Memvalidasi angka dan menyebut ketidakpastian dengan jujur.",
+    "Menulis memo bisnis yang bisa ditindaklanjuti."
+  ],
+  "relatedBook": null,
+  "stages": [
+    {
+      "id": "foundation",
+      "label": "Fondasi",
+      "hint": "Cara berpikir & membaca data"
+    },
+    {
+      "id": "explore",
+      "label": "Siapkan & Jelajah",
+      "hint": "Bersihkan lalu eksplorasi"
+    },
+    {
+      "id": "decide",
+      "label": "Putuskan",
+      "hint": "Ketidakpastian & komunikasi"
+    },
+    {
+      "id": "ship",
+      "label": "Vibe & Kirim",
+      "hint": "Agentic workflow & capstone"
+    }
+  ],
+  "milestones": [
+    {
+      "id": "ms-1",
+      "slug": "analytical-mindset",
+      "stage": "foundation",
+      "stageLabel": "Fondasi",
+      "num": "01",
+      "title": "Analytical Mindset",
+      "subtitle": "Cara berpikir & membaca kode",
+      "summary": "Frame pertanyaan bisnis dan periksa kode AI sebelum percaya.",
+      "status": "published",
+      "statusLabel": "Published",
+      "description": "Frame a business ask as an answerable question, name the decision it informs, and set the evidence bar before touching data.",
+      "tags": [
+        "1.8 jam",
+        "Analytical Mindset"
+      ],
+      "competency": "analytics.mindset",
+      "durationMinutes": 105,
+      "objectives": [
+        "Merumuskan pertanyaan bisnis yang bisa dijawab",
+        "Menentukan bukti yang cukup sebelum menganalisis",
+        "Memeriksa kode AI sebelum mempercayainya"
+      ],
+      "lessons": [
+        {
+          "title": "Kenapa Analyst Perlu Bisa Membaca Kode",
+          "number": "00.1",
+          "path": "/lessons/r.why-read-code",
+          "durationMinutes": 45
+        },
+        {
+          "title": "Anatomi Satu Baris R",
+          "number": "00.2",
+          "path": "/lessons/r.anatomy",
+          "durationMinutes": 60
+        }
+      ],
+      "lessonIds": [
+        "r.why-read-code",
+        "r.anatomy"
+      ],
+      "prerequisites": [],
+      "requires": [],
+      "requiresIds": [],
+      "completion": [
+        "Semua pelajaran di modul ini ditandai selesai",
+        "Latihan tiap bab dikerjakan",
+        "Memo/latihan akhir ditulis"
+      ],
+      "lesson": {
+        "label": "Buka bab 00.1",
+        "href": "/lessons/r.why-read-code"
+      }
+    },
+    {
+      "id": "ms-2",
+      "slug": "understanding-data",
+      "stage": "foundation",
+      "stageLabel": "Fondasi",
+      "num": "02",
+      "title": "Understanding Data",
+      "subtitle": "Grain, tipe & provenance",
+      "summary": "Grain, tipe, dan provenance: apa yang diwakili satu baris.",
+      "status": "dev",
+      "statusLabel": "In development",
+      "description": "Read a dataset's provenance, grain, and missingness before summary statistics. Know what one row represents and what it cannot tell you.",
+      "tags": [
+        "1 jam",
+        "Understanding Data",
+        "R Tooling"
+      ],
+      "competency": "analytics.data-literacy",
+      "durationMinutes": 60,
+      "objectives": [
+        "Membaca grain dan tipe kolom",
+        "Mengenali satuan, kategori, dan nilai hilang",
+        "Memilih pertanyaan yang sesuai tipe data"
+      ],
+      "lessons": [
+        {
+          "title": "Data Frame: Tabel yang Bisa Ditanya",
+          "number": "00.3",
+          "path": "/lessons/r.data-frame",
+          "durationMinutes": 60
+        }
+      ],
+      "lessonIds": [
+        "r.data-frame"
+      ],
+      "prerequisites": [],
+      "requires": [
+        {
+          "id": "ms-1",
+          "num": "01",
+          "title": "Analytical Mindset",
+          "slug": "analytical-mindset"
+        }
+      ],
+      "requiresIds": [
+        "ms-1"
+      ],
+      "completion": [
+        "Semua pelajaran di modul ini ditandai selesai",
+        "Latihan tiap bab dikerjakan",
+        "Memo/latihan akhir ditulis"
+      ],
+      "lesson": null
+    },
+    {
+      "id": "ms-3",
+      "slug": "data-cleaning",
+      "stage": "explore",
+      "stageLabel": "Siapkan & Jelajah",
+      "num": "03",
+      "title": "Data Cleaning & Preparation",
+      "subtitle": "Pembersihan yang bisa dibuktikan",
+      "summary": "Pipeline pembersihan yang bisa dibuktikan dan dijalankan ulang.",
+      "status": "dev",
+      "statusLabel": "In development",
+      "description": "Make every transformation visible and reversible: typed columns, documented filters, a fixed seed, and a script that runs from raw data to figure.",
+      "tags": [
+        "1.5 jam",
+        "Cleaning & Preparation"
+      ],
+      "competency": "analytics.wrangling",
+      "durationMinutes": 90,
+      "objectives": [
+        "Pipeline pembersihan yang bisa dijalankan ulang",
+        "Menangani duplikat, nilai mustahil, dan pelanggaran logika",
+        "Membuktikan hasil bersih identik dengan referensi"
+      ],
+      "lessons": [
+        {
+          "title": "Dari Data Mentah ke Data yang Bisa Dipercaya",
+          "number": "01.2",
+          "path": "/lessons/analysis.ingest-validate",
+          "durationMinutes": 90
+        }
+      ],
+      "lessonIds": [
+        "analysis.ingest-validate"
+      ],
+      "prerequisites": [],
+      "requires": [
+        {
+          "id": "ms-2",
+          "num": "02",
+          "title": "Understanding Data",
+          "slug": "understanding-data"
+        }
+      ],
+      "requiresIds": [
+        "ms-2"
+      ],
+      "completion": [
+        "Semua pelajaran di modul ini ditandai selesai",
+        "Latihan tiap bab dikerjakan",
+        "Memo/latihan akhir ditulis"
+      ],
+      "lesson": null
+    },
+    {
+      "id": "ms-4",
+      "slug": "exploratory-analysis",
+      "stage": "explore",
+      "stageLabel": "Siapkan & Jelajah",
+      "num": "04",
+      "title": "Exploratory Data Analysis",
+      "subtitle": "Sebaran, kelompok & outlier",
+      "summary": "Sebaran, kelompok, dan outlier — jangan berhenti di rata-rata.",
+      "status": "dev",
+      "statusLabel": "In development",
+      "description": "Move between summary tables and plots until the shape of the data — clusters, outliers, and subgroups — is legible to someone else.",
+      "tags": [
+        "2.5 jam",
+        "Descriptive Reasoning",
+        "Analytical Mindset"
+      ],
+      "competency": "analytics.descriptive",
+      "durationMinutes": 150,
+      "objectives": [
+        "Membaca sebaran, spread, dan outlier",
+        "Membandingkan kelompok, bukan hanya mean",
+        "Menyebut ketidakpastian dalam temuan"
+      ],
+      "lessons": [
+        {
+          "title": "Membaca Angka yang Tidak Boleh Dipercaya",
+          "number": "01.1",
+          "path": "/lessons/analysis.distrust-averages",
+          "durationMinutes": 90
+        },
+        {
+          "title": "Beyond the Average",
+          "number": "01.3",
+          "path": "/lessons/analysis.beyond-average",
+          "durationMinutes": 60
+        }
+      ],
+      "lessonIds": [
+        "analysis.distrust-averages",
+        "analysis.beyond-average"
+      ],
+      "prerequisites": [],
+      "requires": [
+        {
+          "id": "ms-2",
+          "num": "02",
+          "title": "Understanding Data",
+          "slug": "understanding-data"
+        },
+        {
+          "id": "ms-3",
+          "num": "03",
+          "title": "Data Cleaning & Preparation",
+          "slug": "data-cleaning"
+        }
+      ],
+      "requiresIds": [
+        "ms-2",
+        "ms-3"
+      ],
+      "completion": [
+        "Semua pelajaran di modul ini ditandai selesai",
+        "Latihan tiap bab dikerjakan",
+        "Memo/latihan akhir ditulis"
+      ],
+      "lesson": null
+    },
+    {
+      "id": "ms-5",
+      "slug": "statistical-reasoning",
+      "stage": "decide",
+      "stageLabel": "Putuskan",
+      "num": "05",
+      "title": "Statistical Reasoning",
+      "subtitle": "Ketidakpastian & signifikansi",
+      "summary": "Ketidakpastian, interval, dan beda signifikansi vs dampak.",
+      "status": "planned",
+      "statusLabel": "Planned",
+      "description": "Separate signal from noise with uncertainty intervals, effect sizes, and assumption checks — and say plainly what the data cannot support.",
+      "tags": [
+        "2.5 jam"
+      ],
+      "competency": "statistics.reasoning",
+      "durationMinutes": 150,
+      "objectives": [
+        "Menghitung dan menafsirkan interval kepercayaan",
+        "Membedakan signifikansi statistik dan dampak bisnis",
+        "Merancang dan membaca A/B test"
+      ],
+      "lessons": [],
+      "lessonIds": [],
+      "prerequisites": [],
+      "requires": [
+        {
+          "id": "ms-4",
+          "num": "04",
+          "title": "Exploratory Data Analysis",
+          "slug": "exploratory-analysis"
+        }
+      ],
+      "requiresIds": [
+        "ms-4"
+      ],
+      "completion": [],
+      "lesson": null
+    },
+    {
+      "id": "ms-6",
+      "slug": "business-communication",
+      "stage": "decide",
+      "stageLabel": "Putuskan",
+      "num": "06",
+      "title": "Business Analytics & Communication",
+      "subtitle": "Memo: angka, konteks, keputusan",
+      "summary": "Memo yang dibaca: angka, konteks, keputusan.",
+      "status": "planned",
+      "statusLabel": "Planned",
+      "description": "Write the memo before the slide deck: recommendation, evidence, uncertainty, and the decision you are asking for.",
+      "tags": [
+        "1.5 jam"
+      ],
+      "competency": "analytics.communication",
+      "durationMinutes": 90,
+      "objectives": [],
+      "lessons": [],
+      "lessonIds": [],
+      "prerequisites": [],
+      "requires": [
+        {
+          "id": "ms-4",
+          "num": "04",
+          "title": "Exploratory Data Analysis",
+          "slug": "exploratory-analysis"
+        }
+      ],
+      "requiresIds": [
+        "ms-4"
+      ],
+      "completion": [],
+      "lesson": null
+    },
+    {
+      "id": "ms-7",
+      "slug": "vibe-analytics",
+      "stage": "ship",
+      "stageLabel": "Vibe & Kirim",
+      "num": "07",
+      "title": "Vibe Analytics",
+      "subtitle": "Vibe & agentic analytics",
+      "summary": "AI sebagai copilot dengan rencana, izin, dan verifikasi.",
+      "status": "planned",
+      "statusLabel": "Planned",
+      "description": "Use an AI copilot to draft code and critique a result, while keeping a human-verifiable check on every number that reaches a decision.",
+      "tags": [
+        "1 jam"
+      ],
+      "competency": "analytics.agentic",
+      "durationMinutes": 60,
+      "objectives": [],
+      "lessons": [],
+      "lessonIds": [],
+      "prerequisites": [],
+      "requires": [
+        {
+          "id": "ms-6",
+          "num": "06",
+          "title": "Business Analytics & Communication",
+          "slug": "business-communication"
+        }
+      ],
+      "requiresIds": [
+        "ms-6"
+      ],
+      "completion": [],
+      "lesson": null
+    },
+    {
+      "id": "ms-8",
+      "slug": "capstone",
+      "stage": "ship",
+      "stageLabel": "Vibe & Kirim",
+      "num": "08",
+      "title": "Practical Capstone Project",
+      "subtitle": "Kasus end-to-end & audit log",
+      "summary": "Satu kasus end-to-end dengan audit log.",
+      "status": "planned",
+      "statusLabel": "Planned",
+      "description": "Take one real question end to end: a reproducible script, a verified figure, a short memo, and a review with peers.",
+      "tags": [
+        "7 jam"
+      ],
+      "competency": "analytics.capstone",
+      "durationMinutes": 420,
+      "objectives": [],
+      "lessons": [],
+      "lessonIds": [],
+      "prerequisites": [],
+      "requires": [
+        {
+          "id": "ms-6",
+          "num": "06",
+          "title": "Business Analytics & Communication",
+          "slug": "business-communication"
+        },
+        {
+          "id": "ms-7",
+          "num": "07",
+          "title": "Vibe Analytics",
+          "slug": "vibe-analytics"
+        }
+      ],
+      "requiresIds": [
+        "ms-6",
+        "ms-7"
+      ],
+      "completion": [],
+      "lesson": null
+    }
+  ]
+}

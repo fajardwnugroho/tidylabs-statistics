@@ -1,0 +1,23 @@
+{
+  "slug": "data-products-automation",
+  "title": "Data Products & Automation",
+  "eyebrow": "Learning roadmap",
+  "headline": "Data Products & Automation, once the analysis repeats.",
+  "lead": "Turn recurring analysis into scheduled reports, small tools, and dependable data products. This roadmap is planned; no lessons are published yet.",
+  "meta": ["Outline only", "Intermediate", "No lessons published yet"],
+  "note": "Published lessons are never locked behind prerequisites. This path opens after the Data Analytics core.",
+  "outcomes": [
+    "Identify which recurring analyses deserve automation.",
+    "Build a checked, reproducible reporting pipeline.",
+    "Design a small, maintainable data product.",
+    "Hand over with documentation and rollback."
+  ],
+  "relatedBook": null,
+  "outline": [
+    "Deciding what to automate",
+    "Scheduled reports and checks",
+    "Small tools and dashboards",
+    "Handover, monitoring, and rollback"
+  ],
+  "milestones": []
+}

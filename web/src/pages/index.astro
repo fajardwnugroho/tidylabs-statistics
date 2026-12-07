@@ -1,0 +1,151 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import MindMap from "../components/MindMap.astro";
+import Workflow from "../components/Workflow.astro";
+import map from "@content/roadmaps/data-analytics.json";
+
+const milestones = map.milestones.map((m) => ({
+  id: m.id,
+  slug: m.slug,
+  stage: m.stage,
+  stageLabel: m.stageLabel,
+  num: m.num,
+  title: m.title,
+  subtitle: m.subtitle,
+  summary: m.summary,
+  status: m.status,
+  statusLabel: m.statusLabel,
+  durationMinutes: m.durationMinutes,
+  requires: m.requires,
+  lessonIds: m.lessonIds,
+  lessons: m.lessons,
+}));
+const help = [
+  {
+    glyph: "users",
+    category: "Private coaching",
+    art: "consultation.webp",
+    title: "1:1 atau group privat",
+    description: "Bawa satu pertanyaan nyata. Kita rapikan definisi, asumsi, dan langkah analisisnya bersama.",
+    points: ["Sesi privat 1:1 atau grup kecil", "Review analisis & metrik", "Rencana langkah berikutnya"],
+    price: "Per sesi",
+    cta: "Lihat Detail",
+    href: "/products/consultation",
+  },
+  {
+    glyph: "briefcase",
+    category: "Implementation",
+    art: "implementation.webp",
+    title: "Implementasi bersama tim",
+    description: "Bangun dashboard, pipeline, atau workflow agentic bersama timmu — dengan handover dan runbook.",
+    points: ["Lingkup yang disepakati", "Kerja bersama, bukan black box", "Repo, dokumentasi, runbook"],
+    price: "Scope on request",
+    cta: "Lihat Detail",
+    href: "/products/implementation",
+  },
+];
+const tools = [
+  { id: "r", label: "R" },
+  { id: "rstudioide", label: "RStudio" },
+  { id: "posit", label: "Posit" },
+  { id: "tidyverse", label: "tidyverse" },
+  { id: "quarto", label: "Quarto" },
+];
+---
+
+<Base
+  title="Vibe Analytics — Tidy Labs"
+  description="Vibe analytics with agentic workflow: automate tugas berulang, delegate ke AI, dan hasil reproducible dengan kode R."
+>
+  <section class="hero hero-lean">
+    <div class="container hero-grid">
+      <div>
+        <h1>Vibe Analytics with<br />Agentic Workflow</h1>
+        <p class="lead">
+          Analisis data dengan agentic workflow, <strong>automate</strong> tugas berulang,
+          <strong>delegate</strong> langkah ke Agent AI, dan hasil yang
+          <strong>reproducible</strong> lebih cepat dan efisien.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-arrow" href="#workflow">Workflow</a>
+          <a class="btn btn-secondary" href="#peta">Learning map</a>
+        </div>
+        <div class="hero-tools">
+          <p class="hero-tools-note">Implementasi reproducible dengan kode R.</p>
+          <ul class="tool-row" aria-label="Tools">
+            {tools.map((t) => (
+              <li class="tool" title={t.label}>
+                <span class="tool-logo" style={`--tool:url(/assets/brand/tools/${t.id}.svg)`} aria-hidden="true"></span>
+                <span class="sr-only">{t.label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div class="hero-art">
+        <img class="hero-deco hero-deco-spark" src="/assets/tidy/decorative/sparkles.webp" alt="" aria-hidden="true" loading="eager" />
+        <div class="plate plate-warm hero-plate">
+          <img src="/assets/tidy/mascot/hero-thinking.webp" width="660" height="265" alt="Tidy, maskot kadal Tidy Labs, sedang berpikir di samping catatan dan laptop" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" id="workflow">
+    <div class="container">
+      <Workflow />
+    </div>
+  </section>
+
+  <section class="section section--warm" id="peta">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <h2>Learning map</h2>
+          <p class="lead">
+            Gap terbesar saat ini bukan lagi bisa atau tidak, melainkan kedalaman pemahaman.
+            Pahami bagaimana AI membantu anda bekerja dan fundamental tentang statistik untuk
+            hasil analysis yang lebih baik.
+          </p>
+        </div>
+      </div>
+      <MindMap milestones={milestones} stages={map.stages} />
+    </div>
+  </section>
+
+
+
+  <section class="section section--tint" id="services">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <h2>Butuh bantuan?</h2>
+          <p class="lead">Kolaborasi dengan sesi private, group private atau dengan tim Anda untuk implementasi.</p>
+        </div>
+      </div>
+      <div class="help-grid">
+        {help.map((h) => (
+          <article class="help-card">
+            <div class="help-art plate plate-warm">
+              <img src={`/assets/tidy/illustrations/commercial/${h.art}`} width="505" height="380" alt="" loading="lazy" />
+            </div>
+            <div class="help-head">
+              <span class="help-glyph"><Icon name={h.glyph} /></span>
+              <span class="help-kicker">{h.category}</span>
+            </div>
+            <h3>{h.title}</h3>
+            <p>{h.description}</p>
+            <ul class="help-points">
+              {h.points.map((pt) => <li><Icon name="check" /><span>{pt}</span></li>)}
+            </ul>
+            <div class="help-foot">
+              <span class="help-price">{h.price}</span>
+              <a class="btn btn-secondary btn-sm help-cta" href={h.href}>{h.cta}</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

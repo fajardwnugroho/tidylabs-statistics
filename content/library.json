@@ -1,0 +1,397 @@
+{
+  "meta": {
+    "language": "id",
+    "updated": "2026-12-05",
+    "notes": "Single authoritative source for books, lessons, competencies and roadmap milestones. Derived pages read from here."
+  },
+  "competencies": [
+    {
+      "id": "analytics.mindset",
+      "title": "Analytical Mindset",
+      "group": "Foundation"
+    },
+    {
+      "id": "analytics.tooling",
+      "title": "R Tooling",
+      "group": "Foundation"
+    },
+    {
+      "id": "analytics.data-literacy",
+      "title": "Understanding Data",
+      "group": "Foundation"
+    },
+    {
+      "id": "analytics.descriptive",
+      "title": "Descriptive Reasoning",
+      "group": "Exploration"
+    },
+    {
+      "id": "analytics.wrangling",
+      "title": "Cleaning & Preparation",
+      "group": "Preparation"
+    },
+    {
+      "id": "analytics.eda",
+      "title": "Exploratory Data Analysis",
+      "group": "Exploration"
+    },
+    {
+      "id": "statistics.reasoning",
+      "title": "Statistical Reasoning",
+      "group": "Inference"
+    },
+    {
+      "id": "analytics.communication",
+      "title": "Business Communication",
+      "group": "Communication"
+    },
+    {
+      "id": "analytics.agentic",
+      "title": "Vibes & Agentic Analytics",
+      "group": "AI"
+    },
+    {
+      "id": "analytics.capstone",
+      "title": "Capstone",
+      "group": "Delivery"
+    }
+  ],
+  "books": [
+    {
+      "id": "modern-analytics",
+      "title": "Modern Analytics Workflow",
+      "subtitle": "Statistical Thinking in the Age of AI",
+      "language": "id",
+      "status": "published",
+      "order": 1
+    }
+  ],
+  "lessons": [
+    {
+      "id": "r.why-read-code",
+      "book": "modern-analytics",
+      "part": "PART 0",
+      "number": "00.1",
+      "title": "Kenapa Analyst Perlu Bisa Membaca Kode",
+      "quartoFile": "sessions/part-0/00-1-kenapa-baca-kode.qmd",
+      "path": "/books/modern-analytics/sessions/part-0/00-1-kenapa-baca-kode",
+      "status": "published",
+      "level": "beginner",
+      "durationMinutes": 45,
+      "competencies": [
+        "analytics.mindset"
+      ],
+      "prerequisites": [],
+      "tools": [
+        "R"
+      ]
+    },
+    {
+      "id": "r.anatomy",
+      "book": "modern-analytics",
+      "part": "PART 0",
+      "number": "00.2",
+      "title": "Anatomi Satu Baris R",
+      "quartoFile": "sessions/part-0/00-2-anatomi-baris-r.qmd",
+      "path": "/books/modern-analytics/sessions/part-0/00-2-anatomi-baris-r",
+      "status": "published",
+      "level": "beginner",
+      "durationMinutes": 60,
+      "competencies": [
+        "analytics.tooling"
+      ],
+      "prerequisites": [
+        "r.why-read-code"
+      ],
+      "tools": [
+        "R",
+        "readr"
+      ]
+    },
+    {
+      "id": "r.data-frame",
+      "book": "modern-analytics",
+      "part": "PART 0",
+      "number": "00.3",
+      "title": "Data Frame: Tabel yang Bisa Ditanya",
+      "quartoFile": "sessions/part-0/00-3-data-frame-dan-tipe-kolom.qmd",
+      "path": "/books/modern-analytics/sessions/part-0/00-3-data-frame-dan-tipe-kolom",
+      "status": "published",
+      "level": "beginner",
+      "durationMinutes": 60,
+      "competencies": [
+        "analytics.data-literacy",
+        "analytics.tooling"
+      ],
+      "prerequisites": [
+        "r.anatomy"
+      ],
+      "tools": [
+        "R",
+        "dplyr"
+      ]
+    },
+    {
+      "id": "analysis.distrust-averages",
+      "book": "modern-analytics",
+      "part": "PART 1",
+      "number": "01.1",
+      "title": "Membaca Angka yang Tidak Boleh Dipercaya",
+      "quartoFile": "sessions/part-1/01-analytical-mindset.qmd",
+      "path": "/books/modern-analytics/sessions/part-1/01-analytical-mindset",
+      "status": "published",
+      "level": "beginner",
+      "durationMinutes": 90,
+      "competencies": [
+        "analytics.descriptive",
+        "analytics.mindset"
+      ],
+      "prerequisites": [
+        "r.data-frame"
+      ],
+      "tools": [
+        "R",
+        "dplyr",
+        "ggplot2"
+      ]
+    },
+    {
+      "id": "analysis.ingest-validate",
+      "book": "modern-analytics",
+      "part": "PART 1",
+      "number": "01.2",
+      "title": "Dari Data Mentah ke Data yang Bisa Dipercaya",
+      "quartoFile": "sessions/part-1/02-ingest-validate.qmd",
+      "path": "/books/modern-analytics/sessions/part-1/02-ingest-validate",
+      "status": "published",
+      "level": "beginner",
+      "durationMinutes": 90,
+      "competencies": [
+        "analytics.wrangling"
+      ],
+      "prerequisites": [
+        "r.data-frame"
+      ],
+      "tools": [
+        "R",
+        "readr",
+        "dplyr"
+      ]
+    },
+    {
+      "id": "analysis.beyond-average",
+      "book": "modern-analytics",
+      "part": "PART 1",
+      "number": "01.3",
+      "title": "Beyond the Average",
+      "quartoFile": "sessions/part-1/03-beyond-the-average.qmd",
+      "path": "/books/modern-analytics/sessions/part-1/03-beyond-the-average",
+      "status": "published",
+      "level": "beginner",
+      "durationMinutes": 60,
+      "competencies": [
+        "analytics.eda"
+      ],
+      "prerequisites": [
+        "analysis.distrust-averages"
+      ],
+      "tools": [
+        "R",
+        "ggplot2",
+        "palmerpenguins"
+      ]
+    }
+  ],
+  "roadmaps": [
+    {
+      "id": "data-analytics",
+      "title": "Vibe Analytics",
+      "level": "Beginner → Intermediate",
+      "status": "active",
+      "visible": true,
+      "tools": [
+        "R",
+        "Quarto"
+      ],
+      "milestones": [
+        {
+          "id": "ms-1",
+          "title": "Analytical Mindset",
+          "status": "published",
+          "lessonIds": [
+            "r.why-read-code",
+            "r.anatomy"
+          ],
+          "objectives": [
+            "Merumuskan pertanyaan bisnis yang bisa dijawab",
+            "Menentukan bukti yang cukup sebelum menganalisis",
+            "Memeriksa kode AI sebelum mempercayainya"
+          ],
+          "prerequisitesMilestones": [],
+          "slug": "analytical-mindset",
+          "summary": "Frame pertanyaan bisnis dan periksa kode AI sebelum percaya.",
+          "stage": "foundation",
+          "stageLabel": "Fondasi",
+          "subtitle": "Cara berpikir & membaca kode"
+        },
+        {
+          "id": "ms-2",
+          "title": "Understanding Data",
+          "status": "dev",
+          "lessonIds": [
+            "r.data-frame"
+          ],
+          "objectives": [
+            "Membaca grain dan tipe kolom",
+            "Mengenali satuan, kategori, dan nilai hilang",
+            "Memilih pertanyaan yang sesuai tipe data"
+          ],
+          "prerequisitesMilestones": [
+            "ms-1"
+          ],
+          "slug": "understanding-data",
+          "summary": "Grain, tipe, dan provenance: apa yang diwakili satu baris.",
+          "stage": "foundation",
+          "stageLabel": "Fondasi",
+          "subtitle": "Grain, tipe & provenance"
+        },
+        {
+          "id": "ms-3",
+          "title": "Data Cleaning & Preparation",
+          "status": "dev",
+          "lessonIds": [
+            "analysis.ingest-validate"
+          ],
+          "objectives": [
+            "Pipeline pembersihan yang bisa dijalankan ulang",
+            "Menangani duplikat, nilai mustahil, dan pelanggaran logika",
+            "Membuktikan hasil bersih identik dengan referensi"
+          ],
+          "prerequisitesMilestones": [
+            "ms-2"
+          ],
+          "slug": "data-cleaning",
+          "summary": "Pipeline pembersihan yang bisa dibuktikan dan dijalankan ulang.",
+          "stage": "explore",
+          "stageLabel": "Siapkan & Jelajah",
+          "subtitle": "Pembersihan yang bisa dibuktikan"
+        },
+        {
+          "id": "ms-4",
+          "title": "Exploratory Data Analysis",
+          "status": "dev",
+          "lessonIds": [
+            "analysis.distrust-averages",
+            "analysis.beyond-average"
+          ],
+          "objectives": [
+            "Membaca sebaran, spread, dan outlier",
+            "Membandingkan kelompok, bukan hanya mean",
+            "Menyebut ketidakpastian dalam temuan"
+          ],
+          "prerequisitesMilestones": [
+            "ms-2",
+            "ms-3"
+          ],
+          "slug": "exploratory-analysis",
+          "summary": "Sebaran, kelompok, dan outlier — jangan berhenti di rata-rata.",
+          "stage": "explore",
+          "stageLabel": "Siapkan & Jelajah",
+          "subtitle": "Sebaran, kelompok & outlier"
+        },
+        {
+          "id": "ms-5",
+          "title": "Statistical Reasoning",
+          "status": "planned",
+          "durationMinutes": 150,
+          "lessonIds": [],
+          "objectives": [
+            "Menghitung dan menafsirkan interval kepercayaan",
+            "Membedakan signifikansi statistik dan dampak bisnis",
+            "Merancang dan membaca A/B test"
+          ],
+          "prerequisitesMilestones": [
+            "ms-4"
+          ],
+          "slug": "statistical-reasoning",
+          "summary": "Ketidakpastian, interval, dan beda signifikansi vs dampak.",
+          "stage": "decide",
+          "stageLabel": "Putuskan",
+          "subtitle": "Ketidakpastian & signifikansi"
+        },
+        {
+          "id": "ms-6",
+          "title": "Business Analytics & Communication",
+          "status": "planned",
+          "durationMinutes": 90,
+          "lessonIds": [],
+          "objectives": [],
+          "prerequisitesMilestones": [
+            "ms-4"
+          ],
+          "slug": "business-communication",
+          "summary": "Memo yang dibaca: angka, konteks, keputusan.",
+          "stage": "decide",
+          "stageLabel": "Putuskan",
+          "subtitle": "Memo: angka, konteks, keputusan"
+        },
+        {
+          "id": "ms-7",
+          "title": "Vibe Analytics",
+          "status": "planned",
+          "durationMinutes": 60,
+          "lessonIds": [],
+          "objectives": [],
+          "prerequisitesMilestones": [
+            "ms-6"
+          ],
+          "subtitle": "Vibe & agentic analytics",
+          "slug": "vibe-analytics",
+          "summary": "AI sebagai copilot dengan rencana, izin, dan verifikasi.",
+          "stage": "ship",
+          "stageLabel": "Vibe & Kirim"
+        },
+        {
+          "id": "ms-8",
+          "title": "Practical Capstone Project",
+          "status": "planned",
+          "durationMinutes": 420,
+          "lessonIds": [],
+          "objectives": [],
+          "prerequisitesMilestones": [
+            "ms-6",
+            "ms-7"
+          ],
+          "slug": "capstone",
+          "summary": "Satu kasus end-to-end dengan audit log.",
+          "stage": "ship",
+          "stageLabel": "Vibe & Kirim",
+          "subtitle": "Kasus end-to-end & audit log"
+        }
+      ],
+      "tagline": "Satu peta belajar analytics: dari cara berpikir sampai workflow agentic.",
+      "stages": [
+        {
+          "id": "foundation",
+          "label": "Fondasi",
+          "hint": "Cara berpikir & membaca data"
+        },
+        {
+          "id": "explore",
+          "label": "Siapkan & Jelajah",
+          "hint": "Bersihkan lalu eksplorasi"
+        },
+        {
+          "id": "decide",
+          "label": "Putuskan",
+          "hint": "Ketidakpastian & komunikasi"
+        },
+        {
+          "id": "ship",
+          "label": "Vibe & Kirim",
+          "hint": "Agentic workflow & capstone"
+        }
+      ]
+    }
+  ]
+}

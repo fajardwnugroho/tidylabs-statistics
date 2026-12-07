@@ -1,0 +1,23 @@
+{
+  "slug": "machine-learning",
+  "title": "Machine Learning",
+  "eyebrow": "Learning roadmap",
+  "headline": "Machine Learning, for analysts who already trust the basics.",
+  "lead": "Modeling foundations, evaluation discipline, and deployment habits. This roadmap is planned; no lessons are published yet.",
+  "meta": ["Outline only", "Intermediate", "No lessons published yet"],
+  "note": "Published lessons are never locked behind prerequisites. This path opens once the Data Analytics core is complete.",
+  "outcomes": [
+    "Define a target and a baseline before modeling.",
+    "Evaluate with metrics that match the decision.",
+    "Avoid leakage and respect the train/test split.",
+    "Explain a model's limits to a stakeholder."
+  ],
+  "relatedBook": null,
+  "outline": [
+    "Targets, baselines, and leakage",
+    "Regression and classification foundations",
+    "Evaluation, calibration, and error analysis",
+    "Deployment and monitoring habits"
+  ],
+  "milestones": []
+}

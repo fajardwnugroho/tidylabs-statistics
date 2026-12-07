@@ -1,0 +1,53 @@
+[
+  {
+    "slug": "consultation",
+    "title": "Analytics consultation",
+    "tag": "Service \u00b7 1:1 atau tim",
+    "glyph": "users",
+    "summary": "Bring one real business question. In 90 minutes we scope the analysis, name the assumptions, and agree on what evidence would settle it.",
+    "description": "Sesi advisory untuk satu pertanyaan nyata: definisi metrik, desain analisis, review dashboard, atau alur kerja AI yang belum kamu percaya. Fokusnya keputusan dan bukti, bukan presentasi.",
+    "audience": "Analis, tim produk, atau pemimpin yang punya pertanyaan bisnis dan data yang belum rapi.",
+    "scope": [
+      "Menajamkan pertanyaan dan keputusan yang bergantung padanya",
+      "Menentukan grain, metrik, dan asumsi",
+      "Menyepakati bukti apa yang cukup untuk menjawab",
+      "Rencana langkah berikutnya"
+    ],
+    "deliverables": [
+      "Catatan sesi",
+      "Rencana analisis",
+      "Daftar risiko dan asumsi"
+    ],
+    "duration": "90 menit \u00b7 remote",
+    "prerequisites": "Satu pertanyaan bisnis dan akses ke konteks data (tidak perlu data mentah saat sesi).",
+    "pricing": "Quote on request",
+    "cta": "Kirim pertanyaan",
+    "kind": "service"
+  },
+  {
+    "slug": "implementation",
+    "title": "Custom implementation",
+    "tag": "Service \u00b7 Scoped",
+    "glyph": "briefcase",
+    "summary": "We build the dashboard or pipeline with your team, document it, and hand over the repository and runbook \u2014 no black boxes.",
+    "description": "Engagement terbatas untuk membangun satu deliverable: pipeline pelaporan, dashboard keputusan, atau migrasi spreadsheet rapuh menjadi alur yang bisa diperiksa. Kami bekerja bersama timmu, bukan menggantikannya.",
+    "audience": "Tim yang sudah punya pertanyaan dan data, tetapi butuh satu build yang bisa dioperasikan sendiri.",
+    "scope": [
+      "Menetapkan lingkup dan kriteria selesai",
+      "Membangun bersama tim (bukan black box)",
+      "Dokumentasi, tes, dan runbook",
+      "Handover dan sesi tanya jawab"
+    ],
+    "deliverables": [
+      "Repository",
+      "Runbook",
+      "Dokumentasi data",
+      "Sesi handover"
+    ],
+    "duration": "Scoped engagement",
+    "prerequisites": "Akses data, satu pemilik dari tim, dan kriteria selesai yang disepakati.",
+    "pricing": "Scope on request",
+    "cta": "Mulai brief",
+    "kind": "service"
+  }
+]

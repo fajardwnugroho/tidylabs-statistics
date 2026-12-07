@@ -1,0 +1,47 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Base
+  title="Page not found — Tidy Labs"
+  description="Halaman tidak ditemukan."
+  noindex={true}
+>
+  <section class="section container">
+    <div class="detail-grid">
+      <div>
+        <p class="eyebrow is-accent">404</p>
+        <h1>Halaman ini tidak ada.</h1>
+        <p class="lead measure">
+          Tautan mungkin sudah berubah, atau alamatnya salah ketik. Coba mulai dari salah satu
+          halaman di bawah.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-arrow" href="/#peta">Mulai belajar</a>
+          <a class="btn btn-secondary" href="/products">Lihat produk</a>
+        </div>
+      </div>
+      <div class="hero-plate plate plate-warm">
+        <img src="/assets/tidy/mascot/sleeping.webp" width="316" height="190" alt="Tidy tertidur" />
+      </div>
+    </div>
+    <div class="value-strip" style="margin-top:32px">
+      <div class="value-item">
+        <Icon name="route" />
+        <h3>Roadmap</h3>
+        <p><a href="/#peta">Data Analytics + AI Agent</a></p>
+      </div>
+      <div class="value-item">
+        <Icon name="terminal" />
+        <h3>Resources</h3>
+        <p><a href="/resources">Dataset, cheatsheet, skrip</a></p>
+      </div>
+      <div class="value-item">
+        <Icon name="users" />
+        <h3>Kontak</h3>
+        <p><a href="/contact">Kirim pertanyaan</a></p>
+      </div>
+    </div>
+  </section>
+</Base>

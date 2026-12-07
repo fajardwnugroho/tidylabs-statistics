@@ -1,0 +1,50 @@
+{
+  "kicker": "Tidy Labs · Book 01",
+  "title": "Modern Analytics Workflow",
+  "subtitle": "Statistical Thinking in the Age of AI",
+  "author": "Tidy Labs Editorial",
+  "eyebrow": "Featured book",
+  "headline": "Statistik yang bisa kamu jalankan, periksa, dan jelaskan.",
+  "lead": "Lima gerakan, diulang di setiap bab: pertanyaan bisnis, bantuan AI, pemeriksaan fundamental, eksekusi R manual, dan memo bisnis.",
+  "chapters": [
+    {
+      "num": "00.1",
+      "title": "Kenapa Analyst Perlu Bisa Membaca Kode",
+      "status": "sample",
+      "href": "/lessons/r.why-read-code"
+    },
+    {
+      "num": "00.2",
+      "title": "Anatomi Satu Baris R",
+      "status": "sample",
+      "href": "/lessons/r.anatomy"
+    },
+    {
+      "num": "00.3",
+      "title": "Data Frame: Tabel yang Bisa Ditanya",
+      "status": "sample",
+      "href": "/lessons/r.data-frame"
+    },
+    {
+      "num": "01.1",
+      "title": "Membaca Angka yang Tidak Boleh Dipercaya",
+      "status": "sample",
+      "href": "/lessons/analysis.distrust-averages"
+    },
+    {
+      "num": "01.2",
+      "title": "Dari Data Mentah ke Data yang Bisa Dipercaya",
+      "status": "sample",
+      "href": "/lessons/analysis.ingest-validate"
+    },
+    {
+      "num": "01.3",
+      "title": "Beyond the Average",
+      "status": "sample",
+      "href": "/lessons/analysis.beyond-average"
+    }
+  ],
+  "ctaLabel": "Baca bab 01.3",
+  "href": "/lessons/analysis.beyond-average",
+  "meta": "Indonesian · 1 jam · R code included"
+}

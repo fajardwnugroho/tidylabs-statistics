@@ -1,0 +1,62 @@
+---
+import Icon from "./Icon.astro";
+
+interface Milestone {
+  id: string;
+  num: string;
+  title: string;
+  status: "published" | "dev" | "planned";
+  statusLabel: string;
+  durationMinutes?: number;
+  lesson?: { label: string; href: string } | null;
+  requires?: string[];
+}
+interface Props {
+  milestones: Milestone[];
+}
+const { milestones } = Astro.props;
+const byId = new Map(milestones.map((m) => [m.id, m]));
+const index = new Map(milestones.map((m, i) => [m.id, i]));
+---
+
+<div class="journey-wrap">
+  <ol class="journey" aria-label="Perjalanan roadmap">
+    {milestones.map((m, i) => {
+      const reqs = (m.requires || []).filter((id) => byId.has(id));
+      const reqTitles = reqs.map((id) => byId.get(id)?.title).filter(Boolean);
+      const backEdges = reqs.filter((id) => (index.get(id) ?? 0) < i - 1);
+      return (
+        <li class:list={["journey-node", m.status]} data-ms={m.id}>
+          {backEdges.length > 0 && (
+            <div class="journey-branch" aria-hidden="true">
+              {backEdges.map((id) => (
+                <span class="branch-tag" title={`Bergantung pada ${byId.get(id)?.title}`}>
+                  ↳ {byId.get(id)?.num}
+                </span>
+              ))}
+            </div>
+          )}
+          <span class="journey-marker" aria-hidden="true">
+            <span class="jn-num">{m.num}</span>
+            <Icon name="check" class="i jn-check" />
+          </span>
+          <div class="journey-body">
+            <div class="journey-head">
+              <h3>{m.title}</h3>
+              <span class:list={["status", m.status]}>{m.statusLabel}</span>
+            </div>
+            <p class="journey-meta">
+              {m.durationMinutes ? `${m.durationMinutes} menit` : "Durasi menyusul"}
+              {m.lesson ? <> · <a href={m.lesson.href}>{m.lesson.label} →</a></> : null}
+            </p>
+            {reqTitles.length > 0 && (
+              <p class="journey-req">
+                Prasyarat: {reqTitles.join(" · ")}
+              </p>
+            )}
+          </div>
+        </li>
+      );
+    })}
+  </ol>
+</div>

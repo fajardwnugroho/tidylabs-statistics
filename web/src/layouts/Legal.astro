@@ -1,0 +1,33 @@
+---
+import Base from "./Base.astro";
+
+interface Props {
+  title: string;
+  updated?: string;
+}
+const { title, updated = "5 Desember 2026" } = Astro.props;
+---
+
+<Base title={`${title} — Tidy Labs`}>
+  <section class="section container policy">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a><span class="sep">/</span>
+      <span>{title}</span>
+    </nav>
+    <p class="eyebrow is-accent" style="margin-top:24px">Legal</p>
+    <h1>{title}</h1>
+    <p class="meta">Terakhir diperbarui: {updated}</p>
+
+    <div class="callout" style="margin-top:20px">
+      <p class="co-label">Draf</p>
+      <p>
+        Dokumen ini adalah draf yang ditinjau ulang sebelum pembayaran diaktifkan.
+        Saat ini belum ada transaksi atau checkout yang diproses.
+      </p>
+    </div>
+
+    <div class="prose measure" style="margin-top:24px">
+      <slot />
+    </div>
+  </section>
+</Base>

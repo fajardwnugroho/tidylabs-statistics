@@ -1,0 +1,36 @@
+{
+  "name": "tidylabs-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "tokens": "node ../scripts/gen-tokens.mjs",
+    "port": "node ../scripts/port-design.mjs",
+    "merge": "node ../scripts/merge-sites.mjs",
+    "search": "pagefind --site dist",
+    "build:all": "npm run gen:content && npm run validate:content && npm run build:lessons && npm run build && npm run merge && npm run search",
+    "check:links": "node ../scripts/check-links.mjs",
+    "gen:content": "node ../scripts/gen-content.mjs",
+    "validate:content": "node ../scripts/validate-content.mjs",
+    "status": "node ../scripts/status.mjs",
+    "test:r": "Rscript ../scripts/test-lessons.R",
+    "check:a11y": "node scripts/check-a11y.mjs",
+    "build:lessons": "node ../scripts/build-lessons.mjs",
+    "check:perf": "node scripts/check-perf.mjs",
+    "predev": "node ../scripts/build-lessons.mjs || true"
+  },
+  "dependencies": {
+    "astro": "^5.18.2"
+  },
+  "devDependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "@axe-core/playwright": "^4.14.1",
+    "pagefind": "^1.6.0",
+    "playwright": "^1.65.2"
+  },
+  "engines": {
+    "node": "22.x"
+  }
+}

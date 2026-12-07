@@ -1,0 +1,317 @@
+// === FILE: assets/_base.scss ===
+// Base typography, layout, code, tables, callouts, navigation, a11y.
+
+// ---------------------------------------------------------------
+// Aksesibilitas dasar
+// ---------------------------------------------------------------
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 2000;
+  padding: var(--space-2) var(--space-4);
+  background: var(--accent);
+  color: var(--paper);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  border-radius: 0 0 var(--radius) 0;
+}
+
+.skip-link:focus {
+  left: 0;
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+// ---------------------------------------------------------------
+// Dasar
+// ---------------------------------------------------------------
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: var(--lh-relaxed);
+  font-size: var(--text-base);
+  -webkit-font-smoothing: antialiased;
+  transition: background var(--motion) var(--ease), color var(--motion) var(--ease);
+}
+
+// Prosa dibatasi agar baris tidak terlalu panjang untuk dibaca.
+main.content > p,
+main.content > ul,
+main.content > ol,
+main.content > dl,
+main.content > blockquote,
+main.content > .callout {
+  max-width: 68ch;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-serif);
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: -0.008em;
+  line-height: var(--lh-tight);
+}
+
+h1.title {
+  font-size: var(--text-3xl);
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+h2 {
+  font-size: var(--text-xl);
+  margin-top: var(--space-12);
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+h3 {
+  font-size: 1.12rem;
+  margin-top: var(--space-10);
+}
+
+h4 {
+  font-size: 1rem;
+  margin-top: var(--space-8);
+  color: var(--ink-soft);
+}
+
+strong, b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+a {
+  color: var(--accent);
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+// ---------------------------------------------------------------
+// Judul halaman
+// ---------------------------------------------------------------
+
+.quarto-title-block .subtitle {
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-top: var(--space-3);
+}
+
+// ---------------------------------------------------------------
+// Kode
+// ---------------------------------------------------------------
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  color: var(--code-ink);
+  background: var(--paper-alt);
+  padding: 0.1em 0.32em;
+  border-radius: var(--radius);
+}
+
+pre {
+  font-size: 0.84em;
+  line-height: 1.6;
+  border: 1px solid var(--rule-soft);
+  border-left: 3px solid var(--rule);
+  border-radius: var(--radius-md);
+  background: var(--paper-alt);
+  padding: 0.9rem 1.05rem;
+}
+
+pre code {
+  color: var(--ink);
+  background: none;
+  padding: 0;
+  font-size: 1em;
+}
+
+div.sourceCode {
+  border-radius: var(--radius-md);
+}
+
+.code-with-filename .code-with-filename-file {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--ink-soft);
+  background: var(--paper-alt);
+  border: 1px solid var(--rule-soft);
+  border-bottom: none;
+}
+
+// ---------------------------------------------------------------
+// Tabel
+// ---------------------------------------------------------------
+
+table {
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+}
+
+.table > :not(caption) > * > * {
+  padding: 0.5rem 0.75rem;
+  border-color: var(--rule-soft);
+}
+
+thead th {
+  font-weight: 600;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  border-bottom: 1.5px solid var(--rule) !important;
+}
+
+tbody tr:nth-child(even) {
+  background: var(--paper-card);
+}
+
+// ---------------------------------------------------------------
+// Callout: tenang, tidak berteriak
+// ---------------------------------------------------------------
+
+.callout {
+  border-radius: var(--radius-md);
+  border-left-width: 3px;
+  background: var(--paper-card);
+  font-size: 0.97em;
+}
+
+.callout .callout-header {
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 0.6rem 0.9rem;
+}
+
+.callout-body {
+  padding: 0.35rem 0.9rem 0.7rem;
+}
+
+.callout-body > :last-child {
+  margin-bottom: 0;
+}
+
+// ---------------------------------------------------------------
+// Navigasi
+// ---------------------------------------------------------------
+
+.navbar {
+  border-bottom: 1px solid var(--rule-soft);
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
+  background: var(--paper);
+}
+
+.navbar-title,
+.navbar-brand {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink) !important;
+}
+
+.navbar .nav-link {
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link.active {
+  color: var(--ink);
+}
+
+.sidebar {
+  background: var(--paper);
+}
+
+.sidebar-title {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.sidebar-item-text,
+.sidebar .nav-link {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.sidebar .nav-link.active {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.sidebar .sidebar-section {
+  margin-bottom: var(--space-4);
+}
+
+// TOC kanan
+#TOC .active {
+  border-left-color: var(--accent);
+  font-weight: 600;
+}
+
+.nav-footer {
+  border-top: 1px solid var(--rule-soft);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  color: var(--ink-faint);
+  background: var(--paper);
+}
+
+// ---------------------------------------------------------------
+// Responsif dasar
+// ---------------------------------------------------------------
+
+@media (max-width: 768px) {
+  body {
+    font-size: 1rem;
+  }
+
+  h2 {
+    margin-top: var(--space-10);
+  }
+
+  h1.title {
+    font-size: 1.55rem;
+  }
+}
