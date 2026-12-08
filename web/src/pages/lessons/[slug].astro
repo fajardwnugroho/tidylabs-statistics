@@ -1,5 +1,6 @@
 ---
 import lib from "@content/library.json";
+import map from "@content/roadmaps/data-analytics.json";
 import "../../styles/tokens.css";
 import "../../styles/lesson.css";
 
@@ -26,8 +27,11 @@ const idx = order.get(id) ?? 0;
 const prev = idx > 0 ? ordered[idx - 1] : null;
 const next = idx < ordered.length - 1 ? ordered[idx + 1] : null;
 
-const roadmap = lib.roadmaps[0];
-const milestone = roadmap.milestones.find((m) => (m.lessonIds || []).includes(id));
+const milestone = map.milestones.find((m) => (m.lessonIds || []).includes(id));
+const isModule00 = String(lesson.number).startsWith("00.");
+const moduleHref = isModule00 ? "/learn/module-00" : milestone ? `/learn/${milestone.slug}` : "/#peta";
+const moduleLabel = isModule00 ? "Modul 00 · Vibe Analytics" : milestone ? `${milestone.num} · ${milestone.title}` : "Learning Map";
+const progressModuleId = isModule00 ? "module-00" : (milestone?.id || "");
 const headAssets = lesson.headAssets.join("");
 const headStyles = lesson.headStyles.join("\n");
 ---
@@ -52,7 +56,13 @@ const headStyles = lesson.headStyles.join("\n");
       body .lr-shell > .lr-info { display: none !important; }
       @media (max-width: 720px) {
         body .lr-shell { grid-template-columns: minmax(0,1fr) !important; }
-        body .lr-shell > .lr-lessons { grid-column: 1 / -1 !important; position: static !important; max-height: none !important; margin-bottom: 12px; }
+        body .lr-shell > .lr-lessons {
+          grid-column: 1 / -1 !important;
+          position: sticky !important;
+          top: calc(var(--lr-topbar-h, 44px) + 10px) !important;
+          z-index: 40 !important;
+          max-height: none !important;
+        }
         body .lr-shell > .lr-article { grid-column: 1 / -1 !important; }
       }
     </style>
@@ -60,12 +70,19 @@ const headStyles = lesson.headStyles.join("\n");
   <body>
     <div class="lr-progress" id="lr-progress"></div>
     <div class="lr-topbar">
-      <a href="/">← Tidy Labs</a>
+      <a href={moduleHref} class="lt-back">← {isModule00 ? "Modul 00" : milestone ? milestone.num : "Peta"}</a>
       <span class="lt-note">{lesson.number} · {lesson.title}</span>
     </div>
 
     <div class="lr-shell">
-      <aside class="lr-lessons" aria-label="Daftar pelajaran">
+      <aside class="lr-lessons" aria-label="Daftar pelajaran" data-lessons>
+        <button class="lr-lessons-toggle" type="button" data-lessons-toggle aria-expanded="false">
+          <span class="lt-label">
+            <svg class="lt-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+            Daftar pelajaran
+          </span>
+          <span class="lt-caret" aria-hidden="true">▾</span>
+        </button>
         <p class="lr-kicker">Modern Analytics Workflow</p>
         <ol class="lr-lesson-list">
           {ordered.map((l, i) => (
@@ -80,15 +97,15 @@ const headStyles = lesson.headStyles.join("\n");
       </aside>
 
       <main class="lr-article">
-        <div class="lr-modes" role="group" aria-label="Mode belajar" data-modes>
-          <button class="lr-mode" type="button" data-mode="understand" aria-pressed="false"><span class="lm-label">Understand</span><span class="lm-hint">Konsep &amp; pemeriksaan</span></button>
-          <button class="lr-mode" type="button" data-mode="implement" aria-pressed="false"><span class="lm-label">Implement</span><span class="lm-hint">Jalankan kode</span></button>
-          <button class="lr-mode" type="button" data-mode="collaborate" aria-pressed="false"><span class="lm-label">Collaborate</span><span class="lm-hint">AI &amp; memo</span></button>
-        </div>
+        <div class="lr-col">
+        <a class="lr-module-back" href={moduleHref}>
+          <span class="lmb-dir">← Kembali ke modul</span>
+          <span class="lmb-title">{moduleLabel}</span>
+        </a>
 
         <div class="lr-body" id="lr-body" set:html={lesson.body} />
 
-        <div class="lr-complete" id="lr-complete" data-lesson-id={lesson.id} data-milestone={milestone?.id || ""}>
+        <div class="lr-complete" id="lr-complete" data-lesson-id={lesson.id} data-milestone={progressModuleId}>
           <button type="button" id="lr-complete-btn">Tandai bab selesai</button>
           <span class="lt-note">Progres tersimpan di browser ini.</span>
         </div>
@@ -97,14 +114,15 @@ const headStyles = lesson.headStyles.join("\n");
           {prev ? (
             <a href={`/lessons/${prev.id}`} class="pg-prev"><span class="pg-dir">← Sebelumnya</span><span class="pg-title">{prev.number} · {prev.title}</span></a>
           ) : (
-            <a href="/#peta" class="pg-prev"><span class="pg-dir">← Peta</span><span class="pg-title">Kembali ke peta</span></a>
+            <a href={moduleHref} class="pg-prev"><span class="pg-dir">← Kembali ke modul</span><span class="pg-title">{moduleLabel}</span></a>
           )}
           {next ? (
             <a href={`/lessons/${next.id}`} class="pg-next"><span class="pg-dir">Berikutnya →</span><span class="pg-title">{next.number} · {next.title}</span></a>
           ) : (
-            <a href="/#peta" class="pg-next"><span class="pg-dir">Modul selesai →</span><span class="pg-title">Tandai progres di peta</span></a>
+            <a href={moduleHref} class="pg-next"><span class="pg-dir">Selesai →</span><span class="pg-title">{moduleLabel}</span></a>
           )}
         </nav>
+        </div>
       </main>
 
       <aside class="lr-info" aria-label="Detail pelajaran" data-lesson-rail hidden></aside>
@@ -118,8 +136,20 @@ const headStyles = lesson.headStyles.join("\n");
       )
     )}
 
-    <script is:inline define:vars={{ lessonId: lesson.id, milestoneId: milestone?.id || "" }}>
+    <script is:inline define:vars={{ lessonId: lesson.id, milestoneId: progressModuleId }}>
       (function () {
+        // Keep sticky offsets honest: measure the real topbar height (it wraps on mobile).
+        (function () {
+          var tb = document.querySelector(".lr-topbar");
+          if (!tb) return;
+          function sync() {
+            document.documentElement.style.setProperty("--lr-topbar-h", tb.getBoundingClientRect().height + "px");
+          }
+          sync();
+          window.addEventListener("resize", sync, { passive: true });
+          setTimeout(sync, 300);
+        })();
+
         // a11y patch-ups (mirror assets/book.html)
         document.querySelectorAll("[data-bs-target][aria-expanded]").forEach(function (el) {
           if (el.tagName !== "BUTTON") el.removeAttribute("aria-expanded");
@@ -238,6 +268,17 @@ const headStyles = lesson.headStyles.join("\n");
         }
         window.addEventListener("scroll", onScroll, { passive: true });
         onScroll();
+
+        // Mobile: collapsible lesson list (ToC-like) that stays below the sticky topbar.
+        (function () {
+          var aside = document.querySelector("[data-lessons]");
+          var toggle = document.querySelector("[data-lessons-toggle]");
+          if (!aside || !toggle) return;
+          toggle.addEventListener("click", function () {
+            var open = aside.classList.toggle("is-open");
+            toggle.setAttribute("aria-expanded", open ? "true" : "false");
+          });
+        })();
 
         // learner modes filtering
         var modes = document.querySelectorAll(".lr-mode");

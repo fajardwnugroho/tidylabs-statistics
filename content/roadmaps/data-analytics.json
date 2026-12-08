@@ -5,9 +5,9 @@
   "headline": "Satu peta untuk analytics dengan vibe dan agentic workflow.",
   "lead": "Satu peta belajar analytics: dari cara berpikir sampai workflow agentic.",
   "meta": [
-    "1 dari 8 milestone terbit",
+    "0 dari 8 milestone terbit",
     "Beginner → Intermediate",
-    "≈ 1.8 jam konten terbit",
+    "≈ 0 jam konten terbit",
     "≈ 18.8 jam jalur lengkap",
     "R",
     "Quarto"
@@ -52,8 +52,8 @@
       "title": "Analytical Mindset",
       "subtitle": "Cara berpikir & membaca kode",
       "summary": "Frame pertanyaan bisnis dan periksa kode AI sebelum percaya.",
-      "status": "published",
-      "statusLabel": "Published",
+      "status": "dev",
+      "statusLabel": "In development",
       "description": "Frame a business ask as an answerable question, name the decision it informs, and set the evidence bar before touching data.",
       "tags": [
         "1.8 jam",
@@ -92,10 +92,7 @@
         "Latihan tiap bab dikerjakan",
         "Memo/latihan akhir ditulis"
       ],
-      "lesson": {
-        "label": "Buka bab 00.1",
-        "href": "/lessons/r.why-read-code"
-      }
+      "lesson": null
     },
     {
       "id": "ms-2",

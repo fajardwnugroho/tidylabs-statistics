@@ -496,6 +496,10 @@
 .map2-node.planned::before { background: var(--muted); opacity: .5; }
 .map2-node.is-done::before { background: var(--success-strong); }
 
+.map2-node.is-locked { cursor: default; opacity: .82; }
+.map2-node.is-locked:hover { transform: translate(-50%, -50%) rotate(var(--rot, 0deg)); box-shadow: 0 6px 18px -14px rgba(24,32,51,.55); z-index: 2; }
+.map2-node.is-locked .mn-status { color: var(--muted); }
+.map2-li.is-locked a { cursor: default; opacity: .82; }
 .map2-node:hover { transform: translate(-50%, -50%) rotate(0deg) translateY(-3px) scale(1.04); box-shadow: 0 14px 30px -18px rgba(24,32,51,.6); z-index: 4; }
 .map2.is-hovering .map2-node:not(:hover) { opacity: .72; }
 
@@ -703,7 +707,7 @@
 }
 .help-card:hover { border-color: color-mix(in oklch, var(--fg) 20%, var(--border)); box-shadow: var(--shadow-md); transform: translateY(-2px); }
 .help-art { margin: -6px -6px 4px; border-radius: 14px; overflow: hidden; aspect-ratio: 505 / 380; }
-.help-art img { width: 100%; height: 100%; object-fit: cover; }
+.help-art img { width: 100%; height: 100%; object-fit: contain; }
 .help-head { display: flex; align-items: center; gap: 12px; }
 .help-glyph {
   width: 46px; height: 46px; border-radius: 13px; flex: none;
@@ -722,7 +726,7 @@
 .help-points li { display: flex; gap: 9px; font-size: 0.9rem; color: var(--fg); }
 .help-points svg { width: 16px; height: 16px; color: var(--success-strong); flex: none; margin-top: 3px; }
 .help-foot {
-  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  display: flex; align-items: center; justify-content: center; gap: 14px;
   margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--border);
 }
 .help-price { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
@@ -782,7 +786,7 @@
   border-radius: 8px;
   background: #fff;
   text-align: left;
-  cursor: pointer;
+  cursor: default;
   font: inherit;
   box-shadow: none;
   transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
@@ -826,10 +830,11 @@
 .wf-decision:hover { transform: none; border: 0 !important; box-shadow: none !important; }
 .wf-decision:hover::before { box-shadow: 0 12px 26px -14px rgba(99,57,214,.6); background: #e6dcff; }
 .wf-decision .wf-icon {
-  width: auto; height: auto; border-radius: 0; background: transparent;
-  color: var(--learning); margin: 0 0 2px;
+  width: 30px; height: 30px; border-radius: 8px; background: var(--learning-soft, #eee8fa);
+  margin: 0 0 2px;
 }
 .wf-decision .wf-icon svg { width: 16px; height: 16px; }
+.wf-decision .wf-icon img { width: 100%; height: 100%; object-fit: cover; }
 .wf-decision .wf-title { font-size: 12px; line-height: 1.1; }
 .wf-decision .wf-sub { display: none; }
 .wf-wide { }
@@ -894,3 +899,19 @@
 @media (max-width: 560px) {
   .svc-steps { grid-template-columns: 1fr; }
 }
+
+/* Workflow CTA */
+.wf-cta { display: flex; align-items: center; gap: 14px; margin-top: 22px; flex-wrap: wrap; }
+.wf-cta-note { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+
+/* Locked module lessons (in development) */
+.lesson-card.is-locked { cursor: default; opacity: .92; }
+.lesson-card.is-locked:hover { border-color: var(--border); box-shadow: none; transform: none; }
+.lesson-card.is-locked .lc-title { cursor: default; }
+.lesson-card.is-locked .lc-title:hover { color: var(--fg); }
+.lc-soon { color: var(--muted); }
+.mod-complete:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Module 00 side art */
+.mod-side-art { padding: 12px; }
+.mod-side-art img { width: 100%; height: auto; border-radius: var(--radius-lg); }

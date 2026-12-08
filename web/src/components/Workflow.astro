@@ -1,6 +1,5 @@
 ---
 import workflow from "@content/workflow.json";
-import Icon from "./Icon.astro";
 
 const stages = workflow.stages;
 
@@ -141,10 +140,8 @@ const loops = workflow.loops.map((l, i) => {
           data-wf-node={s.id}
           style={`left:${pos[s.id].x}px;top:${pos[s.id].y}px;width:${nodeWidth(s.id)}px;height:${NODE_H}px;`}
         >
-          <span class:list={["wf-icon", { "wf-icon-art": !s.decision }]}>
-            {s.decision
-              ? <Icon name="layers" />
-              : <img src={`/assets/tidy/icons/illustrated/${ART[s.id]}.webp`} width="48" height="48" alt="" loading="lazy" />}
+          <span class="wf-icon wf-icon-art">
+            <img src={`/assets/tidy/icons/illustrated/${ART[s.id]}.webp`} width="48" height="48" alt="" loading="lazy" />
           </span>
           <span class="wf-text">
             <span class="wf-title">{s.title}</span>
@@ -153,6 +150,11 @@ const loops = workflow.loops.map((l, i) => {
         </button>
       ))}
     </div>
+  </div>
+
+  <div class="wf-cta">
+    <a class="btn btn-primary btn-arrow" href="/learn/module-00">Vibe Analytics</a>
+    <span class="wf-cta-note">How to use this workflow</span>
   </div>
 
   <script type="application/json" id="wf-data" set:html={JSON.stringify({ ...workflow, actorLegend: undefined })}></script>
@@ -190,9 +192,7 @@ const loops = workflow.loops.map((l, i) => {
     }
     function close() { if (dialog.close) dialog.close(); else dialog.removeAttribute("open"); }
 
-    document.querySelectorAll("[data-wf-node]").forEach(function (n) {
-      n.addEventListener("click", function () { open(n.getAttribute("data-wf-node")); });
-    });
+    // Steps are not clickable for now: no click binding to open the modal.
     if (closeBtn) closeBtn.addEventListener("click", close);
     dialog.addEventListener("click", function (e) { if (e.target === dialog) close(); });
     dialog.addEventListener("close", function () { body.innerHTML = ""; });

@@ -1,4 +1,6 @@
 ---
+const WA = "6281380548140";
+const waLink = (msg) => `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
 ---
 
 <footer class="site-foot">
@@ -22,14 +24,13 @@
       <div class="foot-col">
         <h4>Services</h4>
         <ul>
-          <li><a href="/products">Catalog</a></li>
-          <li><a href="/products/consultation">Consultation</a></li>
-          <li><a href="/products/implementation">Implementation</a></li>
+          <li><a href={waLink("Halo Tidy Labs, saya ingin konsultasi Analytics.")} target="_blank" rel="noopener">Consultation</a></li>
+          <li><a href={waLink("Halo Tidy Labs, saya ingin implementasi analytics bersama tim.")} target="_blank" rel="noopener">Implementation</a></li>
         </ul>
       </div>
     </div>
     <div class="foot-bottom">
-      <span class="meta">© 2026 Tidy Labs. Learn. Build. Prove. Grow.</span>
+      <span class="meta">© 2026 Tidy Labs. Learn - Build - Grow.</span>
       <span class="meta">Developed by <a class="foot-credit" href="https://fajardwnugroho.com" target="_blank" rel="noopener">fajardwnugroho.com</a></span>
     </div>
   </div>

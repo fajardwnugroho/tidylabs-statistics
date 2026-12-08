@@ -1,0 +1,158 @@
+---
+import Base from "../../layouts/Base.astro";
+import Icon from "../../components/Icon.astro";
+import lib from "@content/library.json";
+
+const lessons = lib.lessons
+  .filter((l) => String(l.number).startsWith("00."))
+  .sort((a, b) => String(a.number).localeCompare(String(b.number)));
+
+const totalMinutes = lessons.reduce((sum, l) => sum + (l.durationMinutes || 0), 0);
+const objectives = [
+  "Membaca kode R sebelum mempercayai hasilnya",
+  "Memahami anatomi satu baris kode dan perannya",
+  "Membaca data frame: grain, tipe kolom, dan nilai hilang",
+];
+---
+
+<Base title="Modul 00 · Vibe Analytics — Tidy Labs" description="Modul dasar: membaca kode R dan data sebelum masuk ke workflow analytics.">
+  <section class="section container module-page">
+    <a class="btn btn-secondary btn-sm mod-back" href="/#workflow">
+      <Icon name="back" /><span>Kembali ke Workflow</span>
+    </a>
+
+    <header class="mod-hero">
+      <div class="mod-hero-main">
+        <div class="mod-eyebrow">
+          <span class="mod-stage">Fondasi</span>
+          <span class="status published">Modul 00</span>
+        </div>
+        <div class="mod-title-row">
+          <span class="mod-comp-icon plate plate-warm" aria-hidden="true">
+            <img src="/assets/tidy/icons/competencies/ai.webp" width="122" height="145" alt="" loading="lazy" />
+          </span>
+          <span class="mod-big-num">00</span>
+          <h1>Vibe Analytics</h1>
+        </div>
+        <p class="mod-subtitle">How to use this workflow</p>
+        <p class="mod-sum">
+          Sebelum masuk ke workflow agentic, mulai dari dasar: membaca kode R dan datanya.
+          Tiga pelajaran singkat ini menyiapkan cara berpikir yang dipakai di semua modul.
+        </p>
+        <div class="mod-facts">
+          <span class="fact"><Icon name="clock" /><b>{totalMinutes} menit</b></span>
+          <span class="fact"><Icon name="book" /><b>{lessons.length} pelajaran</b></span>
+          <span class="fact"><Icon name="layers" /><b>Fondasi</b></span>
+        </div>
+        <div class="mod-reqs">
+          <span class="req-chip start"><Icon name="spark" /> Mulai di sini — tanpa prasyarat</span>
+        </div>
+      </div>
+
+      <aside class="mod-side">
+        <div class="mod-side-art plate plate-warm">
+          <img src="/assets/tidy/illustrations/learning/r-programming.webp" width="758" height="325" alt="" loading="lazy" />
+        </div>
+        <div class="mod-ring" data-mod-ring data-total={lessons.length}>
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-bg" cx="60" cy="60" r="52" />
+            <circle class="ring-fg" cx="60" cy="60" r="52" />
+          </svg>
+          <span class="ring-val">0%</span>
+        </div>
+        <p class="ring-cap">progres modul</p>
+        <button class="btn btn-primary mod-complete" type="button" data-module-btn data-ms="module-00">Tandai modul selesai</button>
+        <p class="meta" style="text-align:center;margin-top:8px">Tersimpan di browser ini.</p>
+      </aside>
+    </header>
+
+    <div class="mod-body">
+      <div class="mod-main">
+        <h2 class="mod-h2">Pelajaran</h2>
+        <ol class="lesson-cards">
+          {lessons.map((l, i) => (
+            <li class="lesson-card">
+              <label class="lc-check">
+                <input type="checkbox" data-lesson={l.id} aria-label={`Tandai ${l.title} selesai`} />
+              </label>
+              <span class="lc-num">{String(i + 1).padStart(2, "0")}</span>
+              <div class="lc-body">
+                <a class="lc-title" href={`/lessons/${l.id}`}>{l.title}</a>
+                <span class="lc-meta">{l.durationMinutes} menit · {l.number}</span>
+              </div>
+              <a class="lc-open" href={`/lessons/${l.id}`} aria-label={`Buka ${l.title}`}>Buka →</a>
+            </li>
+          ))}
+        </ol>
+
+        <h2 class="mod-h2">Setelah modul ini kamu bisa</h2>
+        <ul class="mod-objectives">
+          {objectives.map((o) => <li><Icon name="check" /><span>{o}</span></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var RK = "tl-progress:data-analytics";
+      var LK = "tl-lessons";
+      var boxes = document.querySelectorAll("[data-lesson]");
+      var ring = document.querySelector("[data-mod-ring]");
+      var btn = document.querySelector("[data-module-btn]");
+      var ms = btn ? btn.getAttribute("data-ms") : null;
+      var total = ring ? parseInt(ring.getAttribute("data-total") || "0", 10) : 0;
+
+      function load(k) { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) { return {}; } }
+      function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+      var mods = load(RK);
+      var lessons = load(LK);
+      var lessonIds = Array.prototype.map.call(boxes, function (b) { return b.getAttribute("data-lesson"); });
+
+      function paintProgress() {
+        var doneCount = lessonIds.filter(function (id) { return !!lessons[id]; }).length;
+        var pct = total ? Math.round((doneCount / total) * 100) : 0;
+        if (total > 0) {
+          if (doneCount === total) mods[ms] = true; else delete mods[ms];
+          save(RK, mods);
+        }
+        if (ring) {
+          var fg = ring.querySelector(".ring-fg");
+          var c = 2 * Math.PI * 52;
+          fg.style.strokeDasharray = c;
+          fg.style.strokeDashoffset = c * (1 - pct / 100);
+          ring.querySelector(".ring-val").textContent = pct + "%";
+        }
+        if (btn) {
+          var on = !!mods[ms];
+          btn.textContent = on ? "Modul selesai ✓ (batalkan)" : "Tandai modul selesai";
+          btn.classList.toggle("is-done", on);
+        }
+      }
+
+      boxes.forEach(function (b) {
+        var id = b.getAttribute("data-lesson");
+        b.checked = !!lessons[id];
+        b.addEventListener("change", function () {
+          if (b.checked) lessons[id] = true; else delete lessons[id];
+          save(LK, lessons);
+          paintProgress();
+        });
+      });
+
+      if (btn) {
+        btn.addEventListener("click", function () {
+          var on = !mods[ms];
+          if (on) mods[ms] = true; else delete mods[ms];
+          lessonIds.forEach(function (id) { if (on) lessons[id] = true; else delete lessons[id]; });
+          save(LK, lessons);
+          save(RK, mods);
+          boxes.forEach(function (b) { b.checked = !!lessons[b.getAttribute("data-lesson")]; });
+          paintProgress();
+        });
+      }
+      paintProgress();
+    })();
+  </script>
+</Base>

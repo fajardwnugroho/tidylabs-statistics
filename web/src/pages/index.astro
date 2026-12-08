@@ -21,6 +21,8 @@ const milestones = map.milestones.map((m) => ({
   lessonIds: m.lessonIds,
   lessons: m.lessons,
 }));
+const WA = "6281380548140";
+const waLink = (msg) => `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
 const help = [
   {
     glyph: "users",
@@ -29,9 +31,8 @@ const help = [
     title: "1:1 atau group privat",
     description: "Bawa satu pertanyaan nyata. Kita rapikan definisi, asumsi, dan langkah analisisnya bersama.",
     points: ["Sesi privat 1:1 atau grup kecil", "Review analisis & metrik", "Rencana langkah berikutnya"],
-    price: "Per sesi",
-    cta: "Lihat Detail",
-    href: "/products/consultation",
+    cta: "WA for Detail",
+    href: waLink("Halo Tidy Labs, saya ingin konsultasi Analytics (private/group coaching)."),
   },
   {
     glyph: "briefcase",
@@ -40,9 +41,8 @@ const help = [
     title: "Implementasi bersama tim",
     description: "Bangun dashboard, pipeline, atau workflow agentic bersama timmu — dengan handover dan runbook.",
     points: ["Lingkup yang disepakati", "Kerja bersama, bukan black box", "Repo, dokumentasi, runbook"],
-    price: "Scope on request",
-    cta: "Lihat Detail",
-    href: "/products/implementation",
+    cta: "WA for Detail",
+    href: waLink("Halo Tidy Labs, saya ingin implementasi analytics bersama tim."),
   },
 ];
 const tools = [
@@ -140,8 +140,7 @@ const tools = [
               {h.points.map((pt) => <li><Icon name="check" /><span>{pt}</span></li>)}
             </ul>
             <div class="help-foot">
-              <span class="help-price">{h.price}</span>
-              <a class="btn btn-secondary btn-sm help-cta" href={h.href}>{h.cta}</a>
+              <a class="btn btn-primary btn-sm help-cta" href={h.href} target="_blank" rel="noopener">{h.cta}</a>
             </div>
           </article>
         ))}

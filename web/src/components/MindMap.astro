@@ -28,14 +28,14 @@ const { milestones, stages } = Astro.props;
 // Organic map: one trunk node (Analytical Mindset) at left, then a curved
 // spine that branches up/down like a mind map rather than a table of columns.
 const POS: Record<string, { x: number; y: number; side: number }> = {
-  "ms-1": { x: 11, y: 50, side: 0 },
-  "ms-2": { x: 29, y: 28, side: -1 },
-  "ms-3": { x: 29, y: 72, side: 1 },
-  "ms-4": { x: 47, y: 50, side: 0 },
-  "ms-5": { x: 64, y: 24, side: -1 },
-  "ms-6": { x: 64, y: 74, side: 1 },
-  "ms-7": { x: 82, y: 32, side: -1 },
-  "ms-8": { x: 82, y: 66, side: 1 },
+  "ms-1": { x: 16, y: 50, side: 0 },
+  "ms-2": { x: 36, y: 28, side: -1 },
+  "ms-3": { x: 36, y: 72, side: 1 },
+  "ms-4": { x: 57, y: 50, side: 0 },
+  "ms-5": { x: 83, y: 26, side: -1 },
+  "ms-6": { x: 83, y: 74, side: 1 },
+  "ms-7": { x: 90, y: 32, side: -1 },
+  "ms-8": { x: 90, y: 66, side: 1 },
 };
 
 // Stage zones follow the spine (soft horizontal bands, not boxes around columns).
@@ -60,10 +60,15 @@ const MS_ART: Record<string, string> = {
   "ms-8": "books",
 };
 const byId = new Map(milestones.map((m) => [m.id, m]));
+
+// Modules hidden from the map for now.
+const HIDDEN = new Set(["ms-7", "ms-8"]);
+const visible = milestones.filter((m) => !HIDDEN.has(m.id));
+
 const edges = [];
-for (const m of milestones) {
+for (const m of visible) {
   for (const req of m.requires || []) {
-    if (byId.has(req) && POS[req] && POS[m.id]) edges.push({ from: req, to: m.id });
+    if (byId.has(req) && POS[req] && POS[m.id] && !HIDDEN.has(req)) edges.push({ from: req, to: m.id });
   }
 }
 ---
@@ -94,7 +99,7 @@ for (const m of milestones) {
       </defs>
     </svg>
 
-    {milestones.map((m) => {
+    {visible.map((m) => {
       const p = POS[m.id];
       if (!p) return null;
       return (
@@ -102,7 +107,7 @@ for (const m of milestones) {
           class:list={["map2-node", m.status]}
           href={`/learn/${m.slug}`}
           data-ms={m.id}
-          data-requires={(m.requires || []).map((r: any) => r.id).join(",")}
+          data-requires={(m.requires || []).map((r: any) => r.id).filter((id: string) => !HIDDEN.has(id)).join(",")}
           data-lesson-ids={(m.lessonIds || []).join(",")}
           data-side={p.side}
           style={`left:${p.x}%;top:${p.y}%;--rot:${m.id === "ms-1" ? -1.5 : m.id === "ms-8" ? 1.2 : ((m.num.charCodeAt(1) % 5) - 2) * 0.7}deg;--w:${m.id === "ms-1" || m.id === "ms-4" ? "186px" : "162px"};`}
@@ -122,7 +127,7 @@ for (const m of milestones) {
           <span class="mn-here" aria-hidden="true">◉ di sini</span>
           <span class="mn-req" data-req={m.id}>
             {m.requires && m.requires.length
-              ? <>Butuh <b>{m.requires.map((r: any) => r.num).join(" · ")}</b></>
+              ? <>Butuh <b>{m.requires.filter((r: any) => !HIDDEN.has(r.id)).map((r: any) => r.num).join(" · ")}</b></>
               : <>Mulai di sini</>}
           </span>
         </a>
@@ -132,7 +137,7 @@ for (const m of milestones) {
   </div>
 
   <ol class="map2-list" aria-label="Peta belajar (daftar)">
-    {milestones.map((m) => (
+    {visible.map((m) => (
       <li class:list={["map2-li", m.status]} data-ms={m.id}>
         <a href={`/learn/${m.slug}`}>
           <span class="ml-num">{m.num}</span>

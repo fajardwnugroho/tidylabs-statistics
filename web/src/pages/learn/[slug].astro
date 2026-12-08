@@ -54,6 +54,11 @@ const compIcon = COMP_ICON[m.slug];
         </div>
         {m.subtitle && <p class="mod-subtitle">{m.subtitle}</p>}
         <p class="mod-sum">{m.summary}</p>
+        {!published && (
+          <p class="status-note" style="margin-top:16px">
+            <strong>Masih dalam pengembangan.</strong> Topik dan informasi bisa dibaca, tetapi pelajaran belum bisa dimulai untuk sekarang.
+          </p>
+        )}
         <div class="mod-facts">
           <span class="fact"><Icon name="clock" /><b>{m.durationMinutes} menit</b></span>
           <span class="fact"><Icon name="book" /><b>{totalLessons} pelajaran</b></span>
@@ -87,7 +92,7 @@ const compIcon = COMP_ICON[m.slug];
           <span class="ring-val">0%</span>
         </div>
         <p class="ring-cap">progres modul</p>
-        <button class="btn btn-primary mod-complete" type="button" data-module-btn data-ms={m.id}>Tandai modul selesai</button>
+        <button class="btn btn-primary mod-complete" type="button" data-module-btn data-ms={m.id} disabled={!published}>Tandai modul selesai</button>
         <p class="meta" style="text-align:center;margin-top:8px">Tersimpan di browser ini.</p>
       </aside>
     </header>
@@ -99,16 +104,22 @@ const compIcon = COMP_ICON[m.slug];
           totalLessons > 0 ? (
             <ol class="lesson-cards" data-module={m.id}>
               {m.lessons.map((l, i) => (
-                <li class="lesson-card">
-                  <label class="lc-check">
-                    <input type="checkbox" data-lesson={l.path.split("/").pop()} aria-label={`Tandai ${l.title} selesai`} />
-                  </label>
+                <li class:list={["lesson-card", { "is-locked": !published }]}>
+                  {published
+                    ? <label class="lc-check">
+                        <input type="checkbox" data-lesson={l.path.split("/").pop()} aria-label={`Tandai ${l.title} selesai`} />
+                      </label>
+                    : <span class="lc-check" aria-hidden="true"></span>}
                   <span class="lc-num">{String(i + 1).padStart(2, "0")}</span>
                   <div class="lc-body">
-                    <a class="lc-title" href={l.path}>{l.title}</a>
+                    {published
+                      ? <a class="lc-title" href={l.path}>{l.title}</a>
+                      : <span class="lc-title">{l.title}</span>}
                     <span class="lc-meta">{l.durationMinutes} menit · R code</span>
                   </div>
-                  <a class="lc-open" href={l.path} aria-label={`Buka ${l.title}`}>Buka →</a>
+                  {published
+                    ? <a class="lc-open" href={l.path} aria-label={`Buka ${l.title}`}>Buka →</a>
+                    : <span class="lc-open lc-soon">Segera</span>}
                 </li>
               ))}
             </ol>

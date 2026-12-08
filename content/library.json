@@ -217,7 +217,7 @@
         {
           "id": "ms-1",
           "title": "Analytical Mindset",
-          "status": "published",
+          "status": "dev",
           "lessonIds": [
             "r.why-read-code",
             "r.anatomy"
